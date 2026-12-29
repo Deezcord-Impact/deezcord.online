@@ -1,17 +1,14 @@
 name: Add DNS records
-run-name: Add ${{ inputs.name }}.deezcord.online
 
 on:
-  workflow_dispatch:
-    inputs:
-      name:
-        description: Subdomain without deezcord.online, for example hyusecs
-        required: true
-      txt_value:
-        description: TXT value from the PR. Leave it empty if Vercel shows no TXT record.
+  push:
+    branches: [main]
+    paths: [README.md]
 
 permissions:
   contents: read
+
+concurrency: add-dns
 
 jobs:
   add-dns:
@@ -21,6 +18,4 @@ jobs:
       - uses: actions/checkout@v7
       - run: bash .github/scripts/add_dns.sh
         env:
-          NAME: ${{ inputs.name }}
-          TXT_VALUE: ${{ inputs.txt_value }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
