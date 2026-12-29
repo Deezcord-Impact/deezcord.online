@@ -40,6 +40,16 @@ Good to know:
 
 Before you remove the domain from your Vercel project, ask a domain admin to remove your DNS records.
 
+#### You already have your own domain
+
+You can keep your own domain, for example `<you>.dev`, and your host. Your subdomain becomes a second address for the same site. Do not change the DNS records of your own domain.
+
+- **Vercel:** Follow the Vercel steps above in the project that has your own domain. Keep your own domain in the list, and do not set a redirect. Both addresses then open your site.
+- **GitHub Pages:** A site can have only one custom domain, so the GitHub Pages steps would replace your own domain. To keep both, leave GitHub Pages as it is, import the same repo into Vercel, and follow the Vercel steps there.
+- **Other hosts:** The DNS workflow accepts only GitHub Pages and Vercel addresses. Ask a domain admin before you open a PR.
+
+If your site has a canonical URL, keep your own domain in it. Search engines then know which address is the main one.
+
 ### For domain admins
 
 When you merge a PR that changes the README, the **Add DNS records** workflow adds the missing records in Cloudflare. If a run fails, open it in **Actions** to see why.
