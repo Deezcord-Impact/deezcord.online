@@ -9,7 +9,7 @@ fail() {
 [[ $NAME =~ ^[a-z0-9-]+$ ]] || fail "The subdomain name can have only a-z, 0-9 and -."
 [[ $USERNAME =~ ^[A-Za-z0-9-]+$ ]] || fail "The GitHub username is not valid."
 [[ $TXT_VALUE =~ ^[A-Za-z0-9]+$ ]] || fail "The TXT value can have only letters and numbers."
-grep -qiF "| \`$NAME.deezcord.online\` | \`$USERNAME.github.io\` |" README.md ||
+grep -qiF "| \`$NAME.deezcord.online\` | \`$USERNAME.github.io" README.md ||
   fail "$NAME.deezcord.online for $USERNAME.github.io is not in the README table."
 
 api=https://api.cloudflare.com/client/v4

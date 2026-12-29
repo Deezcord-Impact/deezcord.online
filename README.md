@@ -24,7 +24,7 @@ In these steps, replace `<name>` with your subdomain and `<username>` with your 
 
 Good to know:
 
-- After step 6, `<username>.github.io` redirects to your subdomain, so old links still work.
+- After step 6, your old `github.io` address redirects to your subdomain, so old links still work.
 - If you publish from a branch, step 6 adds a `CNAME` file to your repo. Keep it, or the domain stops working.
 - Your site is served from `/`, not from `/<repo>`. If your site uses a base path, remove it.
 - Before you delete your site or turn off GitHub Pages, ask a domain admin to remove your DNS records. If you do not, someone else could take over the subdomain.
