@@ -32,7 +32,7 @@ Good to know:
 
 ### For domain admins
 
-After you merge a PR with a new row, open **Actions** > **Add DNS records** > **Run workflow** and enter the values from the PR. Then approve the run.
+After you merge a PR with a new row, open **Actions** > **Add DNS records** > **Run workflow** and enter the values from the PR.
 
 The workflow adds these records in Cloudflare. You can also add them by hand:
 
