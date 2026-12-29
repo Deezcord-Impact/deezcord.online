@@ -10,7 +10,7 @@ Each friend hosts their own site from their own repo. This repo only lists the s
 | --- | --- | --- |
 | `aguynamedkent7.deezcord.online` | `aguynamedkent7.github.io` | [aguynamedkent7.github.io](https://github.com/Aguynamedkent7/aguynamedkent7.github.io) |
 | `hyusecs.deezcord.online` | `hyusecs.github.io` | [hyusecs.github.io](https://github.com/HyuseCS/hyusecs.github.io) |
-| `adifrandev.deezcord.online` | `francisadrian.dev` (Vercel) | [francisadrian.dev](https://francisadrian.dev) |
+| `adifrandev.deezcord.online` | `138c3aabe4331bee.vercel-dns-017.com` | [francisadrian.dev](https://francisadrian.dev) |
 
 ### Get your own subdomain
 
