@@ -13,7 +13,7 @@ Each friend hosts their own site from their own repo. This repo only lists the s
 
 ### Get your own subdomain
 
-In these steps, replace `<name>` with your subdomain and `<username>` with your GitHub username.
+In these steps, replace `<name>` with your subdomain and `<username>` with your GitHub username. An AI agent can help you: `AGENTS.md` tells it what to do.
 
 1. Publish your site with [GitHub Pages](https://docs.github.com/en/pages/quickstart) and make sure that it opens.
 2. Click your profile picture, then **Settings** > **Pages** > **Add a domain**. Enter `<name>.deezcord.online`. GitHub shows a TXT record. Do not click **Verify** yet.
@@ -25,17 +25,22 @@ In these steps, replace `<name>` with your subdomain and `<username>` with your 
 
 Good to know:
 
+- After step 6, your old `github.io` address redirects to your subdomain, so old links still work.
 - If you publish from a branch, step 6 adds a `CNAME` file to your repo. Keep it, or the domain stops working.
 - Your site is served from `/`, not from `/<repo>`. If your site uses a base path, remove it.
 - Before you delete your site or turn off GitHub Pages, ask a domain admin to remove your DNS records. If you do not, someone else could take over the subdomain.
 
 ### For domain admins
 
-Add these records in Cloudflare for each new row:
+After you merge a PR with a new row, open **Actions** > **Add DNS records** > **Run workflow** and enter the values from the PR. Then approve the run.
+
+The workflow adds these records in Cloudflare. You can also add them by hand:
 
 | Type | Name | Content | Proxy status |
 | --- | --- | --- | --- |
 | `TXT` | the TXT name from the PR | the TXT value from the PR | |
 | `CNAME` | `<name>` | `<username>.github.io`, never with a repo name | DNS only |
+
+The workflow uses the `CLOUDFLARE_API_TOKEN` secret in the `cloudflare` environment. The token needs only the **Zone** > **DNS** > **Edit** permission, for `deezcord.online` only.
 
 Do not verify `deezcord.online` for the organization in GitHub Pages. If you do, only repos in the organization can use its subdomains, and friend sites cannot.

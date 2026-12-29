@@ -1,0 +1,31 @@
+name: Add DNS records
+run-name: Add ${{ inputs.name }}.deezcord.online for ${{ inputs.username }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Subdomain without deezcord.online, for example hyusecs
+        required: true
+      username:
+        description: GitHub username
+        required: true
+      txt_value:
+        description: TXT value from the PR
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  add-dns:
+    runs-on: ubuntu-latest
+    environment: cloudflare
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash .github/scripts/add_dns.sh
+        env:
+          NAME: ${{ inputs.name }}
+          USERNAME: ${{ inputs.username }}
+          TXT_VALUE: ${{ inputs.txt_value }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
