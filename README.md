@@ -9,6 +9,7 @@ Each friend hosts their own site from their own repo. This repo only lists the s
 | Subdomain | GitHub Pages address | Source |
 | --- | --- | --- |
 | `aguynamedkent7.deezcord.online` | `aguynamedkent7.github.io` | [aguynamedkent7.github.io](https://github.com/Aguynamedkent7/aguynamedkent7.github.io) |
+| `hyusecs.deezcord.online` | `hyusecs.github.io` | [hyusecs.github.io](https://github.com/HyuseCS/hyusecs.github.io) |
 
 ### Get your own subdomain
 
