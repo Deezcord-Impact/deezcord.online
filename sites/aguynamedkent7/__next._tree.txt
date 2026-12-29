@@ -1,0 +1,12 @@
+:HL["/_next/static/chunks/8d76b4491d237a80.css","style"]
+:HL["/_next/static/media/mona_sans-s.p.ba5243bd.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/helmet-poster.webp","image",{"fetchPriority":"high"}]
+:HL["/helmet.bin","fetch",{"crossOrigin":"anonymous"}]
+:HL["/projects/karsayo.webp","image"]
+:HL["/projects/gastosayo.webp","image"]
+:HL["/projects/hris.webp","image"]
+:HL["/projects/wifi.webp","image"]
+:HL["/projects/deezcord.webp","image"]
+:HL["/projects/jrjc.webp","image"]
+:HL["/projects/happsay.webp","image"]
+0:{"buildId":"mFr5HMWlkMQo0Dw_xDF4p","tree":{"name":"","paramType":null,"paramKey":"","hasRuntimePrefetch":false,"slots":{"children":{"name":"__PAGE__","paramType":null,"paramKey":"__PAGE__","hasRuntimePrefetch":false,"slots":null,"isRootLayout":false}},"isRootLayout":true},"staleTime":300}
