@@ -7,10 +7,22 @@ fail() {
 }
 
 [[ $NAME =~ ^[a-z0-9-]+$ ]] || fail "The subdomain name can have only a-z, 0-9 and -."
-[[ $USERNAME =~ ^[A-Za-z0-9-]+$ ]] || fail "The GitHub username is not valid."
-[[ $TXT_VALUE =~ ^[A-Za-z0-9]+$ ]] || fail "The TXT value can have only letters and numbers."
-grep -qiF "| \`$NAME.deezcord.online\` | \`$USERNAME.github.io" README.md ||
-  fail "$NAME.deezcord.online for $USERNAME.github.io is not in the README table."
+target=$(grep -F "| \`$NAME.deezcord.online\` |" README.md | cut -d '`' -f 4) ||
+  fail "$NAME.deezcord.online is not in the README table."
+target=${target%.}
+
+if [[ $target =~ ^([A-Za-z0-9-]+)\.github\.io(/[A-Za-z0-9._-]+)?$ ]]; then
+  username=${BASH_REMATCH[1]}
+  target=$username.github.io
+  txt_name=_github-pages-challenge-$username.$NAME.deezcord.online
+  [[ $TXT_VALUE =~ ^[A-Za-z0-9]+$ ]] || fail "GitHub Pages needs a TXT value with only letters and numbers."
+elif [[ $target =~ ^[a-z0-9-]+\.vercel-dns(-[0-9]+)?\.com$ ]]; then
+  txt_name=_vercel.deezcord.online
+  [[ -z $TXT_VALUE || $TXT_VALUE =~ ^vc-domain-verify=$NAME\.deezcord\.online,[A-Za-z0-9]+$ ]] ||
+    fail "The Vercel TXT value must look like vc-domain-verify=$NAME.deezcord.online,<code>."
+else
+  fail "The address in the README table is not a GitHub Pages or Vercel address: $target"
+fi
 
 api=https://api.cloudflare.com/client/v4
 
@@ -27,5 +39,5 @@ add() {
 
 zone=$(call "$api/zones?name=deezcord.online" | jq -er '.result[0].id') ||
   fail "Cannot find the deezcord.online zone. Check the Cloudflare token."
-add CNAME "$NAME.deezcord.online" "$USERNAME.github.io"
-add TXT "_github-pages-challenge-$USERNAME.$NAME.deezcord.online" "$TXT_VALUE"
+add CNAME "$NAME.deezcord.online" "$target"
+[[ -z $TXT_VALUE ]] || add TXT "$txt_name" "$TXT_VALUE"
