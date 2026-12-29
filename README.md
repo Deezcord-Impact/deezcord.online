@@ -1,3 +1,40 @@
 # Deezcord
 
 A website for the Deezcord friend group, at `deezcord.online`.
+
+## Friend sites
+
+Each friend hosts their own site from their own repo. This repo only lists the subdomains.
+
+| Subdomain | GitHub Pages address | Source |
+| --- | --- | --- |
+| `aguynamedkent7.deezcord.online` | `aguynamedkent7.github.io` | [aguynamedkent7.github.io](https://github.com/Aguynamedkent7/aguynamedkent7.github.io) |
+
+### Get your own subdomain
+
+In these steps, replace `<name>` with your subdomain and `<username>` with your GitHub username.
+
+1. Publish your site with [GitHub Pages](https://docs.github.com/en/pages/quickstart) and make sure that it opens.
+2. Click your profile picture, then **Settings** > **Pages** > **Add a domain**. Enter `<name>.deezcord.online`. GitHub shows a TXT record. Do not click **Verify** yet.
+3. Open a PR here that adds your row to the table. Put the TXT record name and value in the PR description.
+4. Wait until a domain admin merges the PR and adds your DNS records.
+5. Go back to the page from step 2 and click **Verify**. If you left the page, click the three dots next to the domain, then **Continue verifying**.
+6. In your site's repo, go to **Settings** > **Pages** > **Custom domain**. Enter `<name>.deezcord.online` and click **Save**.
+7. Select **Enforce HTTPS**. This option can take up to 24 hours to appear.
+
+Good to know:
+
+- If you publish from a branch, step 6 adds a `CNAME` file to your repo. Keep it, or the domain stops working.
+- Your site is served from `/`, not from `/<repo>`. If your site uses a base path, remove it.
+- Before you delete your site or turn off GitHub Pages, ask a domain admin to remove your DNS records. If you do not, someone else could take over the subdomain.
+
+### For domain admins
+
+Add these records in Cloudflare for each new row:
+
+| Type | Name | Content | Proxy status |
+| --- | --- | --- | --- |
+| `TXT` | the TXT name from the PR | the TXT value from the PR | |
+| `CNAME` | `<name>` | `<username>.github.io`, never with a repo name | DNS only |
+
+Do not verify `deezcord.online` for the organization in GitHub Pages. If you do, only repos in the organization can use its subdomains, and friend sites cannot.
