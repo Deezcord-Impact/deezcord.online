@@ -12,7 +12,7 @@ Each friend hosts their own site from their own repo. This repo only lists the s
 
 ### Get your own subdomain
 
-In these steps, replace `<name>` with your subdomain and `<username>` with your GitHub username.
+In these steps, replace `<name>` with your subdomain and `<username>` with your GitHub username. An AI agent can help you: `AGENTS.md` tells it what to do.
 
 1. Publish your site with [GitHub Pages](https://docs.github.com/en/pages/quickstart) and make sure that it opens.
 2. Click your profile picture, then **Settings** > **Pages** > **Add a domain**. Enter `<name>.deezcord.online`. GitHub shows a TXT record. Do not click **Verify** yet.
@@ -24,6 +24,7 @@ In these steps, replace `<name>` with your subdomain and `<username>` with your 
 
 Good to know:
 
+- After step 6, `<username>.github.io` redirects to your subdomain, so old links still work.
 - If you publish from a branch, step 6 adds a `CNAME` file to your repo. Keep it, or the domain stops working.
 - Your site is served from `/`, not from `/<repo>`. If your site uses a base path, remove it.
 - Before you delete your site or turn off GitHub Pages, ask a domain admin to remove your DNS records. If you do not, someone else could take over the subdomain.
