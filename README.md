@@ -8,7 +8,7 @@ Each friend hosts their own site from their own repo. This repo only lists the s
 
 | Subdomain | Address | TXT value | Source |
 | --- | --- | --- | --- |
-| `aguynamedkent7.deezcord.online` | `aguynamedkent7.github.io` | | [aguynamedkent7.github.io](https://github.com/Aguynamedkent7/aguynamedkent7.github.io) |
+| `aguynamedkent7.deezcord.online` | `aguynamedkent7.github.io` | `d3be805af0e936a6df8a3e88b69abc` | [aguynamedkent7.github.io](https://github.com/Aguynamedkent7/aguynamedkent7.github.io) |
 | `hyusecs.deezcord.online` | `hyusecs.github.io` | `913941015132b989611c56a3f61af3` | [hyusecs.github.io](https://github.com/HyuseCS/hyusecs.github.io) |
 
 ### Get your own subdomain
