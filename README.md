@@ -31,11 +31,15 @@ Good to know:
 
 ### For domain admins
 
-Add these records in Cloudflare for each new row:
+After you merge a PR with a new row, open **Actions** > **Add DNS records** > **Run workflow** and enter the values from the PR. Then approve the run.
+
+The workflow adds these records in Cloudflare. You can also add them by hand:
 
 | Type | Name | Content | Proxy status |
 | --- | --- | --- | --- |
 | `TXT` | the TXT name from the PR | the TXT value from the PR | |
 | `CNAME` | `<name>` | `<username>.github.io`, never with a repo name | DNS only |
+
+The workflow uses the `CLOUDFLARE_API_TOKEN` secret in the `cloudflare` environment. The token needs only the **Zone** > **DNS** > **Edit** permission, for `deezcord.online` only.
 
 Do not verify `deezcord.online` for the organization in GitHub Pages. If you do, only repos in the organization can use its subdomains, and friend sites cannot.
