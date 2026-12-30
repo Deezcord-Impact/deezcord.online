@@ -51,6 +51,26 @@ You can keep your own domain, for example `<you>.dev`, and your host. Your subdo
 
 If your site has a canonical URL, keep your own domain in it. Search engines then know which address is the main one.
 
+## The landing page
+
+`deezcord.online` shows one long jeepney. Each row in the table above is one window. When a PR with a new row is merged, the new friend gets a window of bare metal. No other change is necessary.
+
+The link in each window goes to the subdomain when it opens. Until then, it goes to the address or the source in the table. The page is built again each day, so the link changes without a commit.
+
+### Paint your window
+
+1. Copy `site/friends/_new.html` to `site/friends/<name>.html` and change it. `$url` and `$host` become your link.
+2. Add your styles at the end of the friends in `site/style.css`. Start each rule with `#<name>`.
+3. If you want your own sky and street, show `#<name> .world` and give each part a picture: `.sky`, `.sun`, `.far`, `.near`, `.road`, `.lane`, `.hump`, `.letter` and `.walker`. `node art/draw.mjs` draws the pictures of the other friends from one street in `art/street.mjs`, so your street can have the same houses.
+4. If you want your own motion, add it to `site/main.js`.
+
+To see the page on your computer:
+
+```sh
+python3 .github/scripts/build_site.py
+python3 -m http.server -d _site
+```
+
 ### For domain admins
 
 When you merge a PR that changes the README, the **Add DNS records** workflow adds the missing records in Cloudflare. If a run fails, open it in **Actions** to see why.
@@ -60,3 +80,9 @@ The workflow never changes or deletes a record. When a friend leaves, delete the
 The workflow uses the `CLOUDFLARE_API_TOKEN` secret in the `cloudflare` environment. The token needs only the **Zone** > **DNS** > **Edit** permission, for `deezcord.online` only.
 
 Do not verify `deezcord.online` for the organization in GitHub Pages. If you do, only repos in the organization can use its subdomains, and friend sites cannot.
+
+The **Deploy the landing page** workflow publishes the page with GitHub Pages. It needs this setup one time:
+
+1. In this repo, go to **Settings** > **Pages** and set **Source** to **GitHub Actions**.
+2. In Cloudflare, delete the old `A` record of `deezcord.online`. Then add four, with the proxy off: `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`.
+3. In **Settings** > **Pages**, set **Custom domain** to `deezcord.online`. Then select **Enforce HTTPS**.
