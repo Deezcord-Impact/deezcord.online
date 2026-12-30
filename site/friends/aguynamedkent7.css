@@ -65,7 +65,7 @@
 #aguynamedkent7 .cost { position: absolute; right: .3em; top: calc(9.6 * var(--u)); text-align: right; }
 #aguynamedkent7 .cost b { display: block; font-size: calc(3 * var(--u)); color: #ffd119; }
 #aguynamedkent7 .peso { position: relative; font-style: normal; margin-inline: .06em .13em; }
-#aguynamedkent7 .peso::after { content: ""; position: absolute; inset: 26% -.13em auto; height: .21em; border-block: .07em solid; }
+#aguynamedkent7 .peso::after { content: ""; position: absolute; inset: 27% -.07em auto; height: .19em; border-block: .055em solid; }
 
 #aguynamedkent7 .leg, #aguynamedkent7 .pit, #aguynamedkent7 .post, #aguynamedkent7 .gust { position: absolute; }
 #aguynamedkent7 .leg { left: calc(-42.8 * var(--u)); top: calc(88.2 * var(--u)); width: calc(73.8 * var(--u)); height: calc(4.4 * var(--u)); background: linear-gradient(#f7f1e1 12%, #0d1f18 0 40%, #ffd119 0 60%, #0d1f18 0 88%, #f7f1e1 0); transform-origin: 100%; }

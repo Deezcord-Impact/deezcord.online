@@ -171,8 +171,8 @@ label .dry, .wet label .bare { display: none; }
 .rear .panel { background: url(parts/rear-panel.svg) 0 0 / 0, url(parts/steel.svg) 0 0 / 0, var(--blue); color: var(--cream); }
 .rear .panel.wet { border: 0; background: url(parts/rear-panel.svg) 100% 0 / auto 100%; }
 .rear .panel.wet::before { display: none; }
-.you { display: block; width: 100%; height: calc(8.6 * var(--u)); margin: calc(.9 * var(--u)) 0 0; padding: 0; border: 0; border-radius: 0; background: linear-gradient(var(--cream) 0 0) 0 14% / 100% 1px no-repeat, linear-gradient(var(--cream) 0 0) 0 80% / 100% 1px no-repeat; color: var(--cream); font: calc(7.4 * var(--u))/1 Carter, system-ui, sans-serif; caret-color: var(--cream); }
-.you::placeholder { color: inherit; opacity: .55; }
+.you { display: block; width: 100%; height: calc(8.6 * var(--u)); margin: calc(.9 * var(--u)) 0 0; padding: 0; border: 0; border-radius: 0; background: linear-gradient(var(--cream) 0 0) 0 5% / 100% 1px no-repeat, linear-gradient(var(--cream) 0 0) 0 97% / 100% 1px no-repeat; color: var(--cream); font: calc(7.4 * var(--u))/1 Carter, system-ui, sans-serif; caret-color: var(--cream); }
+.you::placeholder { color: inherit; opacity: .7; }
 .you:focus-visible { outline-width: 3px; outline-offset: 0; }
 .wet .you:focus-visible { outline: 0; box-shadow: none; background: linear-gradient(var(--yellow) 0 0) 0 97% / 60% calc(.45 * var(--u)) no-repeat; }
 .wet .you { background: none; color: var(--yellow); text-shadow: calc(.45 * var(--u)) calc(.45 * var(--u)) var(--ink); }

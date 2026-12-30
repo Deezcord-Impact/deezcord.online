@@ -118,9 +118,10 @@ function ride() {
     }
     const start = cam - 4 * u - w.at;
     const open = Math.min(start, 0) * Math.max(l, 0);
-    const b = open + (w.w + 0.5 + (r > 0 ? Math.max(cam + vw + 4 * u - w.at - w.w, 0) : w.w) * r - open) * (1 - w.paint);
+    const end = open + (w.w + 0.5 + (r > 0 ? Math.max(cam + vw + 4 * u - w.at - w.w, 0) : w.w) * r - open) * (1 - w.paint);
     const wide = vw + 10 * u;
-    const a = b - open > wide ? Math.max(open, Math.min(start, b)) : open;
+    const a = end - open > wide ? Math.max(open, Math.min(start, end)) : open;
+    const b = Math.min(end, a + wide);
     if (a === w.a && b === w.b) return;
     [w.a, w.b] = [a, b];
     [a, b - wide - a, wide - b].forEach((x, i) => (w.panes[i].style.transform = `translate3d(${x}px, 0, 0)`));
