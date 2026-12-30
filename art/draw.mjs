@@ -1,8 +1,9 @@
 // Draws the street four times, once for each way to see it. Run: node art/draw.mjs
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { FAR_WIDTH, WIDTH, nodes, rider, shapes } from './street.mjs';
+import { FAR_WIDTH, WIDTH, antenna, cat, garden, nodes, rider, shapes, wheel } from './street.mjs';
 
 const out = new URL('../site/street/', import.meta.url);
+const parts = new URL('../site/parts/', import.meta.url);
 mkdirSync(out, { recursive: true });
 
 let seed = 7;
@@ -124,26 +125,62 @@ function hatch(parts, gap) {
 }
 
 const inWindow = s => s.t ? s.y > 330 && s.y < 620 : flatten(s).some(p => p.points.some(([, y]) => y > 336)) && flatten(s).some(p => p.points.some(([, y]) => y < 616));
-function inked(list, width, tone, amp) {
-  return list.filter(inWindow).map(s => {
+function inked(list, width, tone, amp, tint = {}) {
+  return list.map(s => {
     const parts = flatten(s);
-    const paper = s.line || s.t ? '' : `<path d="${s.d}" fill="#f8f7f3"/>`;
+    const paper = s.line || s.t ? '' : `<path d="${s.d}" fill="${tint[s.m] ?? '#f8f7f3'}" stroke="none"/>`;
     const h = s.m === 'dark' || s.m === 'hair' || s.m === 'hide' ? hatch(parts, 9) : s.m === 'leaf' || s.m === 'roof' ? hatch(parts, 21) : '';
-    return `${paper}<path d="${parts.map(p => rough(p, amp)).join('')}" stroke-width="${s.t ? 5 : s.line ? Math.min(s.line, 5) : width}"/>${h && `<path d="${h}" stroke-width="2"/>`}`;
+    return `${paper}<path d="${parts.map(p => rough(p, amp)).join('')}" stroke-width="${s.t ? 5 : s.line ? Math.min(s.line, 5) : width}"${s.line && tint[s.m] ? ` stroke="${tint[s.m]}"` : ''}/>${h && `<path d="${h}" stroke-width="2"/>`}`;
   }).join('').replace(/^/, `<g fill="none" stroke="${tone}" stroke-linecap="round" stroke-linejoin="round">`) + '</g>';
 }
 
 const graph = `<path d="M${nodes.map(p => p.join(' ')).join('L')}" fill="none" stroke="#c32777" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 11"/>${nodes.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 7 : 10}" fill="#c32777"/>`).join('')}`;
 for (const k of [1, 2]) {
   seed = k * 991;
-  writeFileSync(new URL(`ink-${k}.svg`, out), svg(WIDTH, 270, inked(shapes.near, 4, '#10211c', 1.7) + graph, 342));
+  writeFileSync(new URL(`ink-${k}.svg`, out), svg(WIDTH, 270, inked(shapes.near.filter(inWindow), 4, '#10211c', 1.7) + graph, 342));
 }
-writeFileSync(new URL('ink-far.svg', out), svg(FAR_WIDTH, 270, inked(shapes.far.filter(s => s.m !== 'pane'), 3, '#8fa39b', 2.4), 342));
+writeFileSync(new URL('ink-far.svg', out), svg(FAR_WIDTH, 270, inked(shapes.far.filter(s => s.m !== 'pane' && inWindow(s)), 3, '#8fa39b', 2.4), 342));
+
+const rect = (x, y, w, h) => `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
+const zigzag = (from, to, step, a, b) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => `${i ? 'L' : 'M'}${from + i * step} ${i % 2 ? b : a}`).join('');
+const body = [
+  { m: 'wall', d: rect(3, 24, 614, 58) },
+  { m: 'wall', d: rect(3, 82, 614, 252) },
+  { m: 'dark', d: rect(3, 74, 614, 8) },
+  { m: 'wall', d: rect(24, 100, 572, 214) },
+  { m: 'wall', d: rect(3, 334, 614, 20) },
+  { m: 'ink', d: zigzag(3, 617, 15.35, 336, 352), line: 3 },
+  { m: 'wall', d: rect(3, 354, 614, 230) },
+  ...Array.from({ length: 13 }, (_, i) => ({ m: i % 3 === 1 ? 'yarn' : 'wall', d: `M${18 + i * 46} 84H${46 + i * 46}L${32 + i * 46} 110Z` })),
+];
+const ink = '#10211c';
+const tint = { sprout: '#12a263', yarn: '#c32777', wood: '#efe6d2' };
+const spokes = Array.from({ length: 8 }, (_, i) => [80 + Math.cos((i * Math.PI) / 4) * 56, 80 + Math.sin((i * Math.PI) / 4) * 56]);
+const disc = (x, y, r) => `M${x - r} ${y}C${x - r} ${y - r * 0.55} ${x - r * 0.55} ${y - r} ${x} ${y - r}C${x + r * 0.55} ${y - r} ${x + r} ${y - r * 0.55} ${x + r} ${y}C${x + r} ${y + r * 0.55} ${x + r * 0.55} ${y + r} ${x} ${y + r}C${x - r * 0.55} ${y + r} ${x - r} ${y + r * 0.55} ${x - r} ${y}Z`;
+const tile = (name, w, h, content) => writeFileSync(new URL(name, parts), svg(w, h, content).replace('<svg ', '<svg preserveAspectRatio="none" '));
+seed = 1201;
+tile('ink-body.svg', 620, 590, inked(body, 5, ink, 1.6, { yarn: '#c32777' }));
+tile('ink-roof.svg', 560, 200, inked(garden, 5, ink, 1.4, tint));
+tile('ink-wheel.svg', 160, 160, inked([
+  { m: 'hair', d: disc(80, 80, 75) },
+  { m: 'wall', d: disc(80, 80, 60) },
+  ...spokes.map(([x, y]) => ({ m: 'ink', d: `M80 80L${x} ${y}`, line: 4 })),
+], 5, ink, 1.3) + [...spokes, [80, 80]].map(([x, y], i) => `<circle cx="${n(x)}" cy="${n(y)}" r="${i === 8 ? 12 : 8}" fill="#c32777" stroke="${ink}" stroke-width="3"/>`).join(''));
+const bulbs = [15, 46, 77, 108].map(x => ({ m: 'wall', d: disc(x, 20, 8) }));
+tile('ink-lamps.svg', 124, 32, inked([{ m: 'ink', d: 'M0 10Q31 16 62 10Q93 16 124 10', line: 3 }, ...bulbs], 3, ink, 0.6));
+tile('ink-lit.svg', 124, 32, bulbs.map((b, i) => `<path d="${b.d}" fill="${i % 2 ? '#c32777' : '#ffd77a'}"/>`).join(''));
+tile('ink-fender.svg', 184, 92, inked([{ m: 'roof', d: 'M4 92C4 42 42 4 92 4C142 4 180 42 180 92H166C166 52 134 20 92 20C50 20 18 52 18 92Z' }], 5, ink, 1.2));
+
+const strides = [0, 1, 2, 3, 4];
+const sheet = draw => strides.map(i => `<g transform="translate(${i * 160} 0)">${draw(cat(i))}</g>`).join('');
+tile('cat-enamel.svg', 800, 110, sheet(list => wrap(painted(list.map(s => (s.line ? { ...s, line: s.line + 7, m: 'ink' } : s)), { ...enamel, ink: '#1d1430' }), '#1d1430', 5) + wrap(painted(list.filter(s => s.line), { hair: '#3a2f5c', white: '#fff6e6' }), 'none', 0)));
+tile('cat-livery.svg', 800, 110, sheet(list => wrap(painted(list, { hair: K, white: C, yellow: Y }).replaceAll('stroke="none"', ''), 'none', 0)));
+tile('cat-ink.svg', 800, 110, sheet(list => inked(list.map(s => (s.line ? { ...s, line: 9 } : s)), 4, ink, 1)));
 
 const COL = 7.2;
 const ROW = 12.6;
 const LAP = 120;
-const chars = { wall: '. d', wall2: ': d', stone: ': d', stone2: '. d', roof: '= g', dark: '# d', glass: 'o g', cyan: '~ g', leaf: '% g', leaf2: '" g', trunk: '| g', nut: '@ a', pole: '| w', metal: '# g', wood: '= g', red: '* a', yellow: '+ a', orange: 'O a', white: '. w', skin: '@ w', hair: '# w', denim: 'n d', water: '~ d', steel: '# g', hide: '% d', walk: '_ d', wire: '- d', ink: '- g', cloud: '  d', hill: '. d', hill2: ': d', block: ': d', pane: '. a' };
+const chars = { off: '  g', wall: '. d', wall2: ': d', stone: ': d', stone2: '. d', roof: '= g', dark: '# d', glass: 'o g', cyan: '~ g', leaf: '% g', leaf2: '" g', trunk: '| g', nut: '@ a', pole: '| w', metal: '# g', wood: '= g', red: '* a', yellow: '+ a', orange: 'O a', white: '. w', skin: '@ w', hair: '# w', denim: 'n d', water: '~ d', steel: '# g', hide: '% d', walk: '_ d', wire: '- d', ink: '- g', cloud: '  d', hill: '. d', hill2: ': d', block: ': d', pane: '. a' };
 const soft = ['hill', 'hill2', 'block', 'leaf', 'pane', 'cloud', 'walk'];
 
 const inside = (parts, x, y) => {
@@ -155,7 +192,7 @@ const inside = (parts, x, y) => {
   return hit;
 };
 
-function type(cols, rows, top, list) {
+function type(cols, rows, top, list, fine = false) {
   const grid = Array.from({ length: rows }, () => Array(cols).fill([' ', '']));
   const put = (c, r, ch, tone) => r >= 0 && r < rows && c >= 0 && c < cols && (grid[r][c] = [ch, tone]);
   for (const s of list) {
@@ -168,7 +205,7 @@ function type(cols, rows, top, list) {
     const xs = parts.flatMap(p => p.points.map(q => q[0]));
     const [lo, hi] = [Math.min(...xs), Math.max(...xs)];
     if (!s.line) for (let r = 0; r < rows; r++) for (let c = Math.floor(lo / COL); c <= hi / COL; c++) if (inside(parts, (c + 0.5) * COL, top + (r + 0.5) * ROW)) put(c, r, ch, tone);
-    if (soft.includes(s.m) || hi - lo < 15) continue;
+    if (soft.includes(s.m) || (hi - lo < 15 && !fine)) continue;
     const cells = new Map();
     for (const { points, closed } of parts) points.forEach((p, i) => {
       const q = points[i + 1] ?? (closed ? points[0] : p);
@@ -195,6 +232,16 @@ const tones = (grid, lap) => ['d', 'g', 'a', 'w'].map(tone => pre(tone, grid, ([
 const file = new URL('../site/friends/hyusecs.html', import.meta.url);
 const street = type(WIDTH / COL, 20, 352, [...shapes.far, ...shapes.far.map(s => ({ ...s, d: s.d.replace(/([MLQC])([^MLHVQCZ]*)|H([\d.-]+)/g, (_, c, v, h) => (h ? `H${+h + FAR_WIDTH}` : c + v.trim().split(/ +/).map((k, i) => (i % 2 ? k : +k + FAR_WIDTH)).join(' '))) })), ...shapes.near]);
 const figure = type(30, 16, 0, rider);
-writeFileSync(file, readFileSync(file, 'utf8')
-  .replace(/(<!-- street -->)[^]*?(<!-- \/street -->)/, (_, a, b) => a + tones(street, LAP) + b)
-  .replace(/(<!-- rider -->)[^]*?(<!-- \/rider -->)/, (_, a, b) => a + pre('k', figure, ([, k]) => (k ? '█' : ' ')) + tones(figure) + b));
+const roof = type(47, 16, 0, antenna, true);
+const reel = (steps, cols, rows, draw) => steps.flatMap(i => type(cols, rows, 0, draw(i), true));
+const tyre = reel([0, 1, 2, 3, 4, 5], 26, 14, wheel);
+const stray = reel(strides, 23, 9, cat);
+const between = (html, name, content) => html.replace(new RegExp(`(<!-- ${name} -->)[^]*?(<!-- /${name} -->)`), (_, a, b) => a + content + b);
+const mask = grid => pre('k', grid, ([, k]) => (k ? '█' : ' '));
+writeFileSync(file, Object.entries({
+  street: tones(street, LAP),
+  rider: mask(figure) + tones(figure),
+  roof: mask(roof) + tones(roof),
+  wheel: mask(tyre) + tones(tyre),
+  cat: mask(stray) + tones(stray),
+}).reduce((html, [name, content]) => between(html, name, content), readFileSync(file, 'utf8')));

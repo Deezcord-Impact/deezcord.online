@@ -9,9 +9,11 @@ function ride() {
   const [page, stage, jeep, front] = ['.ride', '.stage', '.jeep', '.front'].map(s => $(s));
   const [lane, hump, brake, pay] = ['.lane', '.hump', '.brake', '.fare'].map(s => $(s));
   const letters = $$('.letter');
-  const cars = [front, ...$$('.bay'), $('.rear')].map(el => ({ el, wheel: $('.wheel', el), rider: $('.rider', el) }));
+  const cars = [front, ...$$('.bay'), $('.rear')].map(el => ({ el, wheel: $('.wheel', el), reel: $('.spin', el), rider: $('.rider', el) }));
   const strips = $$('.strip').map(el => ({ el, view: el.closest('.view'), far: el.matches('.far'), hand: el.closest('.bay')?.id }));
   const coins = $$('.coin').map(el => ({ el, box: el.parentElement, hand: el.closest('.bay')?.id }));
+  const walkers = $$('.walker').map(el => ({ el, box: el.parentElement, hand: el.closest('.bay')?.id, reel: $('.frames', el) }));
+  const cat = { x: 0, stride: 0, step: 4, face: 1, walking: false };
   const trip = { go: 0 };
   const road = { u: 9, pan: 0, cam: 0, drive: 0, speed: 0, twos: 0, running: false, braked: false, held: false };
   const seen = car => car.x + car.w > road.cam && car.x < road.cam + innerWidth;
@@ -20,7 +22,7 @@ function ride() {
   brake.hidden = pay.hidden = false;
 
   function measure() {
-    road.u = stage.clientHeight / 100;
+    road.u = jeep.offsetHeight / 100;
     road.pan = jeep.offsetWidth - innerWidth;
     page.style.setProperty('--pan', `${road.pan}px`);
     const left = jeep.getBoundingClientRect().left;
@@ -35,9 +37,9 @@ function ride() {
       strip.at = strip.view ? inside(strip.view) : 0;
       strip.w = strip.view ? strip.view.clientWidth : Infinity;
     }
-    for (const coin of coins) {
+    for (const coin of [...coins, ...walkers]) {
       coin.at = inside(coin.box);
-      coin.top = coin.box.getBoundingClientRect().top - stage.getBoundingClientRect().top + coin.box.clientTop;
+      coin.top = coin.box.getBoundingClientRect().top - jeep.getBoundingClientRect().top + coin.box.clientTop;
       coin.w = coin.box.clientWidth;
     }
   }
@@ -95,11 +97,43 @@ function ride() {
     const at = wrap(road.drive + loop - 14, loop);
     hump.style.transform = `translate3d(${at * u}px, 0, 0) skewX(-24deg)`;
     cars.forEach((car, i) => {
-      if (seen(car)) car.wheel.style.transform = `rotate(${-road.drive / 7.7}rad)`;
+      if (seen(car)) {
+        const turn = -road.drive / 7.7;
+        if (car.reel) car.reel.style.transform = `translateY(${-wrap(Math.floor(turn / 0.2094), 6) * 17.64 * u}px)`;
+        else if (car.el.id !== 'adifrandev' || road.inked !== road.twos) car.wheel.style.transform = `rotate(${turn}rad)`;
+      }
       const x = car.axle / u + 8;
       if (road.hump < x && at >= x) bump(i);
     });
     road.hump = at;
+    walk(dt);
+    road.inked = road.twos;
+  }
+
+  function walk(dt) {
+    const { u } = road;
+    const goal = utils.clamp(road.cam + innerWidth / 2, cars[1].x + 9 * u, cars.at(-1).x + 14 * u);
+    const gap = goal - cat.x;
+    if (!cat.x) cat.x = goal;
+    if (Math.abs(gap) > 7 * u) cat.walking = true;
+    if (cat.walking) {
+      const pace = utils.clamp(Math.abs(gap) * 1.9, 13 * u, 150 * u);
+      cat.x += Math.sign(gap) * Math.min(Math.abs(gap), pace * dt);
+      cat.face = Math.sign(gap) || cat.face;
+      cat.stride += dt * (5 + pace / u / 12);
+      if (Math.abs(gap) < u) cat.walking = false;
+    }
+    const step = cat.walking ? Math.floor(cat.stride) % 4 : 4;
+    for (const { el, at, w, hand, reel } of walkers) {
+      const x = cat.x - at - 8 * u;
+      const here = x > -17 * u && x < w;
+      el.style.visibility = here ? 'visible' : 'hidden';
+      if (!here || (hand === 'adifrandev' && road.inked === road.twos)) continue;
+      const cell = hand === 'hyusecs' ? 1.44 * u : 0.01;
+      el.style.transform = `translate3d(${Math.round(x / cell) * cell}px, 0, 0) scaleX(${cat.face})`;
+      if (reel) reel.style.transform = `translateY(${-step * 11.34 * u}px)`;
+      else el.style.backgroundPositionX = `${step * 25}%`;
+    }
   }
 
   function fare(from) {

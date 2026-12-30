@@ -284,3 +284,81 @@ add('yellow', 'M50 58Q50 50 60 50H72V100H60Q50 100 50 92Z');
 add('yellow', 'M152 50H164Q174 50 174 58V92Q174 100 164 100H152Z');
 add('skin', 'M22 204L14 150 30 118 46 124 40 152 58 204Z');
 add('white', rect(8, 66, 34, 62));
+
+const object = draw => {
+  layer = [];
+  draw();
+  return layer;
+};
+
+// Roof loads: Hyuse's terminal, dish and phone-microphone, Adrian's seedlings and yarn.
+export const antenna = object(() => {
+  add('white', rect(10, 48, 158, 130));
+  add('off', rect(30, 66, 100, 92));
+  add('wood', rect(30, 178, 118, 20));
+  text(62, 100, 20, '>_');
+  add('metal', 'M178 40Q176 130 268 138Q236 122 214 94Q190 72 178 40Z');
+  line('pole', 'M214 96L256 62');
+  add('yellow', rect(250, 50, 22, 20));
+  add('pole', rect(222, 128, 14, 72));
+  add('off', rect(284, 16, 44, 100));
+  add('yellow', rect(292, 36, 7, 60));
+  add('yellow', rect(306, 52, 7, 44));
+  add('pole', rect(299, 116, 14, 84));
+});
+export const garden = object(() => {
+  for (const [x, y, k] of [[40, 128, 1], [76, 128, 1.25], [112, 128, 0.95], [148, 128, 1.15], [66, 72, 1], [106, 72, 1.2], [142, 72, 0.9]]) {
+    line('ink', `M${x} ${y}V${y - 36 * k}`);
+    add('sprout', `M${x} ${y - 14 * k}Q${x - 20 * k} ${y - 16 * k} ${x - 21 * k} ${y - 36 * k}Q${x - 2 * k} ${y - 36 * k} ${x} ${y - 14 * k}Z`);
+    add('sprout', `M${x} ${y - 22 * k}Q${x + 18 * k} ${y - 24 * k} ${x + 19 * k} ${y - 44 * k}Q${x + 1 * k} ${y - 44 * k} ${x} ${y - 22 * k}Z`);
+  }
+  add('wood', rect(50, 72, 112, 54));
+  add('wood', rect(20, 128, 156, 68));
+  for (const d of ['M50 98H162', 'M20 162H176', 'M62 128V196', 'M134 128V196']) line('ink', d);
+  add('yarn', oval(262, 88, 34));
+  add('sprout', oval(326, 94, 27));
+  for (const d of ['M232 76Q262 84 290 66', 'M230 96Q266 102 296 82', 'M302 86Q326 92 350 80']) line('white', d);
+  add('hide', 'M214 120H372L354 196H232Z');
+  line('ink', 'M206 120H380', 9);
+  line('yarn', 'M290 106C330 62 390 152 430 110C452 88 500 84 540 122', 6);
+});
+
+// One of Adrian's six cats. Steps 0 to 3 are a walk to the right, 4 sits.
+export const cat = step => object(() => {
+  if (step === 4) {
+    line('hair', 'M96 100Q130 104 122 78', 11);
+    add('hair', 'M46 108Q40 56 74 52Q110 56 104 108Z');
+    add('white', 'M62 108Q58 70 75 66Q92 70 88 108Z');
+    add('hair', 'M48 34L46 4L62 16H88L104 4L102 34Q102 60 75 60Q48 60 48 34Z');
+    add('yellow', oval(64, 34, 6));
+    add('yellow', oval(86, 34, 6));
+    return;
+  }
+  const swing = foot => {
+    const t = ((step + foot) / 4) * Math.PI * 2;
+    return [Math.cos(t) * 14, Math.max(0, Math.sin(t)) * 10];
+  };
+  const bob = step % 2 ? -3 : 0;
+  [[104, 0], [44, 1], [112, 2], [52, 3]].forEach(([x, foot], i) => {
+    const [dx, up] = swing(foot);
+    line(i < 2 ? 'hair' : 'white', `M${x - 4} ${66 + bob}L${x + dx} ${104 - up}`, 11);
+  });
+  line('hair', `M36 ${52 + bob}C14 ${48 + bob} 22 ${18 + bob} 6 ${12 - bob}`, 11);
+  add('hair', `M26 ${60 + bob}Q24 ${36 + bob} 52 ${38 + bob}H98Q124 ${38 + bob} 122 ${58 + bob}Q120 ${78 + bob} 100 ${78 + bob}H48Q28 ${78 + bob} 26 ${60 + bob}Z`);
+  add('hair', `M106 ${36 + bob}L104 ${6 + bob}L119 ${17 + bob}L134 ${6 + bob}L144 ${26 + bob}Q156 ${40 + bob} 138 ${50 + bob}Q112 ${58 + bob} 106 ${36 + bob}Z`);
+  add('white', `M126 ${50 + bob}Q124 ${36 + bob} 146 ${38 + bob}Q150 ${46 + bob} 138 ${50 + bob}Z`);
+  add('yellow', oval(127, 30 + bob, 5));
+});
+
+// Hyuse's wheel and fender. The star needs 6 steps for one arm to reach the next.
+export const wheel = step => object(() => {
+  const star = Array.from({ length: 10 }, (_, i) => {
+    const angle = ((i * 36 - step * 12 - 90) * Math.PI) / 180;
+    const r = i % 2 ? 18 : 46;
+    return [92 + Math.cos(angle) * r, 100 + Math.sin(angle) * r];
+  });
+  add('yellow', 'M0 100C0 46 40 4 92 4C144 4 184 46 184 100H166C166 58 134 24 92 24C50 24 18 58 18 100Z');
+  add('dark', oval(92, 100, 76));
+  add('off', oval(92, 100, 52));
+  add('orange', poly(...star));
+});
