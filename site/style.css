@@ -200,13 +200,12 @@ label .dry, .wet label .bare { display: none; }
 .opening .track { overflow: clip; }
 
 /* With motion: the page scroll moves the camera along the jeep */
-.riding .ride { height: calc(100svh + var(--trip, 0px)); }
 .riding .stage { position: sticky; top: 0; overflow: clip; touch-action: pan-y pinch-zoom; }
 .riding .track { overflow: clip; }
 .riding .sun { left: 0; }
 .riding .jeep > .dusk { right: auto; width: 100vw; will-change: transform, opacity; }
 .riding .cat:last-child { visibility: hidden; }
-.riding :is(.lit, .moon, .lamps i) { transition: opacity .8s; }
+.lit, .moon, .lamps i { transition: opacity .8s; }
 .night :is(.lit, .moon) { opacity: 1; }
 .night .lamps { --on: 1; }
 .riding :is(.jeep, .body, .rider, .cargo, .pane, .scene) { will-change: transform; }

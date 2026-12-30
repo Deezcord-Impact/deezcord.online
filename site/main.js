@@ -13,10 +13,14 @@ const wakes = Object.fromEntries(await Promise.all($$('link[rel=modulepreload]')
   await import(href).then(friend => friend.default, () => null),
 ])));
 
-function ride() {
+async function ride() {
   const on = (el, type, run) => el.addEventListener(type, run);
   const [root, page, stage, jeep, front, rear, cord, pay, dusk] = [':root', '.ride', '.stage', '.jeep', '.front', '.rear', '.cord', '.fare', '.jeep > .dusk'].map(s => $(s));
   const cars = [front, ...$$('.bay'), rear].map(el => ({ el, id: el.id, take: 0, ...Object.fromEntries(['body', 'wheel', 'rider', 'coin', 'walker', 'roof', 'view'].map(k => [k, $(`.${k}`, el)])) }));
+  cars[0].loops = [waapi.animate('.typing i', { transform: ['translateY(0)', 'translateY(-.7em)', 'translateY(0)', 'translateY(0)'], duration: 1400, delay: stagger(140), loop: true, ease: 'ease-in-out' })];
+  root.classList.add('riding');
+  cord.hidden = pay.hidden = false;
+
   const world = (el, id, scope, sun) => ({
     el, id, sun, panes: id && [...$$('.pane', el), $('.scene', el)], edges: $$('.edge', el), at: 0, w: Infinity, l: 0, r: 0, flood: 0, paint: 0, a: -Infinity, b: Infinity, up: null,
     strips: scope('.strip').filter(strip => strip.offsetWidth).map(strip => ({ el: strip, far: strip.matches('.far') })),
@@ -36,9 +40,6 @@ function ride() {
   const road = { u: 9, vw: 0, vh: 0, pan: 0, cam: 0, drive: 0, speed: 0, twos: 0, long: 0, last: 0, floor: 0, follow: null, chase: null, running: false, braked: false, held: false, gone: false };
   const seen = ({ x, w }) => x + w > road.cam && x < road.cam + road.vw;
   const across = value => utils.clamp(value - road.vw / 2, 0, road.pan);
-
-  root.classList.add('riding');
-  cord.hidden = pay.hidden = false;
 
   function measure() {
     Object.assign(road, { u: jeep.offsetHeight / 100, vw: innerWidth, vh: innerHeight, long: jeep.offsetWidth });
@@ -98,7 +99,7 @@ function ride() {
     go(road.pan);
     cars[0].stand = 0;
     road.end = at;
-    page.style.setProperty('--trip', `${at}px`);
+    page.style.height = `calc(100svh + ${at}px)`;
   }
 
   // The street of a friend stands between two posts. 0 = there, 1 = it fills the screen, -1 = it is closed.
@@ -436,7 +437,7 @@ function ride() {
     const [w, top] = [road.vw || innerWidth, 7];
     const y = top + 10 + rope.y * 2;
     for (const path of ropes) path.setAttribute('d', `M-8 ${top}Q${rope.x} ${y} ${w + 8} ${top}`);
-    tag.style.transform = `translate3d(${rope.slide * (w - tag.offsetWidth - 32)}px, ${rope.y * 0.8}px, 0)`;
+    tag.style.transform = `translate3d(calc(${rope.slide} * (${w - 32}px - 100%)), ${rope.y * 0.8}px, 0)`;
   }
   // The tag slides to the free end of the cord, so that it does not hide the plants on the last bay.
   function slide() {
@@ -502,9 +503,11 @@ function ride() {
   const watch = new IntersectionObserver(entries => {
     for (const { target, isIntersecting } of entries) for (const loop of cars.find(car => car.el === target).loops) loop[isIntersecting ? 'play' : 'pause']();
   });
-  cars[0].loops = [waapi.animate('.typing i', { transform: ['translateY(0)', 'translateY(-.7em)', 'translateY(0)', 'translateY(0)'], duration: 1400, delay: stagger(140), loop: true, ease: 'ease-in-out' })];
   for (const car of cars) {
-    if (wakes[car.id]) Object.assign(car, wakes[car.id](car.el, road, on, stage));
+    if (wakes[car.id]) {
+      await new Promise(requestAnimationFrame);
+      Object.assign(car, wakes[car.id](car.el, road, on, stage));
+    }
     if (car.loops) watch.observe(car.el);
   }
 }

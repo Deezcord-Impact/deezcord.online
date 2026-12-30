@@ -66,7 +66,7 @@ export default function hyuse(bay, road, on, stage) {
   sizes.clear();
   const [heat, grid, straight, board, sign, best, level] = ['.heat', '.cars', '.straight', '.pitwall', '.gen', '.best', '.level'].map(s => $(s, bay));
   const [ink, pen, chalk] = [heat, grid, straight].map(canvas => canvas.getContext('2d'));
-  const points = [...$('.circuit polygon', bay).points];
+  const points = [...$('.circuit polygon', bay).points].map(({ x, y }) => ({ x, y }));
   const N = points.length;
   const generations = train(points);
   const last = generations.length - 1;
@@ -80,10 +80,10 @@ export default function hyuse(bay, road, on, stage) {
   const line = (x, y) => y > 24 && x > 26 && x < 29;
   const asphalt = Array.from({ length: COLS * ROWS }, (_, i) => {
     const [x, y] = [i % COLS, Math.floor(i / COLS)];
-    const far = points.map(p => Math.hypot(p.x - x - 0.5, p.y - y - 0.5));
+    const far = points.map(p => (p.x - x - 0.5) ** 2 + (p.y - y - 0.5) ** 2);
     const near = Math.min(...far);
     return { x, y, near, at: far.indexOf(near) };
-  }).filter(({ x, y, near }) => near < 2.05 && !line(x, y));
+  }).filter(({ x, y, near }) => near < 2.05 ** 2 && !line(x, y));
 
   const lesson = { t: 0 };
   let [gen, tick, rest, lit, noise, beat] = [0, 0, 0, 0, 0, 0];
