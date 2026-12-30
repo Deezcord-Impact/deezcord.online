@@ -1,4 +1,4 @@
-import { animate, createScope, createTimeline, createTimer, onScroll, spring, stagger, utils } from './vendor/anime.esm.min.js';
+import { animate, createTimeline, createTimer, onScroll, spring, stagger, utils } from './vendor/anime.esm.min.js';
 
 const CRUISE = 9;
 const [PRINT, TEXT, INK] = ['aguynamedkent7', 'hyusecs', 'adifrandev'];
@@ -13,8 +13,7 @@ const wakes = Object.fromEntries(await Promise.all($$('link[rel=modulepreload]')
 ])));
 
 function ride() {
-  const off = new AbortController();
-  const on = (el, type, run) => el.addEventListener(type, run, { signal: off.signal });
+  const on = (el, type, run) => el.addEventListener(type, run);
   const [root, page, stage, jeep, front, rear, cord, pay, dusk] = [':root', '.ride', '.stage', '.jeep', '.front', '.rear', '.cord', '.fare', '.jeep > .dusk'].map(s => $(s));
   const cars = [front, ...$$('.bay'), rear].map(el => ({ el, id: el.id, take: 0, ...Object.fromEntries(['body', 'wheel', 'rider', 'coin', 'walker', 'roof', 'view'].map(k => [k, $(`.${k}`, el)])) }));
   const world = (el, id, scope, sun) => ({
@@ -450,13 +449,6 @@ function ride() {
     Object.assign(car, wakes[car.id](car.el, road, on, stage));
     watch.observe(car.el);
   }
-
-  return () => {
-    off.abort();
-    watch.disconnect();
-    root.classList.remove('riding', 'braked');
-    cord.hidden = pay.hidden = true;
-  };
 }
 
 document.documentElement.classList.remove('opening');
@@ -465,17 +457,13 @@ $('.you').addEventListener('input', ({ target }) => {
   const taken = $$('.bay').some(bay => bay.id === name);
   $('.rear .off span').textContent = !name ? 'Add a row to the README' : taken ? `${name} is on board` : `${name}.deezcord.online`;
 });
-createScope({ mediaQueries: { still: '(prefers-reduced-motion: reduce), (max-height: 559px)' } }).add(({ matches }) => {
-  if (!matches.still) return ride();
-  const center = ({ target }) => target.matches(':focus-visible') && target.scrollIntoView({ inline: 'center', block: 'nearest' });
-  const paint = () => {
-    $('.rear').classList.toggle('unpainted', !$('.you').value);
-    for (const part of parts) part.classList.toggle('wet', !!$('.you').value);
-  };
-  $('.track').addEventListener('focusin', center);
-  $('.you').addEventListener('input', paint);
-  return () => {
-    $('.track').removeEventListener('focusin', center);
-    $('.you').removeEventListener('input', paint);
-  };
-});
+// A page load has one mode. The keyboard of a phone can also change the height, so a visitor who types stays.
+const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 559px)');
+still.addEventListener('change', () => document.activeElement === $('.you') || location.reload());
+if (still.matches) {
+  $('.track').addEventListener('focusin', ({ target }) => target.matches(':focus-visible') && target.scrollIntoView({ inline: 'center', block: 'nearest' }));
+  $('.you').addEventListener('input', ({ target }) => {
+    $('.rear').classList.toggle('unpainted', !target.value);
+    for (const part of parts) part.classList.toggle('wet', !!target.value);
+  });
+} else ride();
