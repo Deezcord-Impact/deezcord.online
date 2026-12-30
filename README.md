@@ -63,7 +63,7 @@ All your files are in `site/friends/`. The build adds them to the page only when
 
 1. Copy `_new.html` to `<name>.html` and change it. `$url` and `$host` become your link. Write `$$` for a dollar sign.
 2. Put your styles in `<name>.css`. Start each rule with `#<name>`. The page must look complete with only this file.
-3. If you want your own sky and street, show `#<name> .world` and give each part a picture: `.sky`, `.sun`, `.far`, `.near`, `.road`, `.lane`, `.hump`, `.letter` and `.walker`. `node art/draw.mjs` draws the pictures of the other friends from one street in `art/street.mjs`, so your street can have the same houses. HTML above a line `<!-- body -->` also goes into your street.
+3. If you want your own sky and street, show `#<name> .world`. Give a background to each part: `.sky`, `.sun`, `.road`, `.lane`, `.hump`, `.letter` and `.walker`. Give `.far` and `.near` a picture with `--art: url(...)`. `node art/draw.mjs` draws the pictures of the other friends from one street in `art/street.mjs`, so your street can have the same houses. HTML above a line `<!-- body -->` also goes into your street.
 4. If you want your own motion, put it in `<name>.js`. Return `loops` that play while your window is on the screen, and `act`, a timeline that plays with the scroll when the jeep stops at your window. The other friends' files show how.
 
 To see the page on your computer:

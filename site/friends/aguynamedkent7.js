@@ -4,7 +4,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 export default function kent(bay, road, on, stage) {
-  const [rider, visor, face, hud, paint, coat] = ['.rider', '.visor', '.face', '.hud', '.paint', '.coat'].map(s => $(s, bay));
+  const [visor, face, hud, paint, coat] = ['.visor', '.face', '.hud', '.paint', '.coat'].map(s => $(s, bay));
   visor.append($('.sign', bay));
 
   const lens = document.createElement('i');
@@ -14,27 +14,28 @@ export default function kent(bay, road, on, stage) {
   paint.after(lens);
   const rub = { x: 0, y: 0, open: 0 };
   const draw = () => {
-    const { x, y, open } = rub;
-    const r = 8 * road.u;
-    lens.style.visibility = open < 0.02 ? 'hidden' : 'visible';
-    lens.style.transform = `translate(${x - r}px, ${y - r}px) scale(${open || 0.01})`;
-    below.style.transform = `translate(${r}px, ${r}px) scale(${1 / (open || 0.01)}) translate(${-x}px, ${-y}px)`;
+    const [r, size] = [8 * road.u, 0.4 + 0.6 * rub.open];
+    lens.style.opacity = Math.min(1, rub.open * 3);
+    lens.style.transform = `translate(${rub.x - r}px, ${rub.y - r}px) scale(${size})`;
+    below.style.transform = `translate(${r}px, ${r}px) scale(${1 / size}) translate(${-rub.x}px, ${-rub.y}px)`;
   };
-  const hold = open => animate(rub, { open, duration: 300, ease: 'out(4)', onUpdate: draw });
-  on(rider, 'pointerenter', () => hold(1));
-  on(rider, 'pointerleave', () => hold(0));
-  on(rider, 'pointermove', ({ clientX, clientY }) => {
-    const { left, top } = bay.getBoundingClientRect();
-    [rub.x, rub.y] = [clientX - left, clientY - top];
-    draw();
-  });
+  let rubbing = false;
+  const hold = (on) => {
+    if (on !== rubbing) animate(rub, { open: +on, duration: 300, ease: 'out(4)', onUpdate: draw });
+    rubbing = on;
+  };
 
   const pupils = createAnimatable($$('.pupil', bay), { x: 260, y: 260, ease: 'out(3)' });
   on(stage, 'pointermove', ({ clientX, clientY }) => {
     const { left, top, width } = bay.getBoundingClientRect();
-    pupils.x(utils.clamp((clientX - left - width * 0.42) / (30 * road.u), -1, 1) * 1.9 * road.u);
-    pupils.y(utils.clamp((clientY - top - 50 * road.u) / (30 * road.u), -1, 1) * 1.5 * road.u);
+    [rub.x, rub.y] = [clientX - left, clientY - top];
+    const { u } = road;
+    pupils.x(utils.clamp((rub.x - width * 0.42) / (30 * u), -1, 1) * 1.9 * u);
+    pupils.y(utils.clamp((rub.y - 50 * u) / (30 * u), -1, 1) * 1.5 * u);
+    hold(rub.x > 0 && rub.x < width && rub.y > 24 * u && rub.y < 88 * u);
+    if (rubbing) draw();
   });
+  on(stage, 'pointerleave', () => hold(false));
 
   const [arrow, metres] = ['.turn svg', '.turn b'].map(s => $(s, bay));
   const guide = createTimer({ frameRate: 10, onUpdate() {

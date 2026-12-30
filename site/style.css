@@ -166,9 +166,11 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--yellow); outlin
 
 /* With motion: the page scroll moves the camera along the jeep */
 .riding .ride { height: calc(100svh + var(--trip, 0px)); }
-.riding .stage { position: sticky; top: 0; overflow: clip; }
+.riding .stage { position: sticky; top: 0; overflow: clip; touch-action: pan-y pinch-zoom; }
 .riding .track { overflow: clip; }
 .riding .sun { left: 0; }
+.riding .body { pointer-events: none; }
+.riding .body :is(a, button) { pointer-events: auto; }
 .riding .cat:last-child { visibility: hidden; }
 .riding :is(.jeep, .body, .rider, .letter, .pane, .scene) { will-change: transform; }
 .riding .pane { right: auto; width: calc(100vw + 10 * var(--u)); }
