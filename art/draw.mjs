@@ -166,7 +166,7 @@ function inked(list, width, tone, amp, tint = {}, dense = gaps, step, sheet = '#
     const parts = flatten(s);
     const paper = s.line || s.t ? [] : [`<path d="${s.d}" fill="${tint[s.m] ?? sheet}" fill-rule="evenodd" stroke="none"/>`];
     const h = dense[s.m] ? hatch(parts, dense[s.m]) : '';
-    return [...paper, `<path d="${parts.map(p => rough(p, amp, step)).join('')}" stroke-width="${s.t ? 5 : s.line ? Math.min(s.line, 9) : width}"${s.line && tint[s.m] ? ` stroke="${tint[s.m]}"` : ''}/>`, ...(h ? [`<path d="${h}" stroke-width="2"/>`] : [])];
+    return [...paper, `<path d="${parts.map(p => rough(p, amp, step)).join('')}" stroke-width="${s.t ? Math.min(5, s.h / 4) : s.line ? Math.min(s.line, 9) : width}"${s.line && tint[s.m] ? ` stroke="${tint[s.m]}"` : ''}/>`, ...(h ? [`<path d="${h}" stroke-width="2"/>`] : [])];
   })), tone, width).replace('<g ', '<g fill="none" ');
 }
 
@@ -200,7 +200,7 @@ save('parts/name-primer.svg', NAME, 178, row(title, letterAt, ({ outer, d }) => 
 save('parts/cat-primer.svg', 800, 110, row(steps, 160, i => inked(cat(i).map(s => (s.line ? { ...s, line: 15 } : s)), 4, CHALK, 0.8, {}, {}, 34, PRIMER) + inked(cat(i).filter(s => s.line), 6, PRIMER, 0.4, {}, {}, 34, PRIMER).replaceAll('stroke-width="9"', 'stroke-width="5"')));
 
 const chalk = (name, w, h, list, x = 0) => save(name, w, h, `<g transform="translate(${x} 0)">${inked(list, 4.5, CHALK, 1.4, {}, { lamp: 14, spring: 9, hub: 11 }, 40, PRIMER)}</g>`);
-chalk('parts/tail-chalk.svg', 345, 700, [...outline.tail, { m: 'ink', t: 'AMPING', x: 47, y: 658, h: 15 }], 15);
+chalk('parts/tail-chalk.svg', 345, 700, [...outline.tail, { m: 'ink', t: 'AMPING', x: 47, y: 657, h: 12 }], 15);
 chalk('parts/peg-chalk.svg', 345, 700, [...outline.peg, { m: 'ink', t: 'README', x: 224, y: 192, h: 17 }, { m: 'ink', line: 4, d: 'M176 222L270 214M178 242L262 235M180 262L270 254' }], 15);
 chalk('parts/load-chalk.svg', 560, 200, [...outline.load, { m: 'ink', t: 'POSPORO', x: 139, y: 146, h: 26 }, { m: 'ink', line: 5, d: 'M100 36L104 194M188 30L192 194' }]);
 chalk('parts/wheel-primer.svg', 170, 170, [{ m: 'foam', d: disc(85, 85, 78) }, { m: 'foam', d: disc(85, 85, 69) }, { m: 'ink', line: 4, d: 'M22 52C62 74 108 16 146 54M18 80C62 100 112 44 154 78M24 122C64 138 110 96 146 118' }, { m: 'hub', d: disc(85, 85, 24) }]);
