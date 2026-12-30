@@ -1,7 +1,7 @@
 import { animate, createTimeline, createTimer, onScroll, spring, stagger, utils, waapi } from './vendor/anime.esm.min.js';
 
 const CRUISE = 9;
-const LIFT = 0.3;
+const LIFT = 0.1;
 const [PRINT, CLOTH, INK] = ['aguynamedkent7', 'hyusecs', 'adifrandev'];
 const STITCH = 0.75;
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -51,7 +51,7 @@ async function ride() {
   function measure() {
     Object.assign(road, { u: jeep.offsetHeight / 100, vw: root.clientWidth, vh: innerHeight, long: jeep.offsetWidth });
     road.pan = road.long - road.vw;
-    road.wide = Math.max(road.vw, Math.min(road.long, 2.2 * road.vw, 340 * road.u));
+    road.wide = Math.max(road.vw, Math.min(road.long, 2.2 * road.vw, 240 * road.u));
     road.sunX = road.vw > road.vh ? 0.84 : 0.62;
     const { left, width } = jeep.getBoundingClientRect();
     const zoom = width / road.long;
@@ -118,14 +118,12 @@ async function ride() {
   // Two panes cut it, one on each side. They only move, so the browser does not paint the street again.
   function border(w) {
     const { cam, view, u } = road;
-    const [l, side] = [w.l, w.r].map(side => (w.flood ? Math.max(side, w.flood) : side));
-    const r = Math.max(-1, side - Math.min(1, road.far * 3) * (1 - Math.max(side, 0)));
+    const [l, r] = [w.l, w.r].map(side => (w.flood ? Math.max(side, w.flood) : side));
     const up = (l > 0 || r > 0) && w.paint < 1;
     if (up !== w.up) {
       w.up = up;
       w.el.style.zIndex = up ? 1 + Math.max(...streets.map(street => +street.el.style.zIndex)) : '';
-      for (const edge of w.edges) edge.style.visibility = up ? 'visible' : '';
-      w.sun.style.visibility = up ? 'visible' : 'hidden';
+      w.sun.style.visibility = up ? 'visible' : '';
     }
     const start = cam - 4 * u - w.at;
     const open = Math.min(start, 0) * Math.max(l, 0);
@@ -199,9 +197,12 @@ async function ride() {
     for (const w of worlds) {
       if (doze(w, (cover && w !== cover) || w.at + w.b < cam || w.at + w.a > cam + view)) continue;
       const sink = late * vh * 0.58;
+      const size = utils.lerp(1, 1.25 * zoom, road.far);
+      const x = utils.lerp(vw * road.sunX, (Math.max(w.at, 0) + (w.id ? w.w : 56 * u) / 2 - cam) * zoom - 11 * u * size, road.far);
+      const y = sink - (road.dark || (w.id && w.up) ? 0 : Math.sin(Math.PI * road.far) * 60 * u);
       w.sun.style.transform = w.id
-        ? `translate3d(${grid(w, cam - w.at + view * road.sunX)}px, ${grid(w, (w.top + sink - (1 - zoom) * (100 * u - LIFT * vh)) / zoom - w.top)}px, 0) scale(${1 / zoom})`
-        : `translate3d(${vw * road.sunX}px, ${sink}px, 0)`;
+        ? `translate3d(${grid(w, cam - w.at + x / zoom)}px, ${grid(w, (w.top + y - (1 - zoom) * (100 * u - LIFT * vh)) / zoom - w.top)}px, 0) scale(${size / zoom})`
+        : `translate3d(${x}px, ${y}px, 0) scale(${size})`;
       if (w.late !== late) w.dusk.style.opacity = 0.86 * (w.late = late) ** 1.7;
       if (w.id !== INK || w.twos === twos) continue;
       w.twos = twos;
@@ -422,6 +423,7 @@ async function ride() {
   }
   function open() {
     if (scrollY > 4) return leave();
+    for (const w of streets) w.r = -1;
     road.chase = road.long;
     road.follow = away(road.chase);
     drive({ deltaTime: 0, currentTime: 0 });

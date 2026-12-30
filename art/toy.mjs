@@ -148,12 +148,8 @@ const stage = `${cutout('cut', 5, 3, 5, 3, 0.4)}<filter id="thread" filterUnits=
 pictures['street/paper'] = [`0 0 ${WIDTH} 870`, stage + cut(shapes.near), 0.6, 26];
 pictures['street/paper-far'] = [`0 0 ${FAR_WIDTH} 870`, cutout('cut', 6, 4, 6, 6, 0.3) + cut(shapes.far), 0.6, 28];
 pictures.flags = ['0 0 120 38', `${cutout('cut', 2, 1.5, 3, 1.5, 0.45)}<path d="M-5 4H125" stroke="${CREAM}" stroke-width="3"/>${[YELLOW, RED, CREAM].map((c, k) => `<path d="M${k * 40 + 2} 2H${k * 40 + 38}L${k * 40 + 20} 31Z" fill="${c}" filter="url(#cut)"/>`).join('')}`];
-const thread = (x, y, long) => `<path d="M${x} ${y}V${y + long}" stroke="#fff6e0" stroke-width="2"/>`;
 const props = cutout('cut', 5, 4, 7, 5, 0.32);
 pictures.sun = ['0 0 236 240', `${props}<path d="${disc(114, 114, 106)}" fill="#fff0c9" filter="url(#cut)"/><path d="${disc(114, 114, 88)}" fill="#fff8e2" filter="url(#cut)"/>`, 1.5];
 pictures.moon = ['0 0 104 108', `${props}<path d="M60 8A43 43 0 1 0 92 66A36 36 0 1 1 60 8Z" fill="#ffe08a" filter="url(#cut)"/>`];
 pictures.grain = ['0 0 240 240', '<filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".1 .125" numOctaves="4" seed="2" stitchTiles="stitch" result="d"/><feDiffuseLighting in="d" surfaceScale="1.5" diffuseConstant="1.1" lighting-color="#fff"><feDistantLight azimuth="235" elevation="64"/></feDiffuseLighting><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .06  0 0 0 0 .2  -.75 0 0 0 .68"/></filter><path d="M0 0H240V240H0Z" filter="url(#grain)"/>', 1, 40];
-pictures.note = ['0 0 480 256', `${props}${thread(330, 176, 34)}
-<path d="M12 24L462 14 466 184 8 192Z" fill="${RED}" filter="url(#cut)"/><path d="M20 14L454 22 456 176 16 180Z" fill="#fffaf0" filter="url(#cut)"/>
-<path d="M236 212L250 198H438V244H250Z" fill="${YELLOW}" filter="url(#cut)"/><circle cx="254" cy="221" r="4" fill="${NAVY}"/>
-<path d="M52 -2V24M428 -2V28" stroke="#fff6e0" stroke-width="2"/><path d="M46 24L58 32M58 24L46 32M422 28L434 36M434 28L422 36" stroke="${RED}" stroke-width="3" stroke-linecap="round"/>`];
+pictures.tag = ['0 0 230 70', `${props}<path d="M8 6L222 10 220 60 6 62Z" fill="${RED}" filter="url(#cut)"/><path d="M14 11L216 14 214 55 12 57Z" fill="${YELLOW}" filter="url(#cut)"/><path d="M46 -2V16M184 -2V17" stroke="#fff6e0" stroke-width="2"/><path d="M41 13L51 21M51 13L41 21M179 14L189 22M189 14L179 22" stroke="${NAVY}" stroke-width="2.500" stroke-linecap="round"/>`];

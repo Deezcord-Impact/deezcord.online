@@ -36,7 +36,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .defs { position: absolute; width: 0; height: 0; }
 
 /* --long is the width of the jeep, --wide is how much of it you see in the first and the last view. */
-.ride { --long: calc(94 * var(--u) + (var(--n) + 1) * var(--bay)); --wide: max(100cqw, min(var(--long), 220cqw, 340 * var(--u))); --zoom: tan(atan2(100cqw, var(--wide))); }
+.ride { --long: calc(94 * var(--u) + (var(--n) + 1) * var(--bay)); --wide: max(100cqw, min(var(--long), 220cqw, 240 * var(--u))); --zoom: tan(atan2(100cqw, var(--wide))); }
 
 /* The street */
 .stage { position: relative; height: max(100svh, calc(100 * var(--u))); overflow: clip; background: url(parts/grain.avif) #ffc79a; }
@@ -51,7 +51,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .jeep > .far { --art: url(street/paper-far.avif); }
 .jeep > .near { --art: url(street/paper.avif); }
 .jeep > .lit { --art: url(street/enamel-lit.svg); opacity: 0; }
-.dusk { position: absolute; inset: calc(-150 * var(--u)) 0 0; background: linear-gradient(#130f52 60%, #3d1d86 77.6%, #b1377f 94.4%); opacity: 0; will-change: opacity; }
+.dusk { position: absolute; inset: calc(-200 * var(--u)) 0 0; background: linear-gradient(#130f52 60%, #3d1d86 77.6%, #b1377f 94.4%); opacity: 0; will-change: opacity; }
 .jeep > .dusk::before { content: ""; position: absolute; inset: 0 0 33.6%; background: radial-gradient(circle at 12% 18%, #fff 0 .12em, #0000 .16em), radial-gradient(circle at 46% 62%, #ffe9b0 0 .09em, #0000 .13em), radial-gradient(circle at 78% 30%, #fff 0 .07em, #0000 .11em), radial-gradient(circle at 90% 84%, #cfe6f2 0 .1em, #0000 .14em), radial-gradient(circle at 30% 90%, #fff 0 .06em, #0000 .1em); background-size: calc(23 * var(--u)) calc(17 * var(--u)); }
 .moon { position: absolute; right: calc(76 * var(--u)); top: calc(1.6 * var(--u)); width: calc(9 * var(--u)); aspect-ratio: 26 / 27; background: url(parts/moon.avif) 0 0 / 100% 100%; opacity: 0; }
 .shadow { position: absolute; left: calc(6 * var(--u)); right: calc(38 * var(--u)); bottom: calc(4.4 * var(--u)); height: calc(3.6 * var(--u)); border-radius: 50%; background: #1d143066; }
@@ -66,9 +66,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bay, .rear { --at: calc(56 * var(--u) + var(--i) * var(--bay)); }
 .world { display: none; position: absolute; z-index: 0; inset: 0; pointer-events: none; }
 .pane { position: absolute; inset: 0; overflow-x: clip; }
-.edge { position: absolute; inset-block: calc(-150 * var(--u)) calc(-80 * var(--u)); left: 0; width: calc(3.6 * var(--u)); visibility: hidden; }
+.edge { position: absolute; inset-block: calc(-200 * var(--u)) calc(-80 * var(--u)); left: 0; width: calc(3.6 * var(--u)); }
 .scene { position: absolute; inset-block: 0; left: 0; width: var(--bay); }
-.sky, .world .dusk { position: absolute; inset: calc(-150 * var(--u)) calc(-340 * var(--u)) 0; }
+.sky, .world .dusk { position: absolute; inset: calc(-200 * var(--u)) calc(-340 * var(--u)) 0; }
 .world .sun { left: 58%; top: calc(var(--sun) - max(100svh, 100 * var(--u)) + 100 * var(--u)); transform-origin: 0 0; }
 .world .far { width: calc(864 * var(--u)); transform: translateX(calc(mod(-1 * var(--at), 288 * var(--u)) - 576 * var(--u))); }
 .world .near { width: calc(1440 * var(--u)); transform: translateX(calc(mod(-1 * var(--at), 576 * var(--u)) - 1152 * var(--u))); }
@@ -83,13 +83,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* The sign that hangs in the sky */
 .note { position: absolute; z-index: 8; left: 14px; top: 8px; max-width: calc(100cqw - 28px); padding: 5px .9em; border: 3px solid var(--ink); border-radius: 6px; background: var(--cream); font-size: 14px; line-height: 1.25; }
-.note b { font-weight: 400; }
-.whole { white-space: nowrap; }
-.note i { display: none; }
-:is(.opening, .riding) .note { left: max(7cqw, 14px); top: calc(12 * var(--u)); max-width: none; border: 0; width: calc(48 * var(--u)); height: calc(25.6 * var(--u)); padding: calc(3.5 * var(--u)) calc(3.6 * var(--u)) 0; background: url(parts/note.avif) 0 0 / 100% 100%; font-size: calc(2.2 * var(--u)); text-wrap: balance; will-change: transform; transform-origin: 50% calc(-40 * var(--u)); }
-:is(.opening, .riding) .note::before { content: ""; position: absolute; left: calc(5.1 * var(--u)); right: calc(5.1 * var(--u)); bottom: 99.5%; height: calc(60 * var(--u)); border: solid #fff6e0; border-width: 0 calc(.2 * var(--u)); }
-:is(.opening, .riding) .note b { display: block; text-wrap: wrap; margin-bottom: calc(.6 * var(--u)); color: #c9152b; font-size: 1.62em; line-height: 1.08; }
-:is(.opening, .riding) .note i { display: block; position: absolute; left: 55%; top: 80.5%; font-style: normal; }
+.note i { display: none; font-style: normal; }
+:is(.opening, .riding) .note { left: 48.6%; top: calc(9.5 * var(--u)); translate: -50%; display: grid; place-items: center; width: 10.4em; height: 3.5em; max-width: none; padding: .8em 0 0; border: 0; background: url(parts/tag.avif) 0 0 / 100% 100%; font-size: max(calc(2.1 * var(--u)), 14px); will-change: transform; }
+:is(.opening, .riding) .note::before { content: ""; position: absolute; left: 20%; right: 20%; bottom: 97%; height: calc(60 * var(--u)); border: solid #fff6e0; border-width: 0 max(1px, calc(.16 * var(--u))); }
+:is(.opening, .riding) .note span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:is(.opening, .riding) .note i { display: block; }
 
 /* The jeep */
 .bays { display: flex; padding: 0; list-style: none; }
@@ -219,14 +217,16 @@ label .dry, .wet label .bare { display: none; }
 
 /* The first picture is the wide view of the end of the jeep, where the fare starts */
 :is(.opening, .riding) .jeep { transform-origin: 0 100%; }
-.opening .jeep { transform: translateY(calc((var(--zoom) - 1) * 30svh)) scale(var(--zoom)) translateX(calc(var(--wide) - var(--long))); }
+.opening .jeep { transform: translateY(calc((var(--zoom) - 1) * 10svh)) scale(var(--zoom)) translateX(calc(var(--wide) - var(--long))); }
 .opening .track { overflow: clip; }
 .opening .world { display: none; }
 
 /* With motion: the page scroll moves the camera along the jeep */
 .riding .stage { position: sticky; top: 0; overflow: clip; touch-action: pan-y pinch-zoom; }
 .riding .track { overflow: clip; }
-.riding .sun { left: 0; }
+.riding .sun { left: 0; transform-origin: 0 0; }
+.riding .world .sun { visibility: hidden; }
+.far .world .sun { visibility: visible; }
 .riding .jeep > .dusk { right: auto; width: var(--wide); will-change: transform, opacity; }
 .riding .cat:last-child { visibility: hidden; }
 .lit, .moon, .lamps i { transition: opacity .8s; }
