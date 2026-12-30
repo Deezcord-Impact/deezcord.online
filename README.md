@@ -53,7 +53,7 @@ If your site has a canonical URL, keep your own domain in it. Search engines the
 
 ## The landing page
 
-`deezcord.online` shows one long jeepney. Each row in the table above is one window. When a PR with a new row is merged, the new friend gets a window of bare metal. No other change is necessary.
+`deezcord.online` shows one long jeepney. Each row in the table above is one window. When a PR with a new row is merged, the new friend gets a window and a street in chalk on red primer. No other change is necessary.
 
 The link in each window goes to the subdomain when it opens. Until then, it goes to the address or the source in the table. The page is built again each day, so the link changes without a commit.
 
