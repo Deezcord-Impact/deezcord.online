@@ -4,8 +4,8 @@
 #hyusecs .sky { background: #0c0c0c; }
 #hyusecs .sun { border-radius: 0; background-color: #0000; background-image: url(parts/text-sun.svg); }
 #hyusecs .strip { top: calc(-1.2 * var(--u)); height: calc(88.2 * var(--u)); }
-#hyusecs .far { background-image: url(street/text-far.svg); }
-#hyusecs .near { background-image: url(street/text.svg); }
+#hyusecs .far { --art: url(street/text-far.svg); }
+#hyusecs .near { --art: url(street/text.svg); }
 #hyusecs .dusk { background: #0c0c0c; }
 #hyusecs .road { background: #161616; }
 #hyusecs .lane { background: repeating-linear-gradient(90deg, #ffbd2e 0 calc(12 * var(--u)), #0000 0 calc(24 * var(--u))); }

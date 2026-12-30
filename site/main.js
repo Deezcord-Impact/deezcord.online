@@ -132,7 +132,8 @@ function ride() {
       w.twos = twos;
       for (const { el, far } of w.strips) {
         const loop = (far ? 288 : 576) * u;
-        let x = wrap(drive * u * (far ? 0.3 : 1) - w.at, loop) - loop * (w.id ? 2 : 1);
+        const from = w.id ? w.at : cam;
+        let x = wrap(drive * u * (far ? 0.3 : 1) - from, loop) - loop * (w.id ? 2 : 1) + from - w.at;
         if (w.id === TEXT) x = snap(x, 1.2 * u);
         // The spare ink frame waits above the page: a hidden layer would be painted again every time.
         const y = w.id === INK && !far && el.matches('.two') !== twos % 4 < 2 ? -130 * u : 0;

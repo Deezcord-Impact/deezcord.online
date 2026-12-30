@@ -3,9 +3,9 @@
 #adifrandev .world { display: block; }
 #adifrandev .sky { background: #f8f7f3; }
 #adifrandev .sun { background-color: #0000; background-image: url(parts/ink-sun.svg); }
-#adifrandev .far { background-image: url(street/ink-far.svg); }
-#adifrandev .near { background-image: url(street/ink-1.svg); }
-#adifrandev .two { display: block; background-image: url(street/ink-2.svg); }
+#adifrandev .far { --art: url(street/ink-far.svg); }
+#adifrandev .near { --art: url(street/ink-1.svg); }
+#adifrandev .two { display: block; --art: url(street/ink-2.svg); }
 html:not(.riding) .two { visibility: hidden; }
 #adifrandev .dusk { background: url(friends/adifrandev-dusk.svg) 0 0 / calc(64 * var(--u)); }
 #adifrandev .road { background: #f8f7f3; }

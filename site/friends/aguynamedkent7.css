@@ -2,8 +2,8 @@
 #aguynamedkent7 .world { display: block; }
 #aguynamedkent7 .sky { background: #ffd119; }
 #aguynamedkent7 .sun { background-color: #0000; background-image: url(parts/sun-livery.svg); }
-#aguynamedkent7 .far { background-image: url(street/livery-far.svg); }
-#aguynamedkent7 .near { background-image: url(street/livery.svg); transform-origin: 0 100%; }
+#aguynamedkent7 .far { --art: url(street/livery-far.svg); }
+#aguynamedkent7 .near { --art: url(street/livery.svg); transform-origin: 0 100%; }
 #aguynamedkent7 .dusk { background: #0c4a35; }
 #aguynamedkent7 .road { background: #0d1f18; }
 #aguynamedkent7 .lane { background: repeating-linear-gradient(90deg, #f7f1e1 0 calc(13 * var(--u)), #0000 0 calc(24 * var(--u))); }
