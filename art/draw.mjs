@@ -127,7 +127,7 @@ function band(at, wide) {
 }
 
 // Ink: every line is drawn again by an unsteady hand.
-function rough({ points, closed }, amp) {
+function rough({ points, closed }, amp, step = 34) {
   const p = closed ? [...points, points[0]] : points;
   let d = '';
   let phase = random() * 6;
@@ -138,7 +138,7 @@ function rough({ points, closed }, amp) {
     }
     const [a, b] = p[i - 1];
     const len = Math.hypot(x - a, y - b);
-    const parts = Math.max(1, Math.round(len / 34));
+    const parts = Math.max(1, Math.round(len / step));
     for (let j = 1; j <= parts; j++) {
       phase += 0.9;
       const o = Math.sin(phase) * amp + random() * amp * 0.5;
@@ -168,12 +168,12 @@ function hatch(parts, gap) {
 }
 
 const gaps = { dark: 9, hair: 9, hide: 9, leaf: 21, roof: 21 };
-function inked(list, width, tone, amp, tint = {}, dense = gaps) {
+function inked(list, width, tone, amp, tint = {}, dense = gaps, step) {
   return wrap(list.map(s => {
     const parts = flatten(s);
     const paper = s.line || s.t ? '' : `<path d="${s.d}" fill="${tint[s.m] ?? '#f8f7f3'}" fill-rule="evenodd" stroke="none"/>`;
     const h = dense[s.m] ? hatch(parts, dense[s.m]) : '';
-    return `${paper}<path d="${parts.map(p => rough(p, amp)).join('')}" stroke-width="${s.t ? 5 : s.line ? Math.min(s.line, 9) : width}"${s.line && tint[s.m] ? ` stroke="${tint[s.m]}"` : ''}/>${h && `<path d="${h}" stroke-width="2"/>`}`;
+    return `${paper}<path d="${parts.map(p => rough(p, amp, step)).join('')}" stroke-width="${s.t ? 5 : s.line ? Math.min(s.line, 9) : width}"${s.line && tint[s.m] ? ` stroke="${tint[s.m]}"` : ''}/>${h && `<path d="${h}" stroke-width="2"/>`}`;
   }).join(''), tone, width).replace('<g ', '<g fill="none" ');
 }
 
@@ -183,9 +183,9 @@ const graph = `<g fill="none" stroke="#c32777" stroke-width="4" stroke-linecap="
 grain = 1;
 for (const k of [1, 2]) {
   seed = k * 991;
-  save(`street/ink-${k}.svg`, WIDTH, 870, inked(shapes.near, 4, PENCIL, 1.7) + graph);
+  save(`street/ink-${k}.svg`, WIDTH, 870, inked(shapes.near, 4, PENCIL, 2, {}, { dark: 17, hair: 14, hide: 17, roof: 34 }, 70) + graph);
 }
-save('street/ink-far.svg', FAR_WIDTH, 870, inked(shapes.far.filter(s => s.m !== 'pane'), 3, '#c3cec8', 2.4));
+save('street/ink-far.svg', FAR_WIDTH, 870, inked(shapes.far.filter(s => s.m !== 'pane'), 3, '#c3cec8', 2.6, {}, {}, 90));
 grain = 10;
 
 const rect = (x, y, w, h) => `M${x} ${y}H${x + w}V${y + h}H${x}Z`;

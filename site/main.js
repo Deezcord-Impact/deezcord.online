@@ -17,7 +17,7 @@ function ride() {
   const [root, page, stage, jeep, front, rear, cord, pay] = [':root', '.ride', '.stage', '.jeep', '.front', '.rear', '.cord', '.fare'].map(s => $(s));
   const cars = [front, ...$$('.bay'), rear].map(el => ({ el, id: el.id, ...Object.fromEntries(['body', 'wheel', 'rider', 'coin', 'walker', 'roof', 'view'].map(k => [k, $(`.${k}`, el)])) }));
   const world = (el, id, scope, sun) => ({
-    el, id, sun, scene: $('.scene', el), at: 0, w: Infinity, l: 0, r: 0, flood: 0, a: -Infinity, b: Infinity, up: false,
+    el, id, sun, panes: id && [...$$('.pane', el), $('.scene', el)], edges: $$('.edge', el), at: 0, w: Infinity, l: 0, r: 0, flood: 0, a: -Infinity, b: Infinity, up: false,
     strips: scope('.strip').map(strip => ({ el: strip, far: strip.matches('.far') })),
     lane: scope('.lane')[0], hump: scope('.hump')[0], letters: scope('.letter').map((letter, i) => ({ el: letter, i })),
   });
@@ -90,13 +90,14 @@ function ride() {
     go(road.pan);
     cars[0].stand = 0;
     tour.add('.dusk', { opacity: [0, 0.86], duration: at, ease: 'in(1.7)' }, 0)
-      .add('.lit', { opacity: [0, 1], duration: at * 0.2 }, at * 0.6)
+      .add('.lit, .moon', { opacity: [0, 1], duration: at * 0.2 }, at * 0.6)
       .add('.lamps i', { opacity: [0, 1], duration: at * 0.15 }, at * 0.6);
     road.end = at;
     page.style.setProperty('--trip', `${at}px`);
   }
 
   // The street of a friend stands between two posts. 0 = there, 1 = it fills the screen, -1 = it is closed.
+  // Two panes cut it, one on each side. They only move, so the browser does not paint the street again.
   function border(w) {
     const { cam, vw, u } = road;
     const [l, r] = [w.l, w.r].map(side => (w.flood ? Math.max(side, w.flood) : side));
@@ -104,16 +105,16 @@ function ride() {
     if (up !== w.up) {
       w.up = up;
       w.el.style.zIndex = up ? ++road.floor : '';
+      for (const edge of w.edges) edge.style.visibility = up ? 'visible' : '';
       if (!streets.some(street => street.up)) road.floor = 0;
     }
-    const end = w.at + w.w;
-    const a = w.at + Math.min(cam - 4 * u - w.at, 0) * Math.max(l, 0);
-    const b = end + (r > 0 ? Math.max(cam + vw + 4 * u - end, 0) : w.w) * r;
+    const a = Math.min(cam - 4 * u - w.at, 0) * Math.max(l, 0);
+    const b = w.w + 0.5 + (r > 0 ? Math.max(cam + vw + 4 * u - w.at - w.w, 0) : w.w) * r;
     if (a === w.a && b === w.b) return;
     [w.a, w.b] = [a, b];
-    w.el.style.left = `${a - w.at}px`;
-    w.el.style.right = `${end - b}px`;
-    w.scene.style.left = `${w.at - a}px`;
+    const wide = vw + 10 * u;
+    [a, b - wide - a, wide - b].forEach((x, i) => (w.panes[i].style.transform = `translate3d(${x}px, 0, 0)`));
+    [a - 3.6 * u, b].forEach((x, i) => (w.edges[i].style.transform = `translate3d(${x}px, 0, 0)`));
     w.el.style.visibility = b - a < 1 ? 'hidden' : '';
   }
 
@@ -121,9 +122,10 @@ function ride() {
   function drawWorlds() {
     const { u, cam, drive, twos, vw } = road;
     const bumpAt = road.hump;
-    for (const w of worlds) {
-      if (w.id) border(w);
-      if (w.b < cam || w.a > cam + vw) continue;
+    streets.forEach(border);
+    const cover = streets.filter(w => w.at + w.a <= cam && w.at + w.b >= cam + vw).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0];
+    for (const w of cover ? [cover] : worlds) {
+      if (w.at + w.b < cam || w.at + w.a > cam + vw) continue;
       if (w.sun) w.sun.style.transform = `translate3d(${(w.id ? cam - w.at : 0) + vw * road.sunX}px, ${(road.last / road.end) * road.vh * 0.58}px, 0)`;
       if (w.id === INK && w.twos === twos) continue;
       w.twos = twos;
@@ -151,7 +153,7 @@ function ride() {
   });
   function letters(run, from = -Infinity, to = Infinity) {
     for (const w of worlds) for (const letter of w.letters) {
-      if (letter.x + letter.w > Math.max(w.a, from) && letter.x < Math.min(w.b, to)) run(letter.el, letter.i, w.id);
+      if (letter.x + letter.w > Math.max(w.at + w.a, from) && letter.x < Math.min(w.at + w.b, to)) run(letter.el, letter.i, w.id);
     }
   }
   const tilt = (el, degrees, id, delay) => {
@@ -291,7 +293,8 @@ function ride() {
   function claim(car) {
     const before = road.holder?.world;
     road.holder = car;
-    if (car.world) spread(car.world, 1, 1, { onComplete: () => streets.forEach(w => w !== car.world && Object.assign(w, { l: 0, r: -1 })) });
+    for (const w of streets) if (w !== before && w !== car.world) Object.assign(w, { l: 0, r: -1 });
+    if (car.world) spread(car.world, 1, 1);
     else if (before) spread(before, 0, -1, { duration: 760, ease: 'inOut(2)' });
   }
 
@@ -301,6 +304,8 @@ function ride() {
     if (road.running) return;
     road.running = true;
     createTimer({ duration: 620, onComplete: () => lean(8) });
+    // A phone shows only the front of the jeep: the next street leans in, so you see that there is more.
+    if (road.vw < road.vh) animate(streets[0] ?? {}, { l: [0, 0.3, 0], duration: 1900, delay: 1500, loop: 3, loopDelay: 2600, ease: 'inOut(3)' });
     animate('.puff', { scale: [0.2, 1.6], x: [0, () => utils.random(4, 12) * road.u], y: [0, () => -utils.random(1, 5) * road.u], opacity: [1, 0], delay: stagger(110), duration: 900, ease: 'out(3)' });
   }
 

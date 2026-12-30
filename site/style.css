@@ -43,6 +43,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .jeep > .lit { background-image: url(street/enamel-lit.svg); opacity: 0; }
 .dusk { position: absolute; inset: calc(-100 * var(--u)) 0 0; background: linear-gradient(#130f52 50%, #3d1d86 72%, #b1377f 93%); opacity: 0; will-change: opacity; }
 .jeep > .dusk::before { content: ""; position: absolute; inset: 0 0 42%; background: radial-gradient(circle at 12% 18%, #fff 0 .12em, #0000 .16em), radial-gradient(circle at 46% 62%, #ffe9b0 0 .09em, #0000 .13em), radial-gradient(circle at 78% 30%, #fff 0 .07em, #0000 .11em), radial-gradient(circle at 90% 84%, #cfe6f2 0 .1em, #0000 .14em), radial-gradient(circle at 30% 90%, #fff 0 .06em, #0000 .1em); background-size: calc(23 * var(--u)) calc(17 * var(--u)); }
+.moon { position: absolute; right: calc(76 * var(--u)); top: calc(1.6 * var(--u)); width: calc(9 * var(--u)); opacity: 0; }
 .shadow { position: absolute; left: calc(6 * var(--u)); right: calc(38 * var(--u)); bottom: calc(4.4 * var(--u)); height: calc(3.6 * var(--u)); border-radius: 50%; background: #1d143066; }
 .road { position: absolute; inset: auto 0 0; height: calc(13.6 * var(--u)); overflow: hidden; background: #57496f; border-top: var(--line) solid var(--ink); }
 .lane { position: absolute; left: calc(-24 * var(--u)); bottom: calc(1.6 * var(--u)); width: calc(100% + 24 * var(--u)); height: calc(1.5 * var(--u)); background: repeating-linear-gradient(90deg, var(--yellow) 0 calc(13 * var(--u)), #0000 0 calc(24 * var(--u))); will-change: transform; }
@@ -51,10 +52,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* The same street again, in the hand of the friend who sits there. It is cut at the chrome posts. */
 .bay { --at: calc(56 * var(--u) + var(--i) * var(--bay)); }
 .world { display: none; position: absolute; z-index: 0; inset: 0; }
-.pane { position: absolute; inset: 0 -.5px 0 0; overflow-x: clip; }
-.world::before, .world::after { content: ""; position: absolute; z-index: 1; inset-block: calc(-100 * var(--u)) 0; width: calc(3.6 * var(--u)); }
-.world::before { right: 100%; }
-.world::after { left: 100%; }
+.pane { position: absolute; inset: 0; overflow-x: clip; }
+.edge { position: absolute; inset-block: calc(-100 * var(--u)) 0; left: 0; width: calc(3.6 * var(--u)); visibility: hidden; }
 .scene { position: absolute; inset-block: 0; left: 0; width: var(--bay); }
 .sky, .world .dusk { position: absolute; inset: calc(-100 * var(--u)) -100vw 0; }
 .world .sun { left: 58%; top: calc(var(--sun) - max(100svh, 100 * var(--u)) + 100 * var(--u)); }
@@ -151,7 +150,8 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--yellow); outlin
 .riding .track { overflow: clip; }
 .riding .sun { left: 0; }
 .riding .cat:last-child { visibility: hidden; }
-.riding :is(.jeep, .body, .rider, .letter) { will-change: transform; }
+.riding :is(.jeep, .body, .rider, .letter, .pane, .scene) { will-change: transform; }
+.riding .pane { right: auto; width: calc(100vw + 10 * var(--u)); }
 
 /* Portrait: a smaller jeep under a taller sky, the name in two rows on a roof rack */
 @media (max-aspect-ratio: 1/1) {
@@ -162,6 +162,7 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--yellow); outlin
     --sun: 12svh;
   }
   .sun { left: 62vw; }
+  .moon { right: calc(40 * var(--u)); top: calc(-1 * var(--u)); width: calc(13 * var(--u)); }
   .cargo { bottom: calc(71.4 * var(--u)); flex-wrap: wrap; width: calc(3 * var(--tall)); }
   h1.cargo::after { content: ""; position: absolute; left: calc(-.2 * var(--u)); top: calc(100% - .4 * var(--u)); width: calc(53.6 * var(--u)); height: calc(1.9 * var(--u)); background: var(--chrome); border: calc(.5 * var(--u)) solid var(--ink); border-radius: var(--u); }
 }
@@ -174,4 +175,5 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--yellow); outlin
   .fresh h2 { font-size: calc(4.6 * var(--u)); }
   .rear h2 { margin-bottom: calc(.6 * var(--u)); font-size: calc(5.2 * var(--u)); }
   .fare { left: calc(100% + 5 * var(--u)); padding-inline: calc(1.2 * var(--u)); }
+  .rear .panel { background-size: calc(11 * var(--u)), 100% 100%, auto; background-position: calc(100% - 1 * var(--u)) calc(2.2 * var(--u)), 0 0, 0 0; }
 }
