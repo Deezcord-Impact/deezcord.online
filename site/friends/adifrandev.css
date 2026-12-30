@@ -1,0 +1,53 @@
+/* Adrian: ink on paper, drawn again 12 times a second */
+#adifrandev .world { display: block; }
+#adifrandev .sky { background: #f8f7f3; }
+#adifrandev .sun { background-color: #0000; background-image: url(parts/ink-sun.svg); }
+#adifrandev .far { background-image: url(street/ink-far.svg); }
+#adifrandev .near { background-image: url(street/ink-1.svg); }
+#adifrandev .two { display: block; background-image: url(street/ink-2.svg); }
+html:not(.riding) .two { visibility: hidden; }
+#adifrandev .dusk { background: repeating-linear-gradient(135deg, #10211c 0 calc(.22 * var(--u)), #0000 0 calc(.9 * var(--u))); }
+#adifrandev .road { background: #f8f7f3; }
+#adifrandev .lane { bottom: 0; height: 100%; background: url(parts/ink-road.svg) 0 0 / calc(24 * var(--u)) 100%; }
+#adifrandev .hump { width: calc(14 * var(--u)); border: 0; background: url(parts/ink-hump.svg) 0 0 / 100% 100%; }
+#adifrandev .shadow { background: repeating-linear-gradient(135deg, #10211c 0 calc(.24 * var(--u)), #0000 0 calc(.8 * var(--u))); }
+#adifrandev .letter { background-image: url(parts/name-ink.svg); }
+#adifrandev .walker { background-image: url(parts/cat-ink.svg); }
+#adifrandev .coin { background: #f8f7f3; border: calc(.5 * var(--u)) solid #10211c; border-radius: 48% 52% 55% 45% / 52% 46% 54% 48%; box-shadow: inset 0 0 0 calc(.7 * var(--u)) #f8f7f3, inset 0 0 0 calc(.9 * var(--u)) #10211c; color: #c32777; font: calc(4.6 * var(--u))/1 Bricolage; }
+#adifrandev .body { background: url(parts/ink-body.svg) 0 calc(27 * var(--u)) / 100% calc(59 * var(--u)) no-repeat; }
+#adifrandev .body::before, #adifrandev .window::before, #adifrandev .panel::before, #adifrandev .axle::before { display: none; }
+#adifrandev .sign { color: #10211c; font: calc(3.4 * var(--u))/calc(5 * var(--u)) Bricolage; text-shadow: none; }
+#adifrandev .lamps { top: calc(27 * var(--u)); height: calc(3.2 * var(--u)); background: url(parts/ink-lamps.svg) 0 0 / calc(12.4 * var(--u)) 100%; }
+#adifrandev .lamps i { inset: 0; background: url(parts/ink-lit.svg) 0 0 / calc(12.4 * var(--u)) 100%; }
+#adifrandev .view { inset: calc(2.9 * var(--u)) calc(3.1 * var(--u)) calc(2.6 * var(--u)); border-radius: calc(6 * var(--u)) calc(6 * var(--u)) 0 0; box-shadow: none; }
+#adifrandev .rider { position: absolute; left: 50%; bottom: calc(-3.8 * var(--u)); height: calc(23 * var(--u)); translate: -50%; overflow: visible; }
+.hello { position: absolute; left: calc(3 * var(--u)); top: calc(3.2 * var(--u)); font: calc(3.6 * var(--u))/.9 Caveat; color: #c32777; rotate: -5deg; text-shadow: 0 0 2px #f8f7f3, 0 0 4px #f8f7f3, 0 0 6px #f8f7f3, 0 0 8px #f8f7f3; }
+.cats { position: absolute; z-index: 3; inset-inline: calc(3 * var(--u)); top: calc(52 * var(--u)); height: calc(12.4 * var(--u)); display: flex; justify-content: space-between; }
+.cat { height: 100%; aspect-ratio: 84 / 124; overflow: visible; margin-inline: calc(-.5 * var(--u)); }
+.cat:nth-of-type(4) { margin-right: auto; }
+.cat:nth-of-type(5) { margin-left: auto; }
+.head { transform-box: fill-box; transform-origin: 50% 90%; }
+.tail { transform-box: fill-box; transform-origin: 20% 0; }
+.sprouts g g { transform-origin: 0 0; }
+#adifrandev .panel { border-color: #0000; color: #10211c; font-family: Bricolage; }
+.mesh { position: absolute; inset: 0; width: 100%; height: 100%; stroke: #c9cfc8; }
+.flow { position: absolute; right: calc(1.4 * var(--u)); top: calc(3 * var(--u)); width: calc(21 * var(--u)); overflow: visible; }
+.flow .edges path { stroke: #10211c; stroke-width: 3; stroke-linecap: round; }
+.flow .edges .neck { stroke: #c32777; stroke-width: 7; }
+.flow .dots circle { fill: #f8f7f3; stroke: #10211c; stroke-width: 3; }
+.flow .pulses circle { fill: #c32777; }
+.flow .sprouts path { fill: #12a263; stroke: #10211c; stroke-width: 2.5; stroke-linejoin: round; }
+#adifrandev h2 { position: relative; font: calc(7.6 * var(--u))/.9 Bricolage; letter-spacing: -.04em; text-transform: uppercase; color: #c32777; }
+#adifrandev .panel > p { position: relative; margin: calc(.4 * var(--u)) 0 calc(1 * var(--u)); max-width: calc(34 * var(--u)); }
+#adifrandev .off { padding: 0 1.2em; border-radius: 99px; background: #04241d; color: #fff; }
+#adifrandev .axle { background: url(parts/ink-fender.svg) 0 0 / 100% 100%; border: 0; border-radius: 0; box-shadow: none; }
+#adifrandev .wheel { background-image: url(parts/ink-wheel.svg); }
+#adifrandev .roof { width: calc(56 * var(--u)); background: url(parts/ink-roof.svg) 100% 100% / contain no-repeat; }
+
+@media (max-width: 599px) and (max-aspect-ratio: 1/1) {
+  .hello { left: calc(1.6 * var(--u)); font-size: calc(3 * var(--u)); }
+  #adifrandev h2 { font-size: calc(5.8 * var(--u)); }
+  #adifrandev .panel > p { margin: 0 0 calc(.6 * var(--u)); max-width: calc(30 * var(--u)); line-height: 1.15; }
+  .flow { width: calc(15 * var(--u)); top: calc(3.4 * var(--u)); right: calc(.8 * var(--u)); }
+  .cats { inset-inline: calc(1.6 * var(--u)); }
+}
