@@ -367,7 +367,7 @@ function ride() {
   function claim(car) {
     const before = road.holder?.world;
     road.holder = car;
-    for (const w of streets) if (w !== before && w !== car.world) Object.assign(w, { l: 0, r: -1 });
+    if (before) for (const w of streets) if (w !== before) Object.assign(w, { l: 0, r: -1 });
     if (car.world) spread(car.world, 1, 1);
     else if (before) spread(before, 0, -1, { duration: 760, ease: 'inOut(2)' });
     if (car.reach) animate(car, { take: [0, car.reach, 0], duration: 1500, ease: 'inOut(2)' });
