@@ -11,11 +11,11 @@
   --bay: min(calc(62 * var(--u)), 86vw);
   --line: calc(.7 * var(--u));
   --text: max(calc(1.85 * var(--u)), 14px);
-  --name: calc(31 * var(--u));
-  --tall: calc(21 * var(--u));
+  --name: calc(24.3 * var(--u));
+  --tall: calc(22.57 * var(--u));
   --sun: calc(8 * var(--u));
   --ink: #1d1430;
-  --blue: #5a6df2;
+  --blue: #4c5ee6;
   --yellow: #ffd21f;
   --orange: #ff8a00;
   --red: #ff4b33;
@@ -43,7 +43,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .jeep > .lit { background-image: url(street/enamel-lit.svg); opacity: 0; }
 .dusk { position: absolute; inset: calc(-100 * var(--u)) 0 0; background: linear-gradient(#130f52 50%, #3d1d86 72%, #b1377f 93%); opacity: 0; will-change: opacity; }
 .jeep > .dusk::before { content: ""; position: absolute; inset: 0 0 42%; background: radial-gradient(circle at 12% 18%, #fff 0 .12em, #0000 .16em), radial-gradient(circle at 46% 62%, #ffe9b0 0 .09em, #0000 .13em), radial-gradient(circle at 78% 30%, #fff 0 .07em, #0000 .11em), radial-gradient(circle at 90% 84%, #cfe6f2 0 .1em, #0000 .14em), radial-gradient(circle at 30% 90%, #fff 0 .06em, #0000 .1em); background-size: calc(23 * var(--u)) calc(17 * var(--u)); }
-.shadow { position: absolute; left: calc(6 * var(--u)); right: calc(38 * var(--u)); bottom: calc(4.4 * var(--u)); height: calc(3.6 * var(--u)); border-radius: 50%; background: #3d3154; }
+.shadow { position: absolute; left: calc(6 * var(--u)); right: calc(38 * var(--u)); bottom: calc(4.4 * var(--u)); height: calc(3.6 * var(--u)); border-radius: 50%; background: #1d143066; }
 .road { position: absolute; inset: auto 0 0; height: calc(13.6 * var(--u)); overflow: hidden; background: #57496f; border-top: var(--line) solid var(--ink); }
 .lane { position: absolute; left: calc(-24 * var(--u)); bottom: calc(1.6 * var(--u)); width: calc(100% + 24 * var(--u)); height: calc(1.5 * var(--u)); background: repeating-linear-gradient(90deg, var(--yellow) 0 calc(13 * var(--u)), #0000 0 calc(24 * var(--u))); will-change: transform; }
 .hump { position: absolute; left: calc(-12 * var(--u)); top: 0; width: calc(9 * var(--u)); height: 100%; background: repeating-linear-gradient(calc(90deg + 24deg), var(--yellow) 0 calc(1.6 * var(--u)), var(--ink) 0 calc(3.2 * var(--u))); border-inline: var(--line) solid var(--ink); transform: skewX(-24deg); will-change: transform; }
@@ -75,13 +75,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .front-art { position: absolute; left: calc(-2 * var(--u)); top: calc(23 * var(--u)); width: calc(54 * var(--u)); height: calc(73 * var(--u)); overflow: visible; }
 .bay, .rear { position: relative; flex: none; width: var(--bay); }
 .body { position: absolute; z-index: 99; inset: 0; }
-:is(.bay, .rear) .body::before { content: ""; position: absolute; z-index: 2; inset-inline: 0; top: calc(29.4 * var(--u)); height: calc(5.9 * var(--u)); background: linear-gradient(var(--blue) 0 8%, var(--yellow) 0 17%, var(--blue) 0 84%, var(--cream) 0 90%, var(--blue) 0); border-block: var(--line) solid var(--ink); }
+:is(.bay, .rear) .body::before { content: ""; position: absolute; z-index: 2; inset-inline: 0; top: calc(29.4 * var(--u)); height: calc(5.9 * var(--u)); background: linear-gradient(var(--blue) 0 7%, var(--yellow) 0 14%, var(--blue) 0 86%, var(--yellow) 0 93%, var(--blue) 0); border-block: var(--line) solid var(--ink); }
 :is(.bay, .rear) .body::after { content: ""; position: absolute; z-index: 5; left: calc(-1.1 * var(--u)); top: calc(28.6 * var(--u)); width: calc(2.2 * var(--u)); height: calc(57 * var(--u)); background: radial-gradient(circle, var(--ink) 18%, #cfe6f2 22% 40%, var(--ink) 44% 54%, #0000 58%) 50% 0 / calc(1.8 * var(--u)) calc(7.1 * var(--u)) repeat-y, linear-gradient(90deg, #7fa6c4, #fdfeff 35%, #cfe6f2 60%, #6c7fa8); border: calc(.4 * var(--u)) solid var(--ink); border-radius: var(--u); }
-.sign { position: absolute; z-index: 3; left: calc(2.4 * var(--u)); top: calc(29.9 * var(--u)); font-size: calc(3.5 * var(--u)); line-height: calc(4.9 * var(--u)); color: var(--cream); text-shadow: calc(.3 * var(--u)) calc(.3 * var(--u)) var(--ink); white-space: nowrap; max-width: calc(100% - 4 * var(--u)); overflow: hidden; text-overflow: ellipsis; }
+.sign { position: absolute; z-index: 3; left: calc(2.4 * var(--u)); top: calc(30.1 * var(--u)); font-size: calc(3.2 * var(--u)); line-height: calc(5.2 * var(--u)); color: var(--cream); text-shadow: calc(.3 * var(--u)) calc(.3 * var(--u)) var(--ink); white-space: nowrap; max-width: calc(100% - 4 * var(--u)); overflow: hidden; text-overflow: ellipsis; }
 .window { position: absolute; z-index: 1; inset-inline: 0; top: calc(34.6 * var(--u)); height: calc(26.4 * var(--u)); overflow: hidden; }
 .window::before { content: ""; position: absolute; z-index: 2; inset: calc(.5 * var(--u)) 0 auto; height: calc(3.4 * var(--u)); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 34'%3E%3Cg stroke='%231d1430' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M0 0H40L20 30Z' fill='%23ffd21f'/%3E%3Cpath d='M40 0H80L60 30Z' fill='%23ff4b33'/%3E%3Cpath d='M80 0H120L100 30Z' fill='%23fffaf0'/%3E%3C/g%3E%3C/svg%3E") 0 0 / calc(12 * var(--u)) 100% repeat-x; }
 .view { position: absolute; inset: calc(2.6 * var(--u)) calc(3 * var(--u)) calc(2.4 * var(--u)); overflow: hidden; border-radius: calc(1.8 * var(--u)); box-shadow: 0 0 0 var(--line) var(--ink), 0 0 0 calc(1.2 * var(--u)) #fdfeff, 0 0 0 calc(9 * var(--u)) #9dbdd4; }
-.walker { position: absolute; left: 0; top: calc(100% - 10.7 * var(--u)); width: calc(16 * var(--u)); height: calc(11 * var(--u)); background: url(parts/cat-enamel.svg) 0 0 / 500% 100%; visibility: hidden; will-change: transform; }
+.walker { position: absolute; left: calc(2 * var(--u)); top: calc(100% - 10.7 * var(--u)); width: calc(16 * var(--u)); height: calc(11 * var(--u)); background: url(parts/cat-enamel.svg) 0 0 / 500% 100%; visibility: hidden; will-change: transform; }
 .air { position: absolute; z-index: 6; inset: 0; overflow-x: clip; pointer-events: none; }
 .coin { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: calc(10 * var(--u)); height: calc(10 * var(--u)); border-radius: 50%; background: var(--yellow); border: var(--line) solid var(--ink); box-shadow: inset 0 0 0 calc(.8 * var(--u)) var(--orange); font: calc(4.6 * var(--u))/1 Carter; visibility: hidden; will-change: transform; }
 .panel { position: absolute; z-index: 1; inset-inline: 0; top: calc(60.3 * var(--u)); height: calc(25 * var(--u)); padding: calc(3.4 * var(--u)) calc(2.6 * var(--u)) 0; border: var(--line) solid var(--ink); overflow: hidden; font-size: var(--text); line-height: 1.25; }
@@ -120,7 +120,7 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--yellow); outlin
 .fresh .off { margin-top: calc(.6 * var(--u)); padding: 0 1em; background: var(--cream); border: calc(.4 * var(--u)) solid var(--ink); }
 
 /* The free seat */
-.rear .panel { background: var(--blue); color: var(--cream); }
+.rear .panel { background: url(parts/flourish.svg) calc(100% - 2.4 * var(--u)) calc(2.8 * var(--u)) / calc(17 * var(--u)) no-repeat, url(parts/rays.svg) 0 0 / 100% 100%, var(--blue); color: var(--cream); }
 .rear h2 { font-size: calc(6 * var(--u)); line-height: 1.2; color: var(--yellow); text-shadow: calc(.4 * var(--u)) calc(.4 * var(--u)) var(--ink); }
 .rear p { line-height: 1.22; }
 .rear .off { margin-top: calc(1 * var(--u)); padding: 0 1em; background: var(--yellow); color: var(--ink); border: calc(.4 * var(--u)) solid var(--ink); }

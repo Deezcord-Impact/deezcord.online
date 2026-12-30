@@ -51,9 +51,10 @@ function ride() {
       if (car.walker) {
         car.sill = car.view.getBoundingClientRect().left - left + car.view.clientLeft;
         car.glass = car.view.clientWidth;
+        car.seat = car.walker.offsetLeft;
       }
     }
-    seats = cars.filter(car => car.walker).map(car => car.x + (car.id === PRINT ? 20 : car.id === TEXT ? car.w / road.u * 0.51 : 13) * road.u);
+    seats = cars.filter(car => car.walker).map(car => car.sill + car.seat + 8 * road.u);
     for (const w of worlds) {
       const bay = w.id && cars.find(car => car.id === w.id);
       if (bay) [w.at, w.w] = [bay.x, bay.w];
@@ -163,7 +164,12 @@ function ride() {
   };
   const lean = degrees => {
     letters((el, i, id) => tilt(el, degrees, id, i * 28));
-    cars.forEach(({ rider, id }, i) => rider && tilt(rider, degrees * 0.8, id, i * 60));
+    cars.forEach(({ body, rider, roof, id }, i) => {
+      const nose = 1 - (2 * i) / (cars.length - 1);
+      animate(body, { y: [{ to: -Math.sign(degrees) * nose * 1.3 * road.u, duration: 260, ease: 'out(3)' }, { to: 0, ease: spring({ bounce: 0.55, duration: 700 }) }], ...time(id) });
+      if (rider) tilt(rider, degrees * 0.8, id, i * 60);
+      if (roof) tilt(roof, degrees * 0.4, id, 120 + i * 60);
+    });
   };
 
   function bump(i) {
@@ -236,7 +242,7 @@ function ride() {
       car.walker.style.visibility = here ? 'visible' : 'hidden';
       if (!here || (car.id === INK && car.paw === road.twos)) continue;
       car.paw = road.twos;
-      car.walker.style.transform = `translate3d(${snap(x, car.id === TEXT ? 0.8 * u : 0.01)}px, 0, 0) scaleX(${cat.face})`;
+      car.walker.style.transform = `translate3d(${snap(x, car.id === TEXT ? 0.8 * u : 0.01) - car.seat}px, 0, 0) scaleX(${cat.face})`;
       car.walker.style.backgroundPositionX = `${step * 25}%`;
     }
   }

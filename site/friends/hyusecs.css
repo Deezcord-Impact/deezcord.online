@@ -11,7 +11,7 @@
 #hyusecs .hump { width: calc(14.4 * var(--u)); border: 0; background: url(parts/text-hump.svg) 0 0 / 100% 100%; }
 #hyusecs .shadow { background: #000; }
 #hyusecs .letter { rotate: none; background-image: url(parts/text-name.svg); }
-#hyusecs .walker { width: calc(16.8 * var(--u)); height: calc(11.2 * var(--u)); background-image: url(parts/text-cat.svg); }
+#hyusecs .walker { left: calc(50% + 4 * var(--u)); width: calc(16.8 * var(--u)); height: calc(11.2 * var(--u)); background-image: url(parts/text-cat.svg); }
 #hyusecs .coin { width: auto; height: auto; border: 0; border-radius: 0; box-shadow: none; background: #0c0c0c; color: #ffbd2e; font: calc(5 * var(--u))/1.05 Mono, monospace; }
 #hyusecs .body::before { background: #0c0c0c; border: calc(.6 * var(--u)) double #27c93f; border-inline: 0; }
 #hyusecs .sign { color: #27c93f; font: calc(2.9 * var(--u))/calc(5 * var(--u)) Mono, monospace; text-shadow: none; }

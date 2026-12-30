@@ -10,7 +10,7 @@
 #aguynamedkent7 .hump { border: 0; background: repeating-linear-gradient(calc(90deg + 24deg), #ffd119 0 calc(1.6 * var(--u)), #0c4a35 0 calc(3.2 * var(--u))); }
 #aguynamedkent7 .shadow { background: #050d0a; }
 #aguynamedkent7 .letter { background-image: url(parts/name-livery.svg); }
-#aguynamedkent7 .walker { background-image: url(parts/cat-livery.svg); }
+#aguynamedkent7 .walker { left: calc(12 * var(--u)); background-image: url(parts/cat-livery.svg); }
 #aguynamedkent7 .coin { border: 0; box-shadow: none; background: #f7f1e1; color: #0d1f18; font-family: Wide; font-size: calc(4 * var(--u)); outline: calc(.9 * var(--u)) solid #0c4a35; }
 #aguynamedkent7 .body::before { background: #101312 repeating-conic-gradient(#1f2523 0 25%, #0b0d0c 0 50%) 0 0 / calc(.9 * var(--u)) calc(.9 * var(--u)); border-color: #0d1f18 #0d1f18 #ffd119; }
 #aguynamedkent7 .sign { color: #f7f1e1; font: calc(2.9 * var(--u))/calc(5 * var(--u)) Wide; letter-spacing: -.04em; text-shadow: none; }

@@ -91,13 +91,35 @@ const faces = [['#ffd21f', '#ff8a00'], ['#fffaf0', '#ffd3bd'], ['#ff4b33', '#c91
 const DARK = '#1d1430';
 save('parts/name-enamel.svg', NAME, 178, row(title, letterAt, ({ outer, d }, i) => `<g transform="translate(6 8)" stroke-linejoin="round"><g fill="${DARK}" stroke="${DARK}" stroke-width="7">${[5, 4, 3, 2, 1].map(k => `<path d="${outer}" transform="translate(${k * 2.5} ${k * 2})"/>`).join('')}</g><path d="${d}" fill="${faces[i][0]}" fill-rule="evenodd" stroke="${DARK}" stroke-width="7" paint-order="stroke"/><clipPath id="c${i}"><path d="${d}" clip-rule="evenodd"/></clipPath><g clip-path="url(#c${i})"><path d="${wave}" fill="${faces[i][1]}"/><path d="${outer}" transform="translate(6.5 6.5)" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3.2"/></g></g>`));
 
+// Sign painting: brush strokes that swell and roll up at the end, and sun rays.
+function volute(x, y, angle, length, curl, width) {
+  const [left, right] = [[], []];
+  for (let i = 0; i <= 44; i++) {
+    const t = i / 44;
+    const w = (width / 2) * Math.sin(Math.PI * (0.06 + t * 0.9)) ** 0.8 * (1 - t * 0.35);
+    left.push(`${n(x + Math.sin(angle) * w)} ${n(y - Math.cos(angle) * w)}`);
+    right.unshift(`${n(x - Math.sin(angle) * w)} ${n(y + Math.cos(angle) * w)}`);
+    angle += (curl * t ** 1.7) / 44;
+    x += (Math.cos(angle) * length) / 44;
+    y += (Math.sin(angle) * length) / 44;
+  }
+  return `<path d="M${left.join('L')}L${right.join('L')}Z"/>`;
+}
+const drop = (x, y, angle, size) => `<path d="M0 0C${n(size * 0.3)} ${n(-size * 0.2)} ${size} ${n(-size * 0.24)} ${size} 0S${n(size * 0.3)} ${n(size * 0.2)} 0 0Z" transform="translate(${x} ${y}) rotate(${angle})"/>`;
+const flourish = [1, -1].map(side => `<g transform="translate(150 0) scale(${side} 1)"><g fill="#ffd21f">${volute(2, 176, -1.45, 250, 17, 15)}${volute(10, 120, -0.35, 190, -17, 12)}${volute(34, 104, 0.35, 130, 17, 9)}${drop(2, 34, -84, 30)}${drop(16, 40, -58, 24)}</g><g fill="#fffaf0">${volute(8, 150, -0.9, 170, 19, 7)}${volute(26, 128, 0.12, 150, -20, 6)}${drop(30, 50, -36, 20)}${drop(128, 116, 20, 18)}${drop(120, 128, 48, 16)}</g></g>`).join('') + '<path d="M150 168L160 184 150 200 140 184Z" fill="#ff4b33"/>';
+save('parts/flourish.svg', 300, 204, flourish);
+save('parts/rays.svg', 620, 260, Array.from({ length: 19 }, (_, i) => {
+  const [p, q] = [i, i + 0.5].map(k => Math.PI + (k * Math.PI) / 18.5);
+  return `<path d="M470 268L${n(470 + Math.cos(p) * 700)} ${n(268 + Math.sin(p) * 700)}L${n(470 + Math.cos(q) * 700)} ${n(268 + Math.sin(q) * 700)}Z" fill="#4051d6"/>`;
+}).join(''));
+
 const [G, H, Y, C, K] = ['#0c4a35', '#0f6b45', '#ffd119', '#f7f1e1', '#0d1f18'];
-const livery = { ink: K, wall: C, wall2: C, stone: C, stone2: '#e9e0c8', roof: G, dark: K, glass: H, cyan: H, leaf: G, leaf2: H, trunk: K, nut: C, pole: K, metal: C, wood: K, red: G, yellow: C, orange: C, white: C, skin: K, hair: G, denim: H, water: H, steel: K, hide: K, walk: K, wire: K, cloud: '#ffe27a', hill: '#f5c000', hill2: '#e5ae00', block: '#d39c00', pane: Y };
+const livery = { ink: K, wall: C, wall2: C, stone: C, stone2: '#e9e0c8', roof: G, dark: K, glass: H, cyan: H, leaf: G, leaf2: H, trunk: '#b88a00', nut: C, pole: '#d9ab00', metal: C, wood: K, red: G, yellow: C, orange: C, white: C, skin: K, hair: G, denim: H, water: H, steel: K, hide: K, walk: K, wire: '#e0b200', cloud: '#ffe27a', hill: '#f5c000', hill2: '#e5ae00', block: '#d39c00', pane: Y };
 save('street/livery.svg', WIDTH, 870, wrap(painted(shapes.near, livery, K).replaceAll('stroke="none"', ''), 'none', 0));
 save('street/livery-far.svg', FAR_WIDTH, 870, painted(shapes.far, livery, ''));
 save('parts/cat-livery.svg', 800, 110, row(steps, 160, i => keyed(cat(i), { hair: K, far: G, white: C, yellow: Y }, C, 3)));
 save('parts/sun-livery.svg', 220, 220, `<circle cx="110" cy="110" r="108" fill="${C}"/><circle cx="110" cy="110" r="92" fill="${H}"/><circle cx="110" cy="110" r="84" fill="${C}"/><path d="${seven}" fill="${K}"/>`);
-save('parts/name-livery.svg', NAME, 178, row(title, letterAt, ({ outer, d }, i) => `<g transform="translate(6 8)"><g fill="${K}">${Array.from({ length: 14 }, (_, k) => `<path d="${outer}" transform="translate(${n(14.4 - k * 1.03)} ${n(9.6 - k * 0.69)})"/>`).join('')}</g><clipPath id="c${i}"><path d="${d}" clip-rule="evenodd"/></clipPath><path d="${d}" fill="${G}" fill-rule="evenodd"/><g clip-path="url(#c${i})"><g transform="translate(${-letterAt(i) - 6} 0)"><path d="${band(0, 30)}" fill="${H}"/><path d="${band(30, 20)}" fill="${C}"/><path d="${band(56, 9)}" fill="${Y}"/></g></g></g>`));
+save('parts/name-livery.svg', NAME, 178, row(title, letterAt, ({ outer, d }, i) => `<g transform="translate(6 8)"><g fill="${K}">${Array.from({ length: 14 }, (_, k) => `<path d="${outer}" transform="translate(${n(14.4 - k * 1.03)} ${n(9.6 - k * 0.69)})"/>`).join('')}</g><clipPath id="c${i}"><path d="${d}" clip-rule="evenodd"/></clipPath><path d="${d}" fill="${G}" fill-rule="evenodd" stroke="${C}" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/><g clip-path="url(#c${i})"><g transform="translate(${-letterAt(i) - 6} 0)"><path d="${band(22, 14)}" fill="${C}"/><path d="${band(42, 7)}" fill="${Y}"/></g></g></g>`));
 function band(at, wide) {
   const line = o => `C200 ${150 + o} 360 ${20 + o} 560 ${64 + o}S900 ${120 + o} 1110 ${10 + o}`;
   const back = o => `L1110 ${10 + o}C900 ${120 + o} 760 ${108 + o} 560 ${64 + o}S200 ${150 + o} 0 ${120 + o}`;

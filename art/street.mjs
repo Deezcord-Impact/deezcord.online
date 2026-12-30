@@ -94,14 +94,14 @@ function cathedral(x) {
   for (const tx of [x, x + 366]) {
     add('stone', rect(tx, 250, 104, 570));
     add('roof', poly([tx - 10, 252], [tx + 52, 128], [tx + 114, 252]));
-    line('ink', `M${tx + 52} 128V88M${tx + 38} 102H${tx + 66}`, 6);
+    line('wire', `M${tx + 52} 128V88M${tx + 38} 102H${tx + 66}`, 6);
     add('dark', arch(tx + 32, 284, 40, 92));
     add('dark', arch(tx + 32, 432, 40, 104));
     add('dark', arch(tx + 32, 600, 40, 110));
     line('ink', `M${tx} 404H${tx + 104}M${tx} 568H${tx + 104}`);
   }
   add('stone2', poly([x + 104, 820], [x + 104, 372], [x + 235, 236], [x + 366, 372], [x + 366, 820]));
-  line('ink', `M${x + 235} 236V186M${x + 217} 204H${x + 253}`, 6);
+  line('wire', `M${x + 235} 236V186M${x + 217} 204H${x + 253}`, 6);
   add('cyan', oval(x + 235, 416, 52));
   line('ink', `M${x + 235} 364V468M${x + 183} 416H${x + 287}M${x + 198} 379L${x + 272} 453M${x + 272} 379L${x + 198} 453`, 4);
   add('white', oval(x + 235, 416, 16));

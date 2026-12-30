@@ -12,7 +12,7 @@ LETTERS = "".join(
     for x, w, r in [(0, 142, -3), (142, 128, 1.5), (270, 128, -1.5), (398, 127, 3), (525, 140, -2), (665, 148, 1), (813, 142, -1.5), (955, 142, 2.5)]
 )
 BAY = """<li class="bay" id="{name}" style="--i: {i}">
-<div class="world" aria-hidden="true"><div class="pane"><div class="scene"><i class="sky"></i><i class="sun"></i><i class="strip far"></i><i class="strip near"></i><i class="strip near two"></i><i class="dusk"></i><div class="road"><i class="lane"></i><i class="hump"></i></div><i class="shadow"></i><div class="cargo">{letters}</div></div></div></div>
+<div class="world" aria-hidden="true"><div class="pane"><div class="scene"><i class="sky"></i><i class="sun"></i><i class="strip far"></i><i class="strip near"></i><i class="strip near two"></i><i class="dusk"></i><div class="road"><i class="lane"></i><i class="hump"></i></div><i class="shadow"></i>{street}<div class="cargo">{letters}</div></div></div></div>
 <div class="body">
 <p class="sign">{name}</p>
 {inside}<i class="lamps"><i></i></i><i class="axle"><i class="wheel"></i></i>
@@ -58,7 +58,8 @@ def build(root, out, is_live=is_live):
         inside = Template(piece.read_text(encoding="utf-8")).substitute(
             name=name, url=escape(url), host=escape(url.split("/")[2])
         )
-        bays.append(BAY.format(name=name, i=i, inside=inside, letters=LETTERS))
+        street, _, inside = inside.rpartition("<!-- body -->\n")
+        bays.append(BAY.format(name=name, i=i, street=street, inside=inside, letters=LETTERS))
         if (style := piece.with_suffix(".css")).is_file():
             styles.append(style.read_text(encoding="utf-8"))
         if piece.with_suffix(".js").is_file():

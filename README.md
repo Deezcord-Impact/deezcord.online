@@ -59,10 +59,12 @@ The link in each window goes to the subdomain when it opens. Until then, it goes
 
 ### Paint your window
 
-1. Copy `site/friends/_new.html` to `site/friends/<name>.html` and change it. `$url` and `$host` become your link.
-2. Add your styles at the end of the friends in `site/style.css`. Start each rule with `#<name>`.
-3. If you want your own sky and street, show `#<name> .world` and give each part a picture: `.sky`, `.sun`, `.far`, `.near`, `.road`, `.lane`, `.hump`, `.letter` and `.walker`. `node art/draw.mjs` draws the pictures of the other friends from one street in `art/street.mjs`, so your street can have the same houses.
-4. If you want your own motion, add it to `site/main.js`.
+All your files are in `site/friends/`. The build adds them to the page only when your row is in the table.
+
+1. Copy `_new.html` to `<name>.html` and change it. `$url` and `$host` become your link. Write `$$` for a dollar sign.
+2. Put your styles in `<name>.css`. Start each rule with `#<name>`. The page must look complete with only this file.
+3. If you want your own sky and street, show `#<name> .world` and give each part a picture: `.sky`, `.sun`, `.far`, `.near`, `.road`, `.lane`, `.hump`, `.letter` and `.walker`. `node art/draw.mjs` draws the pictures of the other friends from one street in `art/street.mjs`, so your street can have the same houses. HTML above a line `<!-- body -->` also goes into your street.
+4. If you want your own motion, put it in `<name>.js`. Return `loops` that play while your window is on the screen, and `act`, a timeline that plays with the scroll when the jeep stops at your window. The other friends' files show how.
 
 To see the page on your computer:
 
