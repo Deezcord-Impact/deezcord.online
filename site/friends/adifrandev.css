@@ -1,4 +1,5 @@
-/* Adrian: ink on paper, drawn again 12 times a second */
+/* Adrian: ink on paper, drawn again 12 times a second. The bay is a wicker cat basket. */
+#adifrandev { --k: 1; }
 #adifrandev .world { display: block; }
 #adifrandev .sky { background: #f8f7f3; }
 #adifrandev .sun { background-color: #0000; background-image: url(parts/ink-sun.svg); }
@@ -6,48 +7,65 @@
 #adifrandev .near { background-image: url(street/ink-1.svg); }
 #adifrandev .two { display: block; background-image: url(street/ink-2.svg); }
 html:not(.riding) .two { visibility: hidden; }
-#adifrandev .dusk { background: repeating-linear-gradient(135deg, #10211c 0 calc(.22 * var(--u)), #0000 0 calc(.9 * var(--u))); }
+#adifrandev .dusk { background: url(friends/adifrandev-dusk.svg) 0 0 / calc(64 * var(--u)); }
 #adifrandev .road { background: #f8f7f3; }
 #adifrandev .lane { bottom: 0; height: 100%; background: url(parts/ink-road.svg) 0 0 / calc(24 * var(--u)) 100%; }
 #adifrandev .hump { width: calc(14 * var(--u)); border: 0; background: url(parts/ink-hump.svg) 0 0 / 100% 100%; }
 #adifrandev .shadow { background: repeating-linear-gradient(135deg, #10211c 0 calc(.24 * var(--u)), #0000 0 calc(.8 * var(--u))); }
 #adifrandev .letter { background-image: url(parts/name-ink.svg); }
-#adifrandev .walker { background-image: url(parts/cat-ink.svg); }
+#adifrandev .walker { background-image: url(friends/adifrandev-walker.svg); }
 #adifrandev .coin { background: #f8f7f3; border: calc(.5 * var(--u)) solid #10211c; border-radius: 48% 52% 55% 45% / 52% 46% 54% 48%; box-shadow: inset 0 0 0 calc(.7 * var(--u)) #f8f7f3, inset 0 0 0 calc(.9 * var(--u)) #10211c; color: #c32777; font: calc(4.6 * var(--u))/1 Bricolage; }
-#adifrandev .body { background: url(parts/ink-body.svg) 0 calc(27 * var(--u)) / 100% calc(59 * var(--u)) no-repeat; }
-#adifrandev .body::before, #adifrandev .window::before, #adifrandev .panel::before, #adifrandev .axle::before { display: none; }
-#adifrandev .sign { color: #10211c; font: calc(3.4 * var(--u))/calc(5 * var(--u)) Bricolage; text-shadow: none; }
-#adifrandev .lamps { top: calc(27 * var(--u)); height: calc(3.2 * var(--u)); background: url(parts/ink-lamps.svg) 0 0 / calc(12.4 * var(--u)) 100%; }
-#adifrandev .lamps i { inset: 0; background: url(parts/ink-lit.svg) 0 0 / calc(12.4 * var(--u)) 100%; }
-#adifrandev .view { inset: calc(2.9 * var(--u)) calc(3.1 * var(--u)) calc(2.6 * var(--u)); border-radius: calc(6 * var(--u)) calc(6 * var(--u)) 0 0; box-shadow: none; }
-#adifrandev .rider { position: absolute; left: 50%; bottom: calc(-3.8 * var(--u)); height: calc(23 * var(--u)); translate: -50%; overflow: visible; }
-.hello { position: absolute; left: calc(3 * var(--u)); top: calc(3.2 * var(--u)); font: calc(3.6 * var(--u))/.9 Caveat; color: #c32777; rotate: -5deg; text-shadow: 0 0 2px #f8f7f3, 0 0 4px #f8f7f3, 0 0 6px #f8f7f3, 0 0 8px #f8f7f3; }
-.cats { position: absolute; z-index: 3; inset-inline: calc(3 * var(--u)); top: calc(52 * var(--u)); height: calc(12.4 * var(--u)); display: flex; justify-content: space-between; }
-.cat { height: 100%; aspect-ratio: 84 / 124; overflow: visible; margin-inline: calc(-.5 * var(--u)); }
-.cat:nth-of-type(4) { margin-right: auto; }
-.cat:nth-of-type(5) { margin-left: auto; }
-.head { transform-box: fill-box; transform-origin: 50% 90%; }
-.tail { transform-box: fill-box; transform-origin: 20% 0; }
-.sprouts g g { transform-origin: 0 0; }
-#adifrandev .panel { border-color: #0000; color: #10211c; font-family: Bricolage; }
-.mesh { position: absolute; inset: 0; width: 100%; height: 100%; stroke: #c9cfc8; }
-.flow { position: absolute; right: calc(1.4 * var(--u)); top: calc(3 * var(--u)); width: calc(21 * var(--u)); overflow: visible; }
-.flow .edges path { stroke: #10211c; stroke-width: 3; stroke-linecap: round; }
-.flow .edges .neck { stroke: #c32777; stroke-width: 7; }
-.flow .dots circle { fill: #f8f7f3; stroke: #10211c; stroke-width: 3; }
-.flow .pulses circle { fill: #c32777; }
-.flow .sprouts path { fill: #12a263; stroke: #10211c; stroke-width: 2.5; stroke-linejoin: round; }
-#adifrandev h2 { position: relative; font: calc(7.6 * var(--u))/.9 Bricolage; letter-spacing: -.04em; text-transform: uppercase; color: #c32777; }
-#adifrandev .panel > p { position: relative; margin: calc(.4 * var(--u)) 0 calc(1 * var(--u)); max-width: calc(34 * var(--u)); }
+#adifrandev .edge { background: url(friends/adifrandev-edge.svg) 0 0 / 200% auto; }
+#adifrandev .edge + .edge { background-position-x: 100%; }
+
+#adifrandev .web { position: absolute; left: calc((var(--bay) - 100vw) / 2); bottom: calc(13.6 * var(--u)); width: 100vw; height: calc(max(100svh, 100 * var(--u)) - 13.6 * var(--u)); }
+
+#adifrandev .body::before, #adifrandev .axle::before { display: none; }
+#adifrandev .hoop, #adifrandev .wicker { position: absolute; inset-inline: 0; }
+#adifrandev .hoop { overflow: clip; top: calc(2 * var(--u)); height: calc(56 * var(--u)); }
+#adifrandev .wicker { z-index: 1; top: calc(52.2 * var(--u)); height: calc(34 * var(--u)); background: url(friends/adifrandev-wicker.svg) 0 0 / 100% 100%; }
+#adifrandev .hoop i { position: absolute; inset: 0 -100% 0 0; background: url(friends/adifrandev-hoop.svg) 0 0 / 100% 100%; }
+.riding #adifrandev .hoop i { animation: wicker-boil .333s steps(1) infinite; will-change: transform; }
+@keyframes wicker-boil { 50% { transform: translateX(-50%); } }
+#adifrandev .lamps { z-index: 0; top: calc(2 * var(--u)); height: calc(56 * var(--u)); background: none; }
+#adifrandev .lamps i { inset: 0; background: url(friends/adifrandev-lit.svg) 0 0 / 100% 100%; }
+#adifrandev .sign { left: 30%; top: calc(9.6 * var(--u)); width: 40%; max-width: none; color: #10211c; font: calc(3.3 * var(--u))/calc(5 * var(--u)) Bricolage; text-align: center; text-shadow: none; }
+
+#adifrandev .rider { position: absolute; left: 43.5%; top: calc(25.6 * var(--u)); width: calc(34 * var(--k) * var(--u)); translate: -51.2% 0; overflow: visible; }
+#adifrandev .arm { transform-origin: 176px 440px; }
+#adifrandev .hand { transform-origin: 48px 204px; }
+#adifrandev .view { z-index: 2; inset: calc(38 * var(--u)) calc(1.4 * var(--u)) auto; height: calc(18 * var(--u)); border-radius: 0; box-shadow: none; }
+#adifrandev .walker { left: calc(91.5% - 8 * var(--u)); }
+#adifrandev .hello { position: absolute; z-index: 2; left: 58.5%; top: calc(24.6 * var(--u)); font: calc(4 * var(--u))/.86 Caveat; color: #c32777; rotate: -4deg; }
+#adifrandev .speech { position: absolute; z-index: 1; left: 53.5%; top: calc(22.6 * var(--u)); width: calc(18 * var(--u)); height: calc(11.4 * var(--u)); }
+#adifrandev .speech svg { width: 100%; height: 100%; overflow: visible; }
+
+#adifrandev .cats { position: absolute; z-index: 2; inset-inline: 0; top: calc(55.6 * var(--u)); }
+#adifrandev .cat { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * var(--k) * -1 * var(--u)); width: calc(var(--w) * var(--k) * var(--u)); translate: -50%; overflow: visible; }
+#adifrandev .head { transform-box: fill-box; transform-origin: 50% 80%; }
+#adifrandev .tail { transform-box: fill-box; transform-origin: 10% 100%; }
+#adifrandev .pat { transform-origin: 20px 112px; }
+
+#adifrandev .tag { position: absolute; display: grid; justify-items: start; z-index: 3; right: calc(4 * var(--u)); top: calc(61.4 * var(--u)); width: calc(38.6 * var(--u)); padding: calc(2 * var(--u)) calc(1.4 * var(--u)) calc(1.8 * var(--u)) calc(6 * var(--u)); rotate: 1.6deg; background: url(friends/adifrandev-tag.svg) 0 0 / 100% 100%; color: #10211c; font: max(calc(1.72 * var(--u)), 14px)/1.22 Bricolage; }
+#adifrandev h2 { font: calc(8.4 * var(--u))/.88 Bricolage; letter-spacing: -.045em; text-transform: uppercase; color: #c32777; }
+#adifrandev .tag p { margin: calc(.5 * var(--u)) 0 calc(.9 * var(--u)); }
 #adifrandev .off { padding: 0 1.2em; border-radius: 99px; background: #04241d; color: #fff; }
-#adifrandev .axle { background: url(parts/ink-fender.svg) 0 0 / 100% 100%; border: 0; border-radius: 0; box-shadow: none; }
-#adifrandev .wheel { background-image: url(parts/ink-wheel.svg); }
-#adifrandev .roof { width: calc(56 * var(--u)); background: url(parts/ink-roof.svg) 100% 100% / contain no-repeat; }
+#adifrandev .off span { font-size: max(.88em, 13px); }
+#adifrandev .bow { position: absolute; z-index: 4; left: calc(100% - 46.2 * var(--u)); top: calc(57 * var(--u)); width: calc(10 * var(--u)); overflow: visible; }
+
+#adifrandev .axle { right: auto; left: calc(2.4 * var(--u)); background: none; border: 0; box-shadow: none; }
+#adifrandev .wheel { background-image: url(friends/adifrandev-yarn.svg); }
+#adifrandev .trail { position: absolute; left: calc(10 * var(--u)); top: calc(90.6 * var(--u)); width: calc(110 * var(--u)); height: calc(4 * var(--u)); overflow: clip; }
+#adifrandev .trail i { position: absolute; inset: 0 calc(-48 * var(--u)) 0 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 40' fill='none' stroke-linecap='round'%3E%3Cpath id='a' d='M-4 29C40 27 70 18 110 20S180 34 214 28C262 18 268 4 246 4S226 26 268 31S400 12 484 29' stroke='%2310211c' stroke-opacity='.35' stroke-width='5' transform='translate(2 4)'/%3E%3Cpath d='M-4 29C40 27 70 18 110 20S180 34 214 28C262 18 268 4 246 4S226 26 268 31S400 12 484 29' stroke='%23c32777' stroke-width='5'/%3E%3C/svg%3E") 0 0 / calc(48 * var(--u)) 100%; }
 
 @media (max-width: 599px) and (max-aspect-ratio: 1/1) {
-  .hello { left: calc(1.6 * var(--u)); font-size: calc(3 * var(--u)); }
-  #adifrandev h2 { font-size: calc(5.8 * var(--u)); }
-  #adifrandev .panel > p { margin: 0 0 calc(.6 * var(--u)); max-width: calc(30 * var(--u)); line-height: 1.15; }
-  .flow { width: calc(15 * var(--u)); top: calc(3.4 * var(--u)); right: calc(.8 * var(--u)); }
-  .cats { inset-inline: calc(1.6 * var(--u)); }
+  #adifrandev { --k: .84; }
+  #adifrandev .hello { left: 60%; font-size: calc(3.8 * var(--u)); }
+  #adifrandev .speech { left: 52.5%; width: calc(18.4 * var(--u)); }
+  #adifrandev .tag { right: calc(2.6 * var(--u)); width: calc(41 * var(--u)); padding: calc(1.6 * var(--u)) calc(1.4 * var(--u)) calc(1.4 * var(--u)) calc(5.8 * var(--u)); line-height: 1.12; }
+  #adifrandev h2 { font-size: calc(6.6 * var(--u)); }
+  #adifrandev .tag p { margin: calc(.3 * var(--u)) 0 calc(.6 * var(--u)); }
+  #adifrandev .bow { left: calc(100% - 45.6 * var(--u)); top: calc(60.4 * var(--u)); width: calc(7.4 * var(--u)); }
+  #adifrandev .off { justify-self: end; padding: 0 .8em; }
+  #adifrandev .axle { left: calc(-.6 * var(--u)); }
 }
