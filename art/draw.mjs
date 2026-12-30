@@ -168,10 +168,10 @@ function hatch(parts, gap) {
 }
 
 const gaps = { dark: 9, hair: 9, hide: 9, leaf: 21, roof: 21 };
-function inked(list, width, tone, amp, tint = {}, dense = gaps, step) {
+function inked(list, width, tone, amp, tint = {}, dense = gaps, step, sheet = '#f8f7f3') {
   return wrap(list.map(s => {
     const parts = flatten(s);
-    const paper = s.line || s.t ? '' : `<path d="${s.d}" fill="${tint[s.m] ?? '#f8f7f3'}" fill-rule="evenodd" stroke="none"/>`;
+    const paper = s.line || s.t ? '' : `<path d="${s.d}" fill="${tint[s.m] ?? sheet}" fill-rule="evenodd" stroke="none"/>`;
     const h = dense[s.m] ? hatch(parts, dense[s.m]) : '';
     return `${paper}<path d="${parts.map(p => rough(p, amp, step)).join('')}" stroke-width="${s.t ? 5 : s.line ? Math.min(s.line, 9) : width}"${s.line && tint[s.m] ? ` stroke="${tint[s.m]}"` : ''}/>${h && `<path d="${h}" stroke-width="2"/>`}`;
   }).join(''), tone, width).replace('<g ', '<g fill="none" ');
@@ -217,6 +217,16 @@ save('parts/ink-sun.svg', 220, 220, inked([{ m: 'dark', d: disc(110, 110, 74) },
 save('parts/ink-road.svg', 240, 136, inked([{ m: 'ink', line: 6, d: 'M0 5H234' }, { m: 'wall', d: rect(20, 103, 130, 16) }, { m: 'ink', line: 3, d: 'M30 62H74M120 78H190M200 44H222M70 34H96' }], 4, INK, 1.2) + `<path d="M0 16H240V44H0Z" fill="none"/>`);
 save('parts/ink-hump.svg', 140, 136, inked(hump.map(s => ({ ...s, m: 'dark' })), 5, INK, 1.2));
 save('parts/name-ink.svg', NAME, 178, row(title, letterAt, ({ outer, d }, i) => `<g transform="translate(6 8)">${inked([{ m: 'dark', d: outer.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${+x + 13} ${+y + 9}`) }], 4, INK, 1, {}, { dark: 7 })}${inked([{ m: i % 3 === 1 ? 'mark' : 'wall', d }], 5, INK, 1.6, {}, {})}<g opacity=".999">${inked([{ m: 'mark', d }], 0.001, '#c32777', 1, { mark: 'none' }, { mark: i % 2 ? 11 : 17 })}</g>${inked([{ m: 'mark', d }], 5, INK, 1.8, { mark: 'none' }, {})}</g>`));
+
+// Chalk on red primer: what a jeep looks like before the sign painter comes.
+const [PRIMER, CHALK] = ['#8f3f30', '#ffe6d2'];
+seed = 77;
+grain = 1;
+save('street/primer.svg', WIDTH, 870, inked(shapes.near, 4, '#e9b8a2', 1.6, {}, { roof: 40 }, 80, PRIMER));
+save('street/primer-far.svg', FAR_WIDTH, 870, inked(shapes.far.filter(s => s.m !== 'pane'), 3, '#b9705d', 2, {}, {}, 90, PRIMER));
+grain = 10;
+save('parts/name-primer.svg', NAME, 178, row(title, letterAt, ({ outer, d }) => `<g transform="translate(6 8)">${inked([{ m: 'ink', d: outer.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${+x + 12} ${+y + 8}`) }, { m: 'wall', d }], 4, CHALK, 1.2, {}, {}, 34, PRIMER)}</g>`));
+save('parts/cat-primer.svg', 800, 110, row(steps, 160, i => inked(cat(i).map(s => (s.line ? { ...s, line: 15 } : s)), 4, CHALK, 0.8, {}, {}, 34, PRIMER) + inked(cat(i).filter(s => s.line), 6, PRIMER, 0.4, {}, {}, 34, PRIMER).replaceAll('stroke-width="9"', 'stroke-width="5"')));
 
 // Text: a terminal grid. Solid colour comes from half cells, the pattern from characters.
 const font = `<style>@font-face{font-family:m;src:url(data:font/woff2;base64,${readFileSync(new URL('mono.woff2', import.meta.url)).toString('base64')})}text{font:700 1px m;white-space:pre}</style>`;

@@ -31,7 +31,7 @@ class BuildSite(unittest.TestCase):
         self.assertNotIn("newfriend", before)
         self.assertIn('id="newfriend"', after)
         self.assertIn('href="https://newfriend.deezcord.online/"', after)
-        self.assertEqual(after.count('<li class="bay"'), before.count('<li class="bay"') + 1)
+        self.assertEqual(after.count('<li class="bay'), before.count('<li class="bay') + 1)
 
     def test_every_friend_in_the_readme_is_on_the_page_in_order(self):
         page = self.build(self.readme)

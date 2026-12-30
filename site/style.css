@@ -114,10 +114,27 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--yellow); outlin
 .door a { display: grid; align-items: center; min-height: 44px; font-size: calc(2.1 * var(--u)); line-height: 1.05; }
 .puff { position: absolute; z-index: 6; left: calc(20 * var(--u)); top: calc(88 * var(--u)); width: calc(6 * var(--u)); height: calc(6 * var(--u)); border-radius: 50%; background: var(--cream); border: var(--line) solid var(--ink); opacity: 0; }
 
-/* A new friend: bare metal until they paint it */
-.fresh { background: repeating-linear-gradient(115deg, #c3ced6 0 calc(3 * var(--u)), #b3c0ca 0 calc(5 * var(--u)), #cdd7de 0 calc(9 * var(--u))); }
-.fresh h2 { font-size: calc(5.4 * var(--u)); line-height: 1.1; overflow-wrap: anywhere; }
-.fresh .off { margin-top: calc(.6 * var(--u)); padding: 0 1em; background: var(--cream); border: calc(.4 * var(--u)) solid var(--ink); }
+/* A new friend: chalk on red primer until they paint it */
+.unpainted { --ink: #ffe6d2; --cream: #ffe6d2; --blue: #8f3f30; --red: #8f3f30; --orange: #8f3f30; --yellow: #74301f; --line: calc(.45 * var(--u)); color: var(--ink); fill: var(--ink); }
+.unpainted .world { display: block; }
+.unpainted .sky { background: var(--blue); }
+.unpainted .sun { background: none; border: var(--line) dashed var(--ink); }
+.unpainted .far { background-image: url(street/primer-far.svg); }
+.unpainted .near { background-image: url(street/primer.svg); }
+.unpainted .dusk { background: #2b0d08; }
+.unpainted .road { background: var(--yellow); }
+.unpainted .lane { background: repeating-linear-gradient(90deg, var(--ink) 0 calc(13 * var(--u)), #0000 0 calc(24 * var(--u))); }
+.unpainted .edge { border-inline: var(--line) dashed var(--ink); background: var(--blue); }
+.unpainted .letter { background-image: url(parts/name-primer.svg); }
+.unpainted .walker { background-image: url(parts/cat-primer.svg); }
+.unpainted .sign { text-shadow: none; }
+.unpainted .window::before { display: none; }
+.unpainted .view { box-shadow: 0 0 0 var(--line) var(--ink), 0 0 0 calc(9 * var(--u)) var(--blue); }
+.unpainted .lamps { background: radial-gradient(circle closest-side, var(--blue) 52%, var(--ink) 60% 78%, #0000 84%) 0 0 / calc(3.1 * var(--u)) 100%; }
+.unpainted .rider { position: absolute; left: 50%; bottom: 0; height: 100%; translate: -50%; overflow: visible; }
+.fresh { background: var(--blue); }
+.fresh h2 { width: fit-content; font-size: calc(5.4 * var(--u)); line-height: 1.1; overflow-wrap: anywhere; background: linear-gradient(var(--ink) 0 0) 0 18% / 100% 1px repeat-x, linear-gradient(var(--ink) 0 0) 0 80% / 100% 1px repeat-x; }
+.fresh .off { margin-top: calc(.6 * var(--u)); padding: 0 1em; background: var(--cream); color: #2b0d08; }
 
 /* The free seat */
 .rear .panel { background: url(parts/flourish.svg) calc(100% - 2.4 * var(--u)) calc(2.8 * var(--u)) / calc(17 * var(--u)) no-repeat, url(parts/rays.svg) 0 0 / 100% 100%, var(--blue); color: var(--cream); }
