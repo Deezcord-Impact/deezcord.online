@@ -39,7 +39,7 @@ async function ride() {
   let seats = [];
   const trip = { x: 0, far: 1 };
   let tour;
-  const road = { u: 9, vw: 0, vh: 0, pan: 0, cam: 0, view: 0, wide: 0, far: 1, drive: 0, speed: 0, twos: 0, long: 0, last: 0, floor: 0, follow: null, chase: null, running: false, braked: false, held: false, gone: false };
+  const road = { u: 9, vw: 0, vh: 0, pan: 0, cam: 0, view: 0, wide: 0, far: 1, drive: 0, speed: 0, twos: 0, long: 0, last: 0, follow: null, chase: null, running: false, braked: false, held: false, gone: false };
   const seen = ({ x, w }) => x + w > road.cam && x < road.cam + road.view;
   const across = value => utils.clamp(value - road.vw / 2, 0, road.pan);
   // The wide view: the left and the right edge of the picture, with this place in the middle.
@@ -123,10 +123,9 @@ async function ride() {
     const up = (l > 0 || r > 0) && w.paint < 1;
     if (up !== w.up) {
       w.up = up;
-      w.el.style.zIndex = up ? ++road.floor : '';
+      w.el.style.zIndex = up ? 1 + Math.max(...streets.map(street => +street.el.style.zIndex)) : '';
       for (const edge of w.edges) edge.style.visibility = up ? 'visible' : '';
       w.sun.style.visibility = up ? 'visible' : 'hidden';
-      if (!streets.some(street => street.up)) road.floor = 0;
     }
     const start = cam - 4 * u - w.at;
     const open = Math.min(start, 0) * Math.max(l, 0);
@@ -276,7 +275,8 @@ async function ride() {
       if (road.chase === null && goal.every((edge, i) => Math.abs(edge - road.follow[i]) < 1)) road.follow = null;
       else edges = road.follow = road.follow.map((edge, i) => edge + (goal[i] - edge) * step);
     }
-    const [cam, view] = [edges[0], edges[1] - edges[0]];
+    const cam = edges[0];
+    const view = Math.round((edges[1] - cam) * 100) / 100;
     const zoom = vw / view;
     const gas = Math.min(Math.abs(tour.currentTime - road.last) / u / (dt || 1), 90);
     road.last = tour.currentTime;
