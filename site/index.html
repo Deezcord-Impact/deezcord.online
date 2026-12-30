@@ -12,7 +12,7 @@
 <meta property="og:image:alt" content="A long jeepney. The driver, Kent, Hyuse and Adrian each have a part of it in their own style.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg">
-<link rel="preload" as="image" href="street/enamel.svg">
+<link rel="preload" as="image" href="street/paper.avif" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
 <script>if (!scrollY && !matchMedia('(prefers-reduced-motion: reduce), (max-height: 559px)').matches) document.documentElement.classList.add('opening')</script>
 <!-- scripts -->
@@ -28,13 +28,13 @@
 <i class="strip near"></i>
 <i class="dusk"></i>
 <i class="strip far lit"></i>
-<svg class="moon" viewBox="0 0 100 100" aria-hidden="true"><path d="M62 8A44 44 0 1 0 92 66A36 36 0 1 1 62 8Z" fill="#ffd21f" stroke="#1d1430" stroke-width="6" stroke-linejoin="round"/></svg>
+<i class="moon"></i>
 <div class="road"><i class="lane"></i><i class="hump"></i></div>
 <i class="shadow"></i>
 <section class="front">
 <h1 class="cargo"><span class="sr">Deezcord</span><!-- letters --></h1>
 <div class="body">
-<img class="front-art" src="parts/front.svg" alt="">
+<img class="front-art" src="parts/front.avif" alt="">
 <i class="lamps"><i></i></i>
 <div class="cab" aria-hidden="true"><p class="typing"><i></i><i></i><i></i></p><b class="k">k</b><svg class="garland" viewBox="0 0 40 116"><g stroke="#1d1430" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M20 0V22" fill="none"/><path d="M14 80 10 108 18 100 20 112 22 100 30 108 26 80Z" fill="#ffd21f"/><g fill="#fffaf0"><circle cx="11" cy="30" r="5.5"/><circle cx="29" cy="30" r="5.5"/><circle cx="8" cy="42" r="5.5"/><circle cx="32" cy="42" r="5.5"/><circle cx="8" cy="54" r="5.5"/><circle cx="32" cy="54" r="5.5"/><circle cx="12" cy="65" r="5.5"/><circle cx="28" cy="65" r="5.5"/><circle cx="20" cy="71" r="5.5"/></g><circle cx="20" cy="80" r="6.5" fill="#58b08a"/><circle cx="20" cy="22" r="5" fill="#ff4b33"/></g></svg></div>
 <i class="puff"></i><i class="puff"></i><i class="puff"></i>
@@ -49,20 +49,21 @@
 <section class="rear unpainted" id="free" style="--i: <!-- count -->">
 <!-- world -->
 <div class="body">
-<div class="roof"><img class="chalk" src="parts/sacks-chalk.svg" alt=""><img src="parts/sacks.svg" alt=""><i class="spare"></i></div>
+<div class="roof"><img class="chalk" src="parts/load-chalk.svg" alt=""><img src="parts/load.avif" alt=""><i class="spare"></i></div>
 <h2 class="sign" lang="ceb">Sakay na! Usa na lang!</h2>
-<div class="window"><div class="view" aria-hidden="true"><svg class="seat" viewBox="0 0 400 150"><linearGradient id="vinyl" x2="0" y2="1"><stop stop-color="#ffb09c"/><stop offset=".07" stop-color="#ff4b33"/><stop offset=".6" stop-color="#d3202c"/><stop offset="1" stop-color="#7d0d24"/></linearGradient><g stroke="var(--ink)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path class="vinyl" d="M20 156V46Q20 20 46 20H354Q380 20 380 46V156Z" fill="url(#vinyl)"/><path class="seam" d="M92 24V150M164 24V150M236 24V150M308 24V150" fill="none"/><path class="rim" d="M20 46Q20 20 46 20H354Q380 20 380 46" fill="none"/><path d="M150 26 200-4 250 26" fill="none" stroke-width="4"/><path class="tag" d="M112 26H288V98H112Z" fill="#fff0d6"/></g><text x="200" y="76" font-size="40" text-anchor="middle">Diri ka!</text></svg><i class="walker"></i></div></div>
+<div class="window"><div class="view" aria-hidden="true"><svg class="seat" viewBox="0 0 400 150"><g fill="var(--blue)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M20 156V46Q20 20 46 20H354Q380 20 380 46V156"/><path d="M92 24V150M164 24V150M236 24V150M308 24V150" stroke-width="3"/><path d="M150 26 200-4 250 26" fill="none" stroke-width="4"/><path d="M112 26H288V98H112Z"/></g><text x="200" y="76" font-size="40" text-anchor="middle">Diri ka!</text></svg><i class="walker"></i></div></div>
 <div class="panel">
-<label for="you"><span class="bare">One seat has no paint. <span class="ask">Type your name.</span></span><span class="dry">Fresh paint! Add a row to keep it.</span></label>
+<label for="you"><span class="bare">One seat has no paint. <span class="ask">Type your name.</span></span><span class="dry">Add a row to keep it.</span></label>
 <input class="you" id="you" maxlength="12" placeholder="your name" autocomplete="off" autocapitalize="off" spellcheck="false">
+<p class="flavor" aria-live="polite"></p>
 <a class="off" href="https://github.com/Deezcord-Impact/deezcord.online#get-your-own-subdomain"><b>Get your seat</b> <span>Add a row to the README</span></a>
 </div>
 <i class="lamps"><i></i></i><i class="axle"><i class="wheel"></i></i>
 <div class="air wet" aria-hidden="true"><i class="coin">13</i></div>
 <button class="fare wet" hidden><b lang="ceb">Plete, palihug!</b> <span>Pass my fare to the front</span></button>
 <div class="tail">
-<img class="chalk" src="parts/tail-chalk.svg" alt=""><img src="parts/tail.svg" alt="">
-<div class="rider"><img class="chalk" src="parts/rider-chalk.svg" alt=""><img src="parts/rider.svg" alt=""></div>
+<img class="chalk" src="parts/tail-chalk.svg" alt=""><img src="parts/tail.avif" alt="">
+<div class="rider"><img class="chalk" src="parts/peg-chalk.svg" alt=""><img src="parts/peg.avif" alt=""></div>
 </div>
 </div>
 </section>

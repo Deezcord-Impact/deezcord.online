@@ -514,9 +514,17 @@ async function ride() {
 }
 
 document.documentElement.classList.remove('opening');
+const FLAVORS = [
+  ['in tomato sauce', '#b3261d', '#f7c52b'], ['in hot sauce', '#8a1c14', '#ff9a3c'], ['in coconut milk', '#1f5c4d', '#a8dcc0'], ['in calamansi', '#2b6b2f', '#ffe066'],
+  ['in soy sauce', '#4a2418', '#f0b061'], ['in banana ketchup', '#a32a4c', '#ffd84d'], ['in mango juice', '#1d4f91', '#ffc13b'], ['in garlic vinegar', '#5a2f7a', '#d9c2f0'],
+];
 $('.you').addEventListener('input', ({ target }) => {
   const name = target.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
   const taken = $$('.bay').some(bay => bay.id === name);
+  const taste = [...name].reduce((sum, letter) => sum + letter.charCodeAt(), 0) % FLAVORS.length;
+  const [flavor, ground, burst] = FLAVORS[taste];
+  $('.flavor').textContent = name && flavor;
+  for (const [key, value] of Object.entries({ taste, ground, burst, long: target.value.length })) $('.rear').style.setProperty(`--${key}`, value);
   $('.rear .off span').textContent = !name ? 'Add a row to the README' : taken ? `${name} is on board` : `${name}.deezcord.online`;
 });
 // A page load has one mode. The keyboard of a phone can also change the height, so a visitor who types stays.

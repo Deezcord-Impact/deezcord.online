@@ -1,6 +1,7 @@
-// Draws the street four times, once for each way to see it. Run: node art/draw.mjs
+// Draws the street once for each way to see it. Run: node art/draw.mjs (bake.mjs makes the paper street)
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
+import { flavors, outline } from './toy.mjs';
 import { FAR_WIDTH, WIDTH, cat, hump, nodes, seven, shapes, sun, title } from './street.mjs';
 
 const site = new URL('../site/', import.meta.url);
@@ -13,7 +14,7 @@ const n = v => String(Math.round(v * grain) / grain);
 
 const GLYPHS = {
   A: [[0, 6, 2, 0, 4, 6], [1, 4, 3, 4]], C: [[4, 1, 3, 0, 1, 0, 0, 1, 0, 5, 1, 6, 3, 6, 4, 5]], D: [[0, 0, 0, 6, 2.6, 6, 4, 4.5, 4, 1.5, 2.6, 0, 0, 0]],
-  E: [[4, 0, 0, 0, 0, 6, 4, 6], [0, 3, 3, 3]], H: [[0, 0, 0, 6], [4, 0, 4, 6], [0, 3, 4, 3]], I: [[2, 0, 2, 6]], L: [[0, 0, 0, 6, 4, 6]],
+  E: [[4, 0, 0, 0, 0, 6, 4, 6], [0, 3, 3, 3]], G: [[4, 1, 3, 0, 1, 0, 0, 1, 0, 5, 1, 6, 3, 6, 4, 5, 4, 3, 2.4, 3]], H: [[0, 0, 0, 6], [4, 0, 4, 6], [0, 3, 4, 3]], I: [[2, 0, 2, 6]], L: [[0, 0, 0, 6, 4, 6]],
   M: [[0, 6, 0, 0, 2, 3, 4, 0, 4, 6]], N: [[0, 6, 0, 0, 4, 6, 4, 0]], O: [[1, 0, 3, 0, 4, 1, 4, 5, 3, 6, 1, 6, 0, 5, 0, 1, 1, 0]],
   P: [[0, 6, 0, 0, 3, 0, 4, 1, 4, 2.4, 3, 3.4, 0, 3.4]], R: [[0, 6, 0, 0, 3, 0, 4, 1, 4, 2.2, 3, 3.2, 0, 3.2], [2, 3.2, 4, 6]],
   S: [[4, 1, 3, 0, 1, 0, 0, 1, 0, 2, 1, 3, 3, 3, 4, 4, 4, 5, 3, 6, 1, 6, 0, 5]], T: [[0, 0, 4, 0], [2, 0, 2, 6]], U: [[0, 0, 0, 5, 1, 6, 3, 6, 4, 5, 4, 0]], Z: [[0, 0, 4, 0, 0, 6, 4, 6]], '-': [[1, 3, 3, 3]],
@@ -70,7 +71,6 @@ const steps = [0, 1, 2, 3, 4];
 const row = (list, width, draw) => list.map((item, i) => `<g transform="translate(${n(typeof width === 'function' ? width(i) : i * width)} 0)">${draw(item, i)}</g>`).join('');
 const NAME = title.reduce((sum, { w }) => sum + w, 0);
 const letterAt = i => title.slice(0, i).reduce((sum, { w }) => sum + w, 0);
-const wave = 'M-5 92C20 74 34 104 60 90S104 72 130 92V160H-5Z';
 
 // Shapes that look the same become one path if nothing between them touches them. The picture stays the same, the page starts faster.
 function join(paths) {
@@ -92,7 +92,7 @@ function join(paths) {
   return out.map(({ look, d }) => look.replace(' d=""', ` d="${d}"`)).join('');
 }
 
-// Paint: enamel has one even outline, the flat print has none.
+// Paint: one even outline, or none for the flat print.
 function painted(list, fill, stroke) {
   return join(list.map(s => {
     if (s.line || s.t) return `<path d="${s.t ? trace(flatten(s)) : s.d}" fill="none" stroke="${fill[s.m] ?? stroke}" stroke-width="${s.t ? s.h / 5 : s.line}"/>`;
@@ -101,16 +101,10 @@ function painted(list, fill, stroke) {
 }
 const wrap = (body, stroke, width) => `<g stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round">${body}</g>`;
 
-const enamel = { ink: '#7b3550', wall: '#ffe2c0', wall2: '#fff0d6', stone: '#f1c9bd', stone2: '#fbdccb', roof: '#e8735a', dark: '#8e3f5a', glass: '#9fd8dc', cyan: '#6cc9d6', leaf: '#58b08a', leaf2: '#7cc38f', trunk: '#b9684e', nut: '#8e4a3c', pole: '#a4556a', metal: '#c9b1bd', wood: '#c9774f', red: '#f0644f', yellow: '#ffcf4a', orange: '#ff9a45', white: '#fff6e6', skin: '#d98e66', hair: '#5e2b40', denim: '#6f7fd0', water: '#6cc0cf', steel: '#d8705f', hide: '#8a6a7c', walk: '#e9a98a', wire: '#9c4a5c', cloud: '#ffe3c4', hill: '#f9b08a', hill2: '#f29a7d', block: '#eb8a78', pane: '#ffd39a' };
-save('street/enamel.svg', WIDTH, 870, wrap(painted(shapes.near, enamel, '#7b3550'), '#7b3550', 5));
-save('street/enamel-far.svg', FAR_WIDTH, 870, painted(shapes.far, enamel, ''));
 save('street/enamel-lit.svg', FAR_WIDTH, 870, painted(shapes.far.filter((s, i) => s.m === 'pane' && i * 7 % 5 < 3), { pane: '#ffd873' }, ''));
 const cream = { cat: [{ hair: '#3a2f5c', far: '#2a2147', white: '#fff6e6', yellow: '#ffcf4a' }, '#1d1430'] };
 const keyed = (list, fill, line, width) => wrap(painted(list.map(s => (s.line ? { ...s, line: s.line + width * 2, m: 'key' } : { ...s, m: 'key' })), { key: line }, line), line, width * 2) + wrap(painted(list, fill, ''), 'none', 0);
 save('parts/cat-enamel.svg', 800, 110, row(steps, 160, i => keyed(cat(i), cream.cat[0], cream.cat[1], 3)));
-const faces = [['#ffd21f', '#ff8a00'], ['#fffaf0', '#ffd3bd'], ['#ff4b33', '#c9152b'], ['#35d0f5', '#1177c9'], ['#fffaf0', '#ffd3bd'], ['#ffd21f', '#ff8a00'], ['#35d0f5', '#1177c9'], ['#ff4b33', '#c9152b']];
-const DARK = '#1d1430';
-save('parts/name-enamel.svg', NAME, 178, row(title, letterAt, ({ outer, d }, i) => `<g transform="translate(6 8)" stroke-linejoin="round"><g fill="${DARK}" stroke="${DARK}" stroke-width="7">${[5, 4, 3, 2, 1].map(k => `<path d="${outer}" transform="translate(${k * 2.5} ${k * 2})"/>`).join('')}</g><path d="${d}" fill="${faces[i][0]}" fill-rule="evenodd" stroke="${DARK}" stroke-width="7" paint-order="stroke"/><clipPath id="c${i}"><path d="${d}" clip-rule="evenodd"/></clipPath><g clip-path="url(#c${i})"><path d="${wave}" fill="${faces[i][1]}"/><path d="${outer}" transform="translate(6.5 6.5)" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3.2"/></g></g>`));
 
 const [G, H, Y, C, K] = ['#0c4a35', '#0f6b45', '#ffd119', '#f7f1e1', '#0d1f18'];
 const livery = { ink: K, wall: C, wall2: C, stone: C, stone2: '#e9e0c8', roof: G, dark: K, glass: H, cyan: H, leaf: G, leaf2: H, trunk: '#b88a00', nut: C, pole: '#d9ab00', metal: C, wood: K, red: G, yellow: C, orange: C, white: C, skin: K, hair: G, denim: H, water: H, steel: K, hide: K, walk: K, wire: '#e0b200', cloud: '#ffe27a', hill: '#f5c000', hill2: '#e5ae00', block: '#d39c00', pane: Y };
@@ -205,13 +199,21 @@ grain = 10;
 save('parts/name-primer.svg', NAME, 178, row(title, letterAt, ({ outer, d }) => `<g transform="translate(6 8)">${inked([{ m: 'ink', d: outer.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${+x + 12} ${+y + 8}`) }, { m: 'wall', d }], 4, CHALK, 1.2, {}, {}, 34, PRIMER)}</g>`));
 save('parts/cat-primer.svg', 800, 110, row(steps, 160, i => inked(cat(i).map(s => (s.line ? { ...s, line: 15 } : s)), 4, CHALK, 0.8, {}, {}, 34, PRIMER) + inked(cat(i).filter(s => s.line), 6, PRIMER, 0.4, {}, {}, 34, PRIMER).replaceAll('stroke-width="9"', 'stroke-width="5"')));
 
+const chalk = (name, w, h, list, x = 0) => save(name, w, h, `<g transform="translate(${x} 0)">${inked(list, 4.5, CHALK, 1.4, {}, { lamp: 14, spring: 9, hub: 11 }, 40, PRIMER)}</g>`);
+chalk('parts/tail-chalk.svg', 345, 700, [...outline.tail, { m: 'ink', t: 'AMPING', x: 47, y: 658, h: 15 }], 15);
+chalk('parts/peg-chalk.svg', 345, 700, [...outline.peg, { m: 'ink', t: 'README', x: 224, y: 192, h: 17 }, { m: 'ink', line: 4, d: 'M176 222L270 214M178 242L262 235M180 262L270 254' }], 15);
+chalk('parts/load-chalk.svg', 560, 200, [...outline.load, { m: 'ink', t: 'POSPORO', x: 139, y: 146, h: 26 }, { m: 'ink', line: 5, d: 'M100 36L104 194M188 30L192 194' }]);
+chalk('parts/wheel-primer.svg', 170, 170, [{ m: 'foam', d: disc(85, 85, 78) }, { m: 'foam', d: disc(85, 85, 69) }, { m: 'ink', line: 4, d: 'M22 52C62 74 108 16 146 54M18 80C62 100 112 44 154 78M24 122C64 138 110 96 146 118' }, { m: 'hub', d: disc(85, 85, 24) }]);
+save('parts/flavors.svg', 1760, 140, `<style>.o{fill:none;stroke:#1c2440;stroke-linejoin:round;stroke-linecap:round}</style><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.7"/></pattern>${flavors}`);
+
 // Stitches: one pixel is one stitch. No two stitches are the same, and the lower thread is darker.
 const CLOTH = '#141c17';
 const near = (x, y, a, b, c, d) => {
   const t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)));
   return Math.hypot(x - a - (c - a) * t, y - b - (d - b) * t);
 };
-const luck = (x, y, k) => (Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453 % 1 + 1) % 1 - 0.5;
+// Seven different stitches are enough for the eye, and the files stay small.
+const luck = (x, y, k) => (Math.sin((x * 5 + y * 3) % 7 * 127.1 + k * 74.7) * 43758.5453 % 1 + 1) % 1 - 0.5;
 function stitch(x, y, col, row) {
   const [a, b, c, d, r, q] = [0, 1, 2, 3, 4, 5].map(k => luck(col, row, k) * 0.09);
   const over = near(x, y, 0.13 + a, 0.87 + b, 0.87 + c, 0.13 + d) / (0.215 + r / 3);
@@ -346,15 +348,16 @@ function patch({ d, cell, edge, thick, tone }) {
 }
 const GRID = 178 / 19;
 const letters = [];
-png('parts/cloth-name.png', Math.round(NAME * 1.25), 222, (px, py) => {
-  const [x, y] = [px / 1.25, py / 1.25];
+png('parts/cloth-name.png', Math.round(NAME / GRID * 12), 19 * 12, (px, py) => {
+  const [x, y] = [px / 12 * GRID, py / 12 * GRID];
   const i = title.findLastIndex((_, k) => letterAt(k) <= x);
   const at = letterAt(i);
   letters[i] ??= [
     patch({ d: title[i].d, cell: GRID, edge: MILK, thick: 4.4, tone: (r) => (r < 5 ? HONEY : r < 9 ? '#8ce99a' : r < 13 ? LIME : MOSS) }),
     patch({ d: title[i].outer, cell: GRID, edge: PINE, thick: 4.4, tone: () => PINE }),
   ];
-  return letters[i][0](x - at - 7, y - 9) || letters[i][1](x - at - 17, y - 18);
+  const left = Math.round((at + 7) / GRID * 12) / 12 * GRID;
+  return letters[i][0](x - left, y - GRID) || letters[i][1](x - left - 10, y - 18);
 });
 
 flat('parts/cloth-sun.png', counted(sun, 220, 220, 7.5, { sun: [AMBER, HONEY, every(4)] }));
