@@ -21,7 +21,7 @@ function ride() {
 
   function measure() {
     road.u = stage.clientHeight / 100;
-    road.pan = jeep.scrollWidth - innerWidth;
+    road.pan = jeep.offsetWidth - innerWidth;
     page.style.setProperty('--pan', `${road.pan}px`);
     const left = jeep.getBoundingClientRect().left;
     const inside = el => el.getBoundingClientRect().left - left + el.clientLeft;
@@ -91,7 +91,7 @@ function ride() {
     lane.style.transform = `translate3d(${wrap(road.drive, 24) * u}px, 0, 0)`;
     drawStreet();
 
-    const loop = jeep.scrollWidth / u + 30;
+    const loop = jeep.offsetWidth / u + 30;
     const at = wrap(road.drive + loop - 14, loop);
     hump.style.transform = `translate3d(${at * u}px, 0, 0) skewX(-24deg)`;
     cars.forEach((car, i) => {
@@ -178,15 +178,17 @@ function ride() {
   })
     .add(trip, { go: 1 }, 0)
     .add('.sun', { y: ['0svh', '58svh'] }, 0)
-    .add('.dusk', { opacity: [0, 0.66], ease: 'in(1.6)' }, 0)
-    .add('.lamps', { opacity: [0, 1], duration: 120 }, 620);
+    .add('.dusk', { opacity: [0, 0.92], ease: 'in(1.7)' }, 0)
+    .add('.lamps i', { opacity: [0, 1], duration: 160 }, 560);
   createTimer({ onUpdate: drive });
   animate('.typing i', { y: [0, '-.7em', 0], duration: 900, delay: stagger(140), loop: true, loopDelay: 260, ease: 'inOut(2)' });
   createTimer({ duration: 500, onComplete: () => fare(road.cam + innerWidth).then(leave) });
 
   for (const [id, wake] of Object.entries({ aguynamedkent7: kent, hyusecs: hyuse, adifrandev: adrian })) {
     const bay = document.getElementById(id);
-    if (bay) wake(bay, road, stage);
+    if (!bay) continue;
+    const loops = wake(bay, road, stage);
+    new IntersectionObserver(([{ isIntersecting }]) => loops.forEach(loop => (isIntersecting ? loop.play() : loop.pause()))).observe(bay);
   }
 
   return () => {
@@ -225,7 +227,7 @@ function kent(bay, road, stage) {
 
   const [arrow, metres, street] = ['.turn svg', '.turn b', '.turn span'].map(s => $(s, bay));
   const streets = ['Vamenta Boulevard', 'Corrales Avenue', 'C.M. Recto Avenue', 'Velez Street'];
-  createTimer({ frameRate: 10, onUpdate() {
+  const guide = createTimer({ frameRate: 10, onUpdate() {
     const left = 230 - Math.floor((road.drive * 1.6 % 230) / 10) * 10;
     if (metres.textContent === `${left} m`) return;
     metres.textContent = `${left} m`;
@@ -234,7 +236,7 @@ function kent(bay, road, stage) {
     street.textContent = streets[turn % streets.length];
     animate(arrow, { scaleX: turn % 2 ? -1 : 1, duration: 300, ease: 'out(4)' });
   } });
-  animate($('.rush', bay), { x: ['-50%', '0%'], duration: 1300, ease: 'linear', loop: true });
+  return [guide, animate($('.rush', bay), { x: ['-50%', '0%'], duration: 1300, ease: 'linear', loop: true })];
 }
 
 function hyuse(bay, road, stage) {
@@ -271,8 +273,7 @@ function hyuse(bay, road, stage) {
     });
   }
 
-  createTimer({ frameRate: 15, onUpdate() {
-    if (!canvas.checkVisibility() || !road.speed) return;
+  const race = createTimer({ frameRate: 15, onUpdate() {
     const scale = Math.min(devicePixelRatio, 2);
     if (canvas.width !== Math.round(canvas.clientWidth * scale)) {
       canvas.width = Math.round(canvas.clientWidth * scale);
@@ -297,11 +298,11 @@ function hyuse(bay, road, stage) {
 
   let noise = 0;
   stage.addEventListener('pointermove', ({ movementX, movementY }) => (noise = Math.min(20, noise + (Math.abs(movementX) + Math.abs(movementY)) / 12)));
-  createTimer({ frameRate: 9, onUpdate() {
+  const mic = createTimer({ frameRate: 9, onUpdate() {
     noise *= 0.78;
     level.textContent = '|'.repeat(Math.round(2 + noise + Math.random() * 3)).padEnd(24);
   } });
-  animate($('.caret', bay), { opacity: [1, 0], duration: 1000, ease: 'steps(2)', loop: true });
+  return [race, mic, animate($$('.caret, .blink', bay), { opacity: [1, 0], duration: 1000, ease: 'steps(2)', loop: true })];
 }
 
 function adrian(bay, road, stage) {
@@ -314,7 +315,7 @@ function adrian(bay, road, stage) {
       turn.x(look * 5);
     }
   });
-  animate($$('.tail', bay), { rotate: [-5, 9], duration: 1100, delay: stagger(170), alternate: true, loop: true, ease: 'inOut(2)', frameRate: 12 });
+  const tails = animate($$('.tail', bay), { rotate: [-5, 9], duration: 1100, delay: stagger(170), alternate: true, loop: true, ease: 'inOut(2)', frameRate: 12 });
 
   const [edges, pulses, sprouts] = ['.edges path', '.pulses circle', '.sprouts g g'].map(s => $$(s, bay));
   const flow = createTimeline({ loop: true, defaults: { duration: 900, ease: 'inOut(2)' } });
@@ -330,6 +331,7 @@ function adrian(bay, road, stage) {
   grow(0, 850);
   grow(1, 1750);
   grow(2, 2650);
+  return [tails, flow];
 }
 
 createScope({ mediaQueries: { still: '(prefers-reduced-motion: reduce), (max-height: 559px)' } }).add(({ matches }) => {

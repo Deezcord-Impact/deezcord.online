@@ -9,7 +9,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[2]
 BAY = """<li class="bay" id="{name}" style="--i: {i}">
 <p class="sign">{name}</p>
-{inside}<i class="lamps"></i><i class="axle"><i class="wheel"></i></i>
+{inside}<i class="lamps"><i></i></i><i class="axle"><i class="wheel"></i></i>
 </li>"""
 
 
