@@ -32,7 +32,6 @@ function ride() {
     Object.assign(road, { u: jeep.offsetHeight / 100, vw: innerWidth, vh: innerHeight, long: jeep.offsetWidth });
     road.pan = road.long - road.vw;
     road.sunX = road.vw > road.vh ? 0.87 : 0.62;
-    page.style.setProperty('--pan', `${road.pan}px`);
     const left = jeep.getBoundingClientRect().left;
     for (const car of cars) {
       car.x = car.el.offsetLeft;
@@ -48,8 +47,12 @@ function ride() {
     for (const w of worlds) {
       const bay = w.id && cars.find(car => car.id === w.id);
       if (bay) [w.at, w.w] = [bay.x, bay.w];
-      for (const letter of w.letters) letter.x = letter.el.offsetLeft + letter.el.parentElement.offsetLeft + (bay ? w.at : front.offsetLeft);
+      for (const letter of w.letters) {
+        letter.x = letter.el.offsetLeft + letter.el.parentElement.offsetLeft + (bay ? w.at : cars[0].x);
+        letter.w = letter.el.offsetWidth;
+      }
     }
+    page.style.setProperty('--pan', `${road.pan}px`);
     drawRope();
   }
 
@@ -86,8 +89,7 @@ function ride() {
   });
   function letters(run, from = -Infinity, to = Infinity) {
     for (const w of worlds) for (const letter of w.letters) {
-      const [a, b] = [letter.x, letter.x + letter.el.offsetWidth];
-      if (b > Math.max(w.at, from) && a < Math.min(w.at + w.w, to)) run(letter.el, letter.i, w.id);
+      if (letter.x + letter.w > Math.max(w.at, from) && letter.x < Math.min(w.at + w.w, to)) run(letter.el, letter.i, w.id);
     }
   }
   const tilt = (el, degrees, id, delay) => {
@@ -178,7 +180,7 @@ function ride() {
 
   // The fare goes from hand to hand, from the free seat to the driver.
   function fare(from, beat) {
-    const hand = front.offsetLeft + 40 * road.u;
+    const hand = cars[0].x + 40 * road.u;
     const hops = Math.max(2, Math.round((from - hand) / (56 * road.u)));
     const pass = { t: 0 };
     let last = 0;
@@ -233,7 +235,7 @@ function ride() {
     road.chase = road.pan + road.vw / 2;
     drive({ deltaTime: 0, currentTime: 0 });
     createTimer({ duration: 350, onComplete() {
-      opening = fare(rear.offsetLeft + 30 * road.u, 900);
+      opening = fare(cars.at(-1).x + 30 * road.u, 900);
       opening.then(() => {
         opening = null;
         leave();
@@ -241,6 +243,7 @@ function ride() {
     } });
   }
   for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) on(window, type, skip);
+  on(window, 'scroll', () => scrollY > 4 && skip());
 
   // At a stop the world of that friend spreads over the whole street.
   function spread(car, wide) {
@@ -311,7 +314,7 @@ function ride() {
     road.follow = road.cam;
     road.chase = road.cam + road.vw / 2;
     scrollTo(0, 0);
-    opening = fare(rear.offsetLeft + 30 * road.u, 800);
+    opening = fare(cars.at(-1).x + 30 * road.u, 800);
     $('a', front).focus({ preventScroll: true });
   });
   on(stage, 'focusin', ({ target }) => {
@@ -319,9 +322,9 @@ function ride() {
     if (!car || !target.matches(':focus-visible')) return;
     scrollTo({ top: page.offsetTop + utils.clamp(car.offsetLeft + car.offsetWidth / 2 - innerWidth / 2, 0, road.pan), behavior: 'smooth' });
   });
+  measure();
   letters((el, i, id) => ['pointerenter', 'pointerdown'].forEach(type => on(el, type, () => letters((copy, n, hand) => n === i && hop(copy, 4, hand)))));
 
-  measure();
   on(window, 'resize', measure);
   document.fonts.ready.then(measure);
 
@@ -402,10 +405,9 @@ function sharp(canvas, pen, w, h) {
 }
 
 function hyuse(bay, road, on, stage) {
-  const [canvas, track, label, best, level] = ['.race canvas', '.race path', '.gen', '.best', '.level'].map(s => $(s, bay));
-  const N = 160;
-  const length = track.getTotalLength();
-  const points = Array.from({ length: N }, (_, i) => track.getPointAtLength((i / N) * length));
+  const [canvas, track, label, best, level] = ['.race canvas', '.race polygon', '.gen', '.best', '.level'].map(s => $(s, bay));
+  const points = [...track.points];
+  const N = points.length;
   const bend = points.map((p, i) => {
     const [a, b] = [points[wrap(i - 3, N)], points[(i + 3) % N]];
     const turn = Math.atan2(b.y - p.y, b.x - p.x) - Math.atan2(p.y - a.y, p.x - a.x);

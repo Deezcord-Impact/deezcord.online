@@ -176,10 +176,10 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--yellow); outlin
 #hyusecs .window::before { display: none; }
 #hyusecs .view { inset: 0 38% 0 0; border: solid #0c0c0c; border-width: 0 calc(.6 * var(--u)) calc(3.4 * var(--u)) calc(1.8 * var(--u)); border-radius: 0; box-shadow: none; }
 #hyusecs .rider { position: absolute; left: 50%; bottom: calc(-1 * var(--u)); margin-left: calc(-11 * var(--u)); width: calc(21.6 * var(--u)); height: calc(21 * var(--u)); background: url(parts/text-rider.svg) 0 0 / 100% 100%; }
-.mic { position: absolute; left: 0; bottom: calc(-3 * var(--u)); color: #ffbd2e; font: calc(1.5 * var(--u))/1.7 Mono, monospace; white-space: pre; }
+.mic { position: absolute; left: calc(1.8 * var(--u)); bottom: calc(.5 * var(--u)); color: #ffbd2e; font: calc(1.5 * var(--u))/1.7 Mono, monospace; white-space: pre; }
 .race { position: absolute; inset: 0 0 0 62%; padding: calc(1.4 * var(--u)) calc(2 * var(--u)) 0 calc(1.2 * var(--u)); background: #0c0c0c; border-left: calc(.6 * var(--u)) double #27c93f; font: max(calc(1.4 * var(--u)), 10px)/1.25 Mono, monospace; color: #b5b5b5; }
 .race svg { display: block; width: 100%; overflow: visible; }
-.race path { fill: none; stroke: #2f2f2f; stroke-width: 15; stroke-linejoin: round; }
+.race polygon { fill: none; stroke: #2f2f2f; stroke-width: 15; stroke-linejoin: round; }
 .race canvas { position: absolute; left: calc(1.2 * var(--u)); right: calc(2 * var(--u)); top: calc(1.4 * var(--u)); width: calc(100% - 3.2 * var(--u)); aspect-ratio: 240 / 170; }
 .race .gen { color: #ffbd2e; }
 #hyusecs .panel { padding-top: calc(1.8 * var(--u)); background: #0c0c0c; border: 0; border-block: calc(.6 * var(--u)) double #27c93f; color: #fff; font-family: Mono, monospace; }
@@ -305,11 +305,11 @@ html:not(.riding) .two { visibility: hidden; }
   .turn svg { width: calc(3 * var(--u)); }
   .hello { left: calc(1.6 * var(--u)); font-size: calc(3 * var(--u)); }
   .snake { width: calc(43.2 * var(--u)); }
-  #adifrandev h2 { font-size: calc(6.4 * var(--u)); }
+  #adifrandev h2 { font-size: calc(5.8 * var(--u)); }
   #adifrandev .panel > p { margin: 0 0 calc(.6 * var(--u)); max-width: calc(30 * var(--u)); line-height: 1.15; }
   .flow { width: calc(15 * var(--u)); top: calc(3.4 * var(--u)); right: calc(.8 * var(--u)); }
   .cats { inset-inline: calc(1.6 * var(--u)); }
   .fresh h2 { font-size: calc(4.6 * var(--u)); }
-  .rear h2 { font-size: calc(5.2 * var(--u)); }
+  .rear h2 { margin-bottom: calc(.6 * var(--u)); font-size: calc(5.2 * var(--u)); }
   .fare { left: calc(100% + 5 * var(--u)); padding-inline: calc(1.2 * var(--u)); }
 }
