@@ -1,7 +1,7 @@
 // Draws the street once for each way to see it. Run: node art/draw.mjs (bake.mjs makes the paper street)
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
-import { flavors, outline } from './toy.mjs';
+import { board, flavors, mat, outline } from './toy.mjs';
 import { FAR_WIDTH, WIDTH, cat, hump, nodes, seven, shapes, sun, title } from './street.mjs';
 
 const site = new URL('../site/', import.meta.url);
@@ -204,6 +204,8 @@ chalk('parts/tail-chalk.svg', 345, 700, [...outline.tail, { m: 'ink', t: 'AMPING
 chalk('parts/peg-chalk.svg', 345, 700, [...outline.peg, { m: 'ink', t: 'README', x: 224, y: 192, h: 17 }, { m: 'ink', line: 4, d: 'M176 222L270 214M178 242L262 235M180 262L270 254' }], 15);
 chalk('parts/load-chalk.svg', 560, 200, [...outline.load, { m: 'ink', t: 'POSPORO', x: 139, y: 146, h: 26 }, { m: 'ink', line: 5, d: 'M100 36L104 194M188 30L192 194' }]);
 chalk('parts/wheel-primer.svg', 170, 170, [{ m: 'foam', d: disc(85, 85, 78) }, { m: 'foam', d: disc(85, 85, 69) }, { m: 'ink', line: 4, d: 'M22 52C62 74 108 16 146 54M18 80C62 100 112 44 154 78M24 122C64 138 110 96 146 118' }, { m: 'hub', d: disc(85, 85, 24) }]);
+save('parts/board.svg', 60, 60, board);
+save('parts/mat.svg', 192, 192, mat);
 save('parts/flavors.svg', 1760, 140, `<style>.o{fill:none;stroke:#1c2440;stroke-linejoin:round;stroke-linecap:round}</style><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.7"/></pattern>${flavors}`);
 
 // Stitches: one pixel is one stitch. No two stitches are the same, and the lower thread is darker.

@@ -1,6 +1,7 @@
 import { animate, createTimeline, createTimer, onScroll, spring, stagger, utils, waapi } from './vendor/anime.esm.min.js';
 
 const CRUISE = 9;
+const LIFT = 0.3;
 const [PRINT, CLOTH, INK] = ['aguynamedkent7', 'hyusecs', 'adifrandev'];
 const STITCH = 0.75;
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -16,7 +17,7 @@ const wakes = Object.fromEntries(await Promise.all($$('link[rel=modulepreload]')
 
 async function ride() {
   const on = (el, type, run) => el.addEventListener(type, run);
-  const [root, page, stage, jeep, front, rear, cord, pay, dusk] = [':root', '.ride', '.stage', '.jeep', '.front', '.rear', '.cord', '.fare', '.jeep > .dusk'].map(s => $(s));
+  const [root, page, stage, jeep, front, rear, cord, pay, note, dusk] = [':root', '.ride', '.stage', '.jeep', '.front', '.rear', '.cord', '.fare', '.note', '.jeep > .dusk'].map(s => $(s));
   const cars = [front, ...$$('.bay'), rear].map(el => ({ el, id: el.id, take: 0, ...Object.fromEntries(['body', 'wheel', 'rider', 'coin', 'walker', 'roof', 'view'].map(k => [k, $(`.${k}`, el)])) }));
   cars[0].loops = [waapi.animate('.typing i', { transform: ['translateY(0)', 'translateY(-.7em)', 'translateY(0)', 'translateY(0)'], duration: 1400, delay: stagger(140), loop: true, ease: 'ease-in-out' })];
   root.classList.add('riding');
@@ -36,24 +37,31 @@ async function ride() {
   const free = cars.at(-1);
   const cat = { x: 0, stride: 0, face: 1, walking: false };
   let seats = [];
-  const trip = { x: 0 };
+  const trip = { x: 0, far: 1 };
   let tour;
-  const road = { u: 9, vw: 0, vh: 0, pan: 0, cam: 0, drive: 0, speed: 0, twos: 0, long: 0, last: 0, floor: 0, follow: null, chase: null, running: false, braked: false, held: false, gone: false };
-  const seen = ({ x, w }) => x + w > road.cam && x < road.cam + road.vw;
+  const road = { u: 9, vw: 0, vh: 0, pan: 0, cam: 0, view: 0, wide: 0, far: 1, drive: 0, speed: 0, twos: 0, long: 0, last: 0, floor: 0, follow: null, chase: null, running: false, braked: false, held: false, gone: false };
+  const seen = ({ x, w }) => x + w > road.cam && x < road.cam + road.view;
   const across = value => utils.clamp(value - road.vw / 2, 0, road.pan);
+  // The wide view: the left and the right edge of the picture, with this place in the middle.
+  const away = (middle) => {
+    const left = utils.clamp(middle - road.wide / 2, 0, road.long - road.wide);
+    return [left, left + road.wide];
+  };
 
   function measure() {
-    Object.assign(road, { u: jeep.offsetHeight / 100, vw: innerWidth, vh: innerHeight, long: jeep.offsetWidth });
+    Object.assign(road, { u: jeep.offsetHeight / 100, vw: root.clientWidth, vh: innerHeight, long: jeep.offsetWidth });
     road.pan = road.long - road.vw;
-    road.sunX = road.vw > road.vh ? 0.87 : 0.62;
-    const left = jeep.getBoundingClientRect().left;
+    road.wide = Math.max(road.vw, Math.min(road.long, 2.2 * road.vw, 340 * road.u));
+    road.sunX = road.vw > road.vh ? 0.84 : 0.62;
+    const { left, width } = jeep.getBoundingClientRect();
+    const zoom = width / road.long;
     for (const car of cars) {
       car.x = car.el.offsetLeft;
       car.w = car.el.offsetWidth;
       const wheel = car.wheel.parentElement.getBoundingClientRect();
-      car.axle = wheel.left - left + wheel.width / 2;
+      car.axle = (wheel.left - left + wheel.width / 2) / zoom;
       if (car.walker) {
-        car.sill = car.view.getBoundingClientRect().left - left + car.view.clientLeft;
+        car.sill = (car.view.getBoundingClientRect().left - left) / zoom + car.view.clientLeft;
         car.glass = car.view.clientWidth;
         car.seat = car.walker.offsetLeft;
       }
@@ -61,7 +69,7 @@ async function ride() {
     seats = cars.filter(car => car.walker).map(car => car.sill + car.seat + 8 * road.u);
     for (const w of worlds) {
       const bay = w.id && cars.find(car => car.id === w.id);
-      if (bay) [w.at, w.w] = [bay.x, w.el.offsetWidth];
+      if (bay) [w.at, w.w, w.top] = [bay.x, w.el.offsetWidth, w.sun.offsetTop];
       for (const letter of w.letters) {
         letter.x = letter.el.offsetLeft + letter.el.parentElement.offsetLeft + (bay ? w.at : cars[0].x);
         letter.w = letter.el.offsetWidth;
@@ -72,12 +80,14 @@ async function ride() {
     layBelts();
   }
 
-  // The scroll moves the camera from friend to friend. At each stop, the street of that friend fills the screen.
+  // The scroll moves the camera to the driver, from friend to friend, and away again. At each stop, the street of that friend fills the screen.
   function plan() {
     tour?.revert();
     tour = createTimeline({ defaults: { ease: 'linear' }, autoplay: onScroll({ target: page, enter: 'top top', leave: 'bottom bottom', sync: 0.35 }) });
     const { vh } = road;
-    let [at, x] = [0, 0];
+    let [at, x] = [0.9 * vh, 0];
+    tour.add(trip, { far: [1, 0], duration: 0.8 * vh, ease: 'inOut(2)' }, 0);
+    cars[0].stand = 0.85 * vh;
     const go = (to) => {
       const duration = Math.max(to - x, 0.45 * vh);
       tour.add(trip, { x: to, duration, ease: 'inOut(1.4)' }, at);
@@ -98,16 +108,18 @@ async function ride() {
       at += 0.85 * vh;
     }
     go(road.pan);
-    cars[0].stand = 0;
-    road.end = at;
+    tour.add(free.world, { flood: 0, duration: 0.6 * vh, ease: 'inOut(2)' }, at)
+      .add(trip, { far: 1, duration: 0.9 * vh, ease: 'inOut(2)' }, at);
+    road.end = at += 0.9 * vh;
     page.style.height = `calc(100svh + ${at}px)`;
   }
 
   // The street of a friend stands between two posts. 0 = there, 1 = it fills the screen, -1 = it is closed.
   // Two panes cut it, one on each side. They only move, so the browser does not paint the street again.
   function border(w) {
-    const { cam, vw, u } = road;
-    const [l, r] = [w.l, w.r].map(side => (w.flood ? Math.max(side, w.flood) : side));
+    const { cam, view, u } = road;
+    const [l, side] = [w.l, w.r].map(side => (w.flood ? Math.max(side, w.flood) : side));
+    const r = Math.max(-1, side - Math.min(1, road.far * 3) * (1 - Math.max(side, 0)));
     const up = (l > 0 || r > 0) && w.paint < 1;
     if (up !== w.up) {
       w.up = up;
@@ -118,11 +130,11 @@ async function ride() {
     }
     const start = cam - 4 * u - w.at;
     const open = Math.min(start, 0) * Math.max(l, 0);
-    const end = open + (w.w + 0.5 + (r > 0 ? Math.max(cam + vw + 4 * u - w.at - w.w, 0) : w.w) * r - open) * (1 - w.paint);
-    const wide = vw + 10 * u;
+    const end = open + (w.w + 0.5 + (r > 0 ? Math.max(cam + view + 4 * u - w.at - w.w, 0) : w.w) * r - open) * (1 - w.paint);
+    const wide = road.wide + 10 * u;
     const a = end - open > wide ? Math.max(open, Math.min(start, end)) : open;
     const b = Math.min(end, a + wide);
-    const hidden = b - a < 1 || w.at + b < cam - 2 * vw || w.at + a > cam + 3 * vw;
+    const hidden = b - a < 1 || w.at + b < cam - 2 * view || w.at + a > cam + 3 * view;
     if (hidden !== w.hidden) w.el.style.visibility = (w.hidden = hidden) ? 'hidden' : '';
     if (a === w.a && b === w.b) return;
     [w.a, w.b] = [a, b];
@@ -180,13 +192,17 @@ async function ride() {
   // One street, four hands: print leans with speed, cloth moves in whole stitches, ink moves on twos.
   const grid = (w, value) => (w.id === CLOTH ? snap(value, STITCH * road.u) : value);
   function drawWorlds() {
-    const { u, cam, drive, twos, vw } = road;
+    const { u, cam, view, drive, twos, vw, vh } = road;
     const late = road.last / road.end;
+    const zoom = vw / view;
     streets.forEach(border);
-    const cover = streets.filter(w => w.at + w.a <= cam && w.at + w.b >= cam + vw).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0];
+    const cover = streets.filter(w => w.at + w.a <= cam && w.at + w.b >= cam + view).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0];
     for (const w of worlds) {
-      if (doze(w, (cover && w !== cover) || w.at + w.b < cam || w.at + w.a > cam + vw)) continue;
-      if (w.sun) w.sun.style.transform = `translate3d(${grid(w, (w.id ? cam - w.at : 0) + vw * road.sunX)}px, ${grid(w, late * road.vh * 0.58)}px, 0)`;
+      if (doze(w, (cover && w !== cover) || w.at + w.b < cam || w.at + w.a > cam + view)) continue;
+      const sink = late * vh * 0.58;
+      w.sun.style.transform = w.id
+        ? `translate3d(${grid(w, cam - w.at + view * road.sunX)}px, ${grid(w, (w.top + sink - (1 - zoom) * (100 * u - LIFT * vh)) / zoom - w.top)}px, 0) scale(${1 / zoom})`
+        : `translate3d(${vw * road.sunX}px, ${sink}px, 0)`;
       if (w.late !== late) w.dusk.style.opacity = 0.86 * (w.late = late) ** 1.7;
       if (w.id !== INK || w.twos === twos) continue;
       w.twos = twos;
@@ -194,7 +210,7 @@ async function ride() {
         const loop = (far ? 288 : 576) * u;
         const x = wrap(drive * u * (far ? 0.3 : 1) - w.at, loop) - loop * 2;
         // The spare ink frame waits above the page: a hidden layer would be painted again every time.
-        const y = !far && el.matches('.two') !== twos % 4 < 2 ? -130 * u : 0;
+        const y = !far && el.matches('.two') !== twos % 4 < 2 ? -400 * u : 0;
         el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       }
       w.lane.style.transform = `translate3d(${wrap(drive - w.at / u, 24) * u}px, 0, 0)`;
@@ -230,6 +246,7 @@ async function ride() {
     : { rotate: ['var(--r, 0deg)', `calc(var(--r, 0deg) + ${degrees}deg)`] }, delay);
   const lean = degrees => {
     tilt('.garland', degrees * 3, '', 60);
+    tilt(note, degrees * 0.3, '', 90);
     letters((el, i, id) => tilt(el, degrees, id, i * 28));
     cars.forEach(({ body, rider, roof, id }, i) => {
       const height = (degrees / 7) * (1 - (2 * i) / (cars.length - 1)) * 1.3;
@@ -251,20 +268,22 @@ async function ride() {
 
   function drive({ deltaTime, currentTime }) {
     const dt = Math.min(deltaTime, 250) / 1000;
-    const { u } = road;
-    const rest = trip.x;
-    let cam = rest;
-    if (road.follow !== null) {
-      const goal = road.chase === null ? rest : across(road.chase);
-      cam = road.follow += (goal - road.follow) * (1 - Math.exp(-dt * (road.chase === null ? 9 : 6)));
-      if (road.chase === null && Math.abs(goal - cam) < 1) road.follow = null;
+    const { u, vw } = road;
+    let edges = away(trip.x + vw / 2).map((edge, i) => utils.lerp(trip.x + i * vw, edge, trip.far));
+    if (road.follow) {
+      const goal = road.chase === null ? edges : away(road.chase);
+      const step = 1 - Math.exp(-dt * (road.chase === null ? 9 : 6));
+      if (road.chase === null && goal.every((edge, i) => Math.abs(edge - road.follow[i]) < 1)) road.follow = null;
+      else edges = road.follow = road.follow.map((edge, i) => edge + (goal[i] - edge) * step);
     }
+    const [cam, view] = [edges[0], edges[1] - edges[0]];
+    const zoom = vw / view;
     const gas = Math.min(Math.abs(tour.currentTime - road.last) / u / (dt || 1), 90);
     road.last = tour.currentTime;
     const want = road.braked || road.held || !road.running ? 0 : CRUISE + gas * 0.55;
     const before = road.speed;
     road.speed += (want - before) * (1 - Math.exp(-dt * (want > before ? 3 : road.braked ? 12 : 2.6)));
-    road.cam = cam;
+    Object.assign(road, { cam, view, far: (view - vw) / (road.wide - vw || 1) });
     road.drive += road.speed * dt;
     road.twos = Math.floor(currentTime / 83);
 
@@ -284,9 +303,12 @@ async function ride() {
     const lap = Math.floor(cam / u / 288);
     if (lap !== road.lap) for (const { el, far } of base.strips) el.style.left = `${(far ? lap : lap - (lap % 2)) * 288 * u}px`;
     road.lap = lap;
-    jeep.style.transform = `translate3d(${-cam}px, 0, 0)`;
+    jeep.style.transform = `translate3d(${-cam * zoom}px, ${(zoom - 1) * LIFT * road.vh}px, 0) scale(${zoom})`;
+    pay.style.scale = 1 / zoom;
+    note.style.transform = `translate3d(0, ${-Math.min(1, road.dark ? 1 : (1 - road.far) * 2) * 45 * u}px, 0)`;
     dusk.style.transform = `translate3d(${cam}px, 0, 0)`;
     drawWorlds();
+    if (road.out !== road.far > 0.5) root.classList.toggle('far', (road.out = road.far > 0.5));
     const dark = road.last > road.end * 0.6;
     if (dark !== road.dark) root.classList.toggle('night', (road.dark = dark));
     doze(night, base.idle || !dark);
@@ -300,7 +322,7 @@ async function ride() {
   // One cat follows the visitor from window to window. Each window draws it again.
   function walk(dt) {
     const { u } = road;
-    const middle = road.cam + road.vw / 2;
+    const middle = road.cam + road.view / 2;
     const goal = seats.reduce((a, b) => (Math.abs(b - middle) < Math.abs(a - middle) ? b : a));
     const gap = goal - cat.x;
     if (!cat.x) cat.x = goal;
@@ -325,22 +347,22 @@ async function ride() {
     }
   }
 
-  // The fare goes from hand to hand, from the free seat to the driver.
+  // The fare goes from hand to hand, from the free seat to the driver. In a long jeep it hurries to the last four hands.
   function fare(from, beat) {
     const hand = cars[0].x + 40 * road.u;
     const hops = Math.max(2, Math.round((from - hand) / (56 * road.u)));
+    const quick = Math.max(0, hops - 4);
     const pass = { t: 0 };
     let last = 0;
     return animate(pass, {
-      t: Array.from({ length: hops }, (_, i) => ({ to: i + 1, ease: 'inOut(1.4)' })),
-      duration: hops * beat,
+      t: Array.from({ length: hops }, (_, i) => ({ to: i + 1, duration: i < quick ? Math.min(beat, 1400 / quick) : beat, ease: 'inOut(1.4)' })),
       onUpdate() {
         const { u } = road;
         const x = from + ((hand - from) * pass.t) / hops;
         const y = (50 - Math.abs(Math.sin(Math.PI * pass.t)) * 21) * u;
         road.chase = x;
         const holder = cars.find(car => x < car.x + car.w);
-        if (holder !== road.holder) claim(holder);
+        if (holder !== road.holder && pass.t >= quick) claim(holder);
         for (const { coin, id, x: at, w } of cars) {
           const dx = x - at - 5 * u;
           const here = dx > -11 * u && dx < w + u;
@@ -378,11 +400,10 @@ async function ride() {
   function leave() {
     streets.forEach((w, i) => spread(w, 0, 0, { delay: i * 130, duration: 420, ease: 'out(4)' }));
     letters((el, i, id) => hop(el, 5, id, i * 42));
+    root.classList.add('paid');
     if (road.running) return;
     road.running = true;
     createTimer({ duration: 620, onComplete: () => lean(8) });
-    // A phone shows only the front of the jeep: the next street leans in, so you see that there is more.
-    if (road.vw < road.vh) animate(streets[0] ?? {}, { l: [0, 0.3, 0], duration: 1900, delay: 1500, loop: 3, loopDelay: 2600, ease: 'inOut(3)' });
     puff(1);
   }
   const puff = way => animate('.puff', { scale: [0.2, 1.6], x: [0, () => way * utils.random(4, 12) * road.u], y: [0, () => -utils.random(1, 5) * road.u], opacity: [1, 0], delay: stagger(110), duration: 900, ease: 'out(3)' });
@@ -396,14 +417,15 @@ async function ride() {
     coin.then(() => {
       over.abort();
       createTimer({ duration: 420, onComplete: leave });
+      if (document.activeElement === pay) $('a', front).focus({ preventScroll: true });
     });
   }
   function open() {
     if (scrollY > 4) return leave();
-    road.follow = road.pan;
-    road.chase = road.pan + road.vw / 2;
+    road.chase = road.long;
+    road.follow = away(road.chase);
     drive({ deltaTime: 0, currentTime: 0 });
-    createTimer({ duration: 350, onComplete: () => send(900) });
+    createTimer({ duration: 900, onComplete: () => send(700) });
   }
 
   const hold = (car, stop) => () => {
@@ -429,11 +451,18 @@ async function ride() {
       });
     });
   }
+  // In the wide view, a friend under the pointer gets the whole street. A click moves the camera there, also on a link: it is too small to read.
+  for (const car of cars) {
+    const show = open => () => car.world && road.running && (road.far > 0.9 || !open) && !road.held && spread(car.world, open, open);
+    on(car.el, 'pointerenter', show(1));
+    on(car.el, 'pointerleave', show(0));
+    on(car.el, 'click', ({ target }) => road.out && !pay.contains(target) && scrollTo({ top: page.offsetTop + car.stand, behavior: 'smooth' }));
+  }
   on(window, 'pageshow', ({ persisted }) => persisted && location.reload());
 
   // The cord runs over the whole roof. Pluck it with the pointer, pull it to stop.
   const [ropes, tag, word] = [$$('path', cord), $('span', cord), $('b', cord)];
-  const rope = { x: innerWidth * 0.8, y: 0, side: 1, slide: 1 };
+  const rope = { x: innerWidth * 0.8, y: 0, slide: 0 };
   function drawRope() {
     const [w, top] = [road.vw || innerWidth, 7];
     const y = top + 10 + rope.y * 2;
@@ -444,8 +473,8 @@ async function ride() {
   function slide() {
     const side = +(free.x - 31 * road.u - road.cam < 0.42 * road.vw);
     if (side === rope.side) return;
+    animate(rope, { slide: side, duration: 'side' in rope ? 700 : 1, ease: 'inOut(3)', onUpdate: drawRope });
     rope.side = side;
-    animate(rope, { slide: side, duration: 700, ease: 'inOut(3)', onUpdate: drawRope });
   }
   const pluck = (depth, x) => {
     rope.x = utils.clamp(x, road.vw * 0.1, road.vw * 0.9);
@@ -481,16 +510,16 @@ async function ride() {
   });
 
   on(pay, 'click', () => {
-    road.follow = road.cam;
-    road.chase = road.cam + road.vw / 2;
+    road.follow = [road.cam, road.cam + road.view];
+    road.chase = road.long;
     scrollTo(0, 0);
-    send(800);
-    $('a', front).focus({ preventScroll: true });
+    root.classList.remove('paid');
+    send(700);
   });
   on(stage, 'focusin', ({ target }) => {
     const car = target.closest('.front, .bay, .rear');
     if (!car || !target.matches(':focus-visible')) return;
-    scrollTo({ top: page.offsetTop + cars.find(({ el }) => el === car).stand, behavior: 'smooth' });
+    scrollTo({ top: page.offsetTop + (target === pay ? road.end : cars.find(({ el }) => el === car).stand), behavior: 'smooth' });
   });
   measure();
   letters((el, i, id) => ['pointerenter', 'pointerdown'].forEach(type => on(el, type, () => letters((copy, n, hand) => n === i && hop(copy, 4, hand)))));
@@ -524,7 +553,7 @@ $('.you').addEventListener('input', ({ target }) => {
   const taste = [...name].reduce((sum, letter) => sum + letter.charCodeAt(), 0) % FLAVORS.length;
   const [flavor, ground, burst] = FLAVORS[taste];
   $('.flavor').textContent = name && flavor;
-  for (const [key, value] of Object.entries({ taste, ground, burst, long: target.value.length })) $('.rear').style.setProperty(`--${key}`, value);
+  for (const [key, value] of Object.entries({ taste, ground, burst, chars: target.value.length })) $('.rear').style.setProperty(`--${key}`, value);
   $('.rear .off span').textContent = !name ? 'Add a row to the README' : taken ? `${name} is on board` : `${name}.deezcord.online`;
 });
 // A page load has one mode. The keyboard of a phone can also change the height, so a visitor who types stays.

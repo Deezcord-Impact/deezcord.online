@@ -18,7 +18,7 @@ html:not(.riding) .two { visibility: hidden; }
 #adifrandev .edge { background: url(friends/adifrandev-edge.svg) 0 0 / 200% auto; }
 #adifrandev .edge + .edge { background-position-x: 100%; }
 
-#adifrandev .web { position: absolute; left: calc((var(--bay) - 100vw) / 2); bottom: calc(13.6 * var(--u)); width: 100vw; height: calc(max(100svh, 100 * var(--u)) - 13.6 * var(--u)); }
+#adifrandev .web { position: absolute; left: calc((var(--bay) - 100cqw) / 2); bottom: calc(13.6 * var(--u)); width: 100cqw; height: calc(max(100svh, 100 * var(--u)) - 13.6 * var(--u)); }
 
 #adifrandev .body::before, #adifrandev .axle::before { display: none; }
 #adifrandev .hoop, #adifrandev .wicker { position: absolute; inset-inline: 0; }
