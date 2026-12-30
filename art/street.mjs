@@ -306,19 +306,6 @@ export const cat = step => object(() => {
   add('yellow', oval(127, 30 + bob, 5));
 });
 
-// Hyuse's wheel and fender. The star needs 6 steps for one arm to reach the next.
-export const wheel = step => object(() => {
-  const star = Array.from({ length: 10 }, (_, i) => {
-    const angle = ((i * 36 - step * 12 - 90) * Math.PI) / 180;
-    const r = i % 2 ? 18 : 46;
-    return [92 + Math.cos(angle) * r, 100 + Math.sin(angle) * r];
-  });
-  add('yellow', 'M0 100C0 46 40 4 92 4C144 4 184 46 184 100H166C166 58 134 24 92 24C50 24 18 58 18 100Z');
-  add('dark', oval(92, 100, 76));
-  add('off', oval(92, 100, 52));
-  add('orange', poly(...star));
-});
-
 // The name on the roof. w = width of the letter with its shadow, on a sheet that is 178 high.
 const [D, E, Z, C, O, R] = [
   ['M0 0L62 0C100 0 118 30 118 75C118 120 100 150 62 150L0 150L10 132L10 18Z', 'M46 34L56 34C72 34 77 50 77 75C77 100 72 116 56 116L46 116Z', 142],

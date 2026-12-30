@@ -3,6 +3,7 @@
 @font-face { font-family: Mona; src: url(fonts/mona.woff2); font-display: swap; }
 @font-face { font-family: Mono; src: url(fonts/jetbrains.woff2); font-display: swap; }
 @font-face { font-family: Bricolage; src: url(fonts/bricolage.woff2); font-display: swap; }
+@font-face { font-family: Stitch; src: url(fonts/stitch.woff2); font-display: swap; }
 @font-face { font-family: Caveat; src: url(fonts/caveat.woff2); font-display: swap; }
 
 /* --u is 1/100 of the height of the jeep. --name is where the name starts, measured from the bumper. */

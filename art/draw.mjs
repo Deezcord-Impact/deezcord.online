@@ -1,6 +1,7 @@
 // Draws the street four times, once for each way to see it. Run: node art/draw.mjs
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { FAR_WIDTH, WIDTH, cat, hump, nodes, seven, shapes, sun, title, wheel } from './street.mjs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { crc32, deflateSync } from 'node:zlib';
+import { FAR_WIDTH, WIDTH, cat, hump, nodes, seven, shapes, sun, title } from './street.mjs';
 
 const site = new URL('../site/', import.meta.url);
 for (const dir of ['street/', 'parts/']) mkdirSync(new URL(dir, site), { recursive: true });
@@ -204,32 +205,56 @@ grain = 10;
 save('parts/name-primer.svg', NAME, 178, row(title, letterAt, ({ outer, d }) => `<g transform="translate(6 8)">${inked([{ m: 'ink', d: outer.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${+x + 12} ${+y + 8}`) }, { m: 'wall', d }], 4, CHALK, 1.2, {}, {}, 34, PRIMER)}</g>`));
 save('parts/cat-primer.svg', 800, 110, row(steps, 160, i => inked(cat(i).map(s => (s.line ? { ...s, line: 15 } : s)), 4, CHALK, 0.8, {}, {}, 34, PRIMER) + inked(cat(i).filter(s => s.line), 6, PRIMER, 0.4, {}, {}, 34, PRIMER).replaceAll('stroke-width="9"', 'stroke-width="5"')));
 
-// Text: a terminal grid. Solid colour comes from half cells, the pattern from characters.
-// The characters are strokes in a cell of 12 x 21, because the text layout of 12000 characters makes the page start late.
-const CHARS = {
-  '"': [3.8, 1.8, 'v6m4.4-6v6'], '|': [6, -0.2, 'v18.8'], '-': [2.8, 9.8, 'h6.4'], _: [1.2, 18, 'h9.6'], '=': [1.6, 7.3, 'h8.8m-8.8 5h8.8'], '+': [6, 5, 'v9.6m-4.8-4.8h9.6'],
-  '/': [10, -0.2, 'l-8 18.8'], '\\': [2, -0.2, 'l8 18.8'], '~': [2.2, 11.6, 'c.3-4.6 3-3.2 4.1-2s3.4 2.2 3.6-2.2'], '%': [10.2, 1.8, 'l-8.4 14.6'], '#': [4, 1.8, 'l-1.2 14.6m6.4-14.6l-1.2 14.6m-7-10.8h10.6m-11.2 6.8h10.6'],
-  '*': [6, 5, 'v4.6m-4.6-1.6l4.6 1.6l4.6-1.6m-7.5 5.8l2.9-4.2l2.9 4.2'], o: [6, 6.5, 'c-4.5 0-4.5 8.9 0 8.9s4.5-8.9 0-8.9z'], n: [2.7, 16.4, 'v-11.2m0 4.6c.8-4.4 6.6-4.4 6.6.2v6.4'], '@': [8.4, 13, 'c-3.4 1.6-5-4.4-1.6-4.6h1.8v4.6c2.6.6 2.6-8.6-2.4-8.6-6.4 0-6 12.4 1.4 11.6'],
+// Stitches: one pixel is one stitch. No two stitches are the same, and the lower thread is darker.
+const CLOTH = '#141c17';
+const near = (x, y, a, b, c, d) => {
+  const t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)));
+  return Math.hypot(x - a - (c - a) * t, y - b - (d - b) * t);
 };
-for (const [c, lines] of Object.entries(GLYPHS).filter(([c]) => !CHARS[c])) {
-  const points = lines.map(line => line.flatMap((v, i) => (i % 2 ? [] : [[2.4 + v * 1.8, 3 + line[i + 1] * 2.05]])));
-  let [x, y] = points[0][0];
-  CHARS[c] = [x, y, points.map((line, k) => line.map(([a, b], i) => {
-    const step = `${i ? 'l' : 'm'}${n(a - x)} ${n(b - y)}`;
-    [x, y] = [a, b];
-    return k || i ? step : '';
-  }).join('')).join('')];
+const luck = (x, y, k) => (Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453 % 1 + 1) % 1 - 0.5;
+function stitch(x, y, col, row) {
+  const [a, b, c, d, r, q] = [0, 1, 2, 3, 4, 5].map(k => luck(col, row, k) * 0.09);
+  const over = near(x, y, 0.13 + a, 0.87 + b, 0.87 + c, 0.13 + d) / (0.215 + r / 3);
+  const under = near(x, y, 0.13 + q, 0.13 + d, 0.87 + b, 0.87 + a) / (0.205 - r / 3);
+  const twist = (t, s) => 0.26 * t * t + (Math.abs(t - 0.36) < 0.1 ? 0.1 : 0) + Math.max(0, s);
+  if (over < 1) return { on: Math.min(1, (1 - over) * 4 + 0.35), dark: twist(over, luck(col, row, 6) * 0.18) };
+  if (under < 1) return { on: Math.min(1, (1 - under) * 4 + 0.35), dark: twist(under, 0.13 + Math.max(0, 1.5 - over) * 0.55) };
+  return { on: 0, dark: 0 };
 }
-const DOTS = { '.': [[6, 14.7]], ':': [[6, 7.1], [6, 14.7]], '%': [[2.2, 5], [9.8, 13.2]] };
-const [G0, G1, G2, G3, G4, AM, WH] = ['#0e2a1a', '#0e4429', '#006d32', '#26a641', '#39d353', '#ffbd2e', '#ffffff'];
-const BG = '#0c0c0c';
-const term = {
-  hill: ['.', '#1d4a2e', '#0d1c14'], hill2: [':', '#1f5a35', '#10271a'], block: ['.', '#1f6b3b', '#123420'], pane: ['', '', '#8a6a1f'], cloud: ['-', '#4d4d4d', '#1a1a1a'],
-  wall: ['.', G2, '#1c1c1c'], wall2: [':', G2, '#1f1f1f'], stone: [':', G3, '#242424'], stone2: ['.', G3, '#2b2b2b'], roof: ['=', G4, G2], dark: ['', '', '#050505'], glass: ['o', G4, G1], cyan: ['~', '#d6ffe0', G3],
-  leaf: ['%', G4, G2], leaf2: ['"', G4, G1], trunk: ['|', AM, '#6b4c0d'], nut: ['@', AM, '#4a350a'], pole: ['|', '#bdbdbd', '#4a4a4a'], metal: ['#', WH, '#6e6e6e'], wood: ['=', AM, '#7a570f'],
-  red: ['*', '#3a2a00', AM], yellow: ['+', '#5a4000', '#ffd978'], orange: ['o', '#3a2a00', AM], white: ['.', '#8f8f8f', '#e8e8e8'], skin: ['', '', '#c98f3a'], hair: ['', '', '#3a3a3a'], far: ['', '', '#2a2a2a'], denim: ['n', G4, G1],
-  water: ['~', G4, '#0b3b2e'], steel: ['#', '#fff2cf', '#b9861d'], hide: ['%', '#d0d0d0', '#5a5a5a'], walk: ['_', '#8f8f8f', '#2f2f2f'], ink: ['', '#0c0c0c', '#8f8f8f'], wire: ['', '#7d7d7d', ''], key: ['', '', BG], sun: ['o', '#6b4c0d', AM], hump: ['/', '#3a2a00', AM],
-};
+const hole = (x, y) => Math.hypot(x - Math.round(x), y - Math.round(y)) < 0.1;
+const hex = v => Math.round(Math.max(0, Math.min(1, v)) * 15).toString(16).repeat(2);
+
+function png(name, w, h, color) {
+  const tones = new Map();
+  const rows = Buffer.alloc((w + 1) * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const tone = color(x, y) || '#00000000';
+    if (!tones.has(tone)) tones.set(tone, tones.size);
+    rows[y * (w + 1) + x + 1] = tones.get(tone);
+  }
+  if (tones.size > 256) throw new Error(`${name} has ${tones.size} colors`);
+  const list = [...tones.keys()].map(tone => Buffer.from(tone.slice(1).padEnd(8, 'f'), 'hex'));
+  const chunk = (type, data) => {
+    const [size, body, sum] = [Buffer.alloc(4), Buffer.concat([Buffer.from(type), Buffer.from(data)]), Buffer.alloc(4)];
+    size.writeUInt32BE(data.length);
+    sum.writeUInt32BE(crc32(body));
+    return Buffer.concat([size, body, sum]);
+  };
+  const head = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 8, 3, 0, 0, 0]);
+  head.writeUInt32BE(w, 0);
+  head.writeUInt32BE(h, 4);
+  writeFileSync(new URL(name, site), Buffer.concat([
+    Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', head), chunk('PLTE', Buffer.concat(list.map(t => t.subarray(0, 3)))),
+    chunk('tRNS', list.map(t => t[3])), chunk('IDAT', deflateSync(rows, { level: 9 })), chunk('IEND', []),
+  ]));
+}
+// This tile lies on the flat pictures. It shows the cloth between the threads.
+png('parts/cloth.png', 128, 128, (x, y) => {
+  const [u, v] = [(x + 0.5) / 16, (y + 0.5) / 16];
+  if (hole(u, v)) return '#060a08ff';
+  const { on, dark } = stitch(u % 1, v % 1, Math.floor(u), Math.floor(v));
+  return CLOTH + hex(1 - on * (1 - dark));
+});
 
 const crosses = (parts, x, y) => {
   let hit = false;
@@ -239,85 +264,147 @@ const crosses = (parts, x, y) => {
   }
   return hit;
 };
-
-function typed(list, { cols, rows, w = 12, h = 21, top = 0, palette = term }) {
-  const half = Array.from({ length: rows * 2 }, () => Array(cols * 2).fill(null));
-  const over = new Map();
+const SMALL = { A: '757557', C: '644446', D: '655556', E: '746447', H: '557555', I: '111111', L: '444447', M: '577555', N: '657555', O: '755557', P: '756444', R: '756655', S: '742117', T: '722222', U: '555557', '-': '003000' };
+function counted(list, w, h, cell, palette) {
+  const [cols, rows] = [Math.round(w / cell), Math.round(h / cell)];
+  const grid = Array.from({ length: rows }, () => Array(cols).fill(''));
   for (const s of list) {
-    const [, tone, solid] = palette[s.m];
+    const tone = [s.t && s.m === 'ink' ? '#23352b' : palette[s.m]].flat();
+    const put = (r, c) => {
+      if (grid[r]?.[c] !== undefined) grid[r][c] = !s.t && tone[2]?.(r, c) ? tone[1] : tone[0];
+    };
     if (s.t) {
-      [...s.t].forEach((c, i) => over.set(`${Math.floor((s.y - top) / h)},${Math.round(s.x / w - s.t.length) + i * 2}`, [c, s.m === 'white' ? WH : '#0c0c0c']));
+      const wide = [...s.t].reduce((sum, c) => sum + (c === 'I' ? 2 : 4), -1);
+      let at = Math.round(s.x / cell - wide / 2);
+      for (const c of s.t) {
+        [...SMALL[c]].forEach((bits, r) => [4, 2, 1].forEach((bit, k) => bits & bit && put(Math.round(s.y / cell) - 3 + r, at + k - (c === 'I' ? 2 : 0))));
+        at += c === 'I' ? 2 : 4;
+      }
       continue;
     }
     const parts = flatten(s);
     if (s.line) {
+      const thick = Math.max(1, Math.round(s.line / cell));
       for (const { points, closed } of parts) points.forEach((p, i) => {
         const q = points[i + 1] ?? (closed ? points[0] : p);
-        const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
-        const len = Math.hypot(dx, dy);
-        const slope = Math.abs(dy / h) / (Math.abs(dx / w) + 0.001);
-        for (let t = 0; t < len; t += 2) {
-          const [x, y] = [p[0] + (dx * t) / len, (p[1] + (dy * t) / len - top) / h];
-          if (s.line > w * 0.7) {
-            const [r, c] = [Math.floor(y * 2), Math.floor((x * 2) / w)];
-            if (half[r]?.[c] !== undefined) half[r][c] = s.m;
-          } else over.set(`${Math.floor(y)},${Math.floor(x / w)}`, [slope < 0.35 ? (y % 1 > 0.6 ? '_' : y % 1 < 0.25 ? '"' : '-') : slope > 2.6 ? '|' : dx * dy > 0 ? '\\' : '/', solid && s.m !== 'wire' ? solid : tone]);
+        const long = Math.max(1, Math.hypot(q[0] - p[0], q[1] - p[1]));
+        for (let t = 0; t <= long; t += 2) for (let k = 0; k < thick * thick; k++) {
+          put(...[1, 0].map(axis => Math.floor((p[axis] + ((q[axis] - p[axis]) * t) / long) / cell + (axis ? Math.floor(k / thick) : k % thick) - (thick - 1) / 2)));
         }
       });
       continue;
     }
-    const xs = parts.flatMap(p => p.points.map(q => q[0]));
-    const [lo, hi] = [Math.max(0, Math.floor((Math.min(...xs) * 2) / w)), Math.min(cols * 2 - 1, Math.ceil((Math.max(...xs) * 2) / w))];
-    for (let r = 0; r < rows * 2; r++) for (let c = lo; c <= hi; c++) if (crosses(parts, ((c + 0.5) * w) / 2, top + ((r + 0.5) * h) / 2)) {
-      half[r][c] = s.m;
-      over.delete(`${r >> 1},${c >> 1}`);
-    }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (crosses(parts, (c + 0.5) * cell, (r + 0.5) * cell)) put(r, c);
   }
-  const [solids, marks, dots] = [{}, {}, {}];
-  const put = (group, tone, c, d) => ((group[`${tone} ${c >> 5}`] ??= []).push(d));
-  half.forEach((line, r) => {
-    for (let c = 0; c < line.length; c++) {
-      if (!line[c]) continue;
-      let end = c;
-      while (palette[line[end + 1]]?.[2] === palette[line[c]][2]) end++;
-      put(solids, palette[line[c]][2], c >> 1, `M${c * 6} ${top + r * 10.5 + 5.25}h${(end - c + 1) * 6}`);
-      c = end;
-    }
-  });
-  for (let r = 0; r < rows; r++) {
-    const cells = Array.from({ length: cols }, (_, c) => {
-      const o = over.get(`${r},${c}`);
-      if (o) return o;
-      const m = half[r * 2][c * 2];
-      if (!m || !palette[m][0] || [half[r * 2][c * 2 + 1], half[r * 2 + 1][c * 2], half[r * 2 + 1][c * 2 + 1]].some(k => k !== m)) return null;
-      return [palette[m][0], palette[m][1]];
-    });
-    cells.forEach((cell, c) => {
-      if (!cell) return;
-      const [char, tone] = cell;
-      if (!CHARS[char] && !DOTS[char]) throw new Error(`no drawing for ${char}`);
-      if (CHARS[char]) put(marks, tone, c, `M${n(c * 12 + CHARS[char][0])} ${n(top + r * 21 + CHARS[char][1])}${CHARS[char][2]}`);
-      const same = i => cells[i]?.[0] === char && cells[i][1] === tone && i >> 5 === c >> 5;
-      if (!DOTS[char] || same(c - 1)) return;
-      let end = c;
-      while (same(end + 1)) end++;
-      for (const [x, y] of DOTS[char]) put(dots, tone, c, `M${c * 12 + x} ${n(top + r * 21 + y)}h${(end - c) * 12 + 0.1}`);
-    });
-  }
-  const drawn = group => Object.entries(group).map(([key, d]) => `<path stroke="${key.split(' ')[0]}" d="${d.join('')}"/>`).join('');
-  return `<g fill="none"${w === 12 ? '' : ` transform="scale(${(w / 12).toFixed(5)})"`}><g stroke-width="10.5" shape-rendering="crispEdges">${drawn(solids)}</g><g stroke-width="2.5">${drawn(marks)}</g><g stroke-width="3.7" stroke-linecap="round" stroke-dasharray="0 12">${drawn(dots)}</g></g>`;
+  return grid;
 }
+const every = (k, m = 0) => (r, c) => (r * 7 + c * 13 + ((r * c) % 5)) % k === m;
+const lines = k => r => r % k === 0;
+const twill = k => (r, c) => (r + c) % k === 0;
+const plaid = (r, c) => ((r >> 1) + (c >> 1)) % 2;
+const [LIME, MOSS, PINE, AMBER, HONEY, RUST, BRICK, MILK, SKY] = ['#39d353', '#26a641', '#0e7a34', '#ffbd2e', '#ffd978', '#a86a2c', '#e4573d', '#f6efe0', '#6cc7a5'];
+const thread = {
+  ink: '#8fae9a', wall: ['#e7dcc3', '#d8caa9', every(7)], wall2: ['#f3ead6', '#e4d7ba', every(6)], stone: ['#c9c2ae', '#b5ad97', every(5)], stone2: ['#ddd5c0', '#cbc1a6', every(5)],
+  roof: [MOSS, PINE, lines(2)], dark: '#0b110d', glass: [SKY, '#a4e4c8', twill(5)], cyan: [SKY, '#a4e4c8', twill(4)], leaf: [MOSS, LIME, every(3)], leaf2: [LIME, '#8ce99a', every(4)], trunk: [RUST, '#8a531d', lines(3)],
+  nut: '#c98a3a', pole: ['#8b98a0', '#74818a', lines(4)], metal: ['#c5ced3', '#a9b5bb', every(5)], wood: ['#c98a3a', RUST, lines(2)], red: [BRICK, '#c43f29', plaid], yellow: [AMBER, HONEY, every(6)], orange: ['#ff9d2e', AMBER, every(4)],
+  white: [MILK, '#dfd5bf', every(6)], skin: '#d59a66', hair: '#4a352c', denim: ['#3f8f86', '#2f736d', twill(3)], water: ['#1f8f8a', '#2fb0a5', (r, c) => r % 3 === 0 && (c + r) % 5 < 3], steel: ['#e2b04a', '#c08e2c', twill(3)],
+  hide: ['#7b6a5c', '#927f6f', every(4)], walk: ['#8b8f7f', '#777b6c', every(5)], wire: '#4f6156', cloud: ['#26332b', '#2e3d34', every(5)], hill: ['#1a3d29', '#1f4a30', every(3)], hill2: ['#1f4a30', '#245637', every(3)], block: ['#23482f', '#2a5538', plaid], pane: AMBER,
+};
+const flat = (name, grid) => png(name, grid[0].length, grid.length, (x, y) => grid[y][x]);
+flat('street/cloth.png', counted(shapes.near, WIDTH, 870, 7.5, thread));
+flat('street/cloth-far.png', counted(shapes.far, FAR_WIDTH, 870, 7.5, thread));
 
-save('street/text.svg', WIDTH, 882, typed(shapes.near, { cols: 480, rows: 42, top: -12 }), -12);
-save('street/text-far.svg', FAR_WIDTH, 882, typed(shapes.far, { cols: 240, rows: 42, top: -12 }), -12);
-save('parts/text-sun.svg', 216, 210, typed(sun, { cols: 18, rows: 10 }));
-save('parts/text-cat.svg', 840, 112, row(steps, 168, i => typed(cat(i).map(s => (s.line ? { ...s, line: s.line + 3 } : s)), { cols: 21, rows: 8, w: 8, h: 14, palette: { hair: [':', '#6b4c0d', AM], far: ['', '', '#9c6f14'], white: ['', '', WH], yellow: ['', '', BG] } })));
-save('parts/text-wheel.svg', 1152, 182, row([0, 1, 2, 3, 4, 5], 192, i => typed(wheel(i), { cols: 24, rows: 13, w: 8, h: 14, palette: { yellow: ['=', '#6b4c0d', AM], dark: ['%', G2, '#122b1b'], off: ['.', G3, G0], orange: ['*', '#0b3d1a', G4] } })));
-save('parts/text-hump.svg', 144, 147, typed(hump, { cols: 12, rows: 7 }));
-const K1 = 210 / 178;
-const moved = (d, x, y) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => `${(+a + x) * K1} ${(+b + y) * K1}`).replace(/([HV])(-?[\d.]+)/g, (_, c, v) => `${c}${(+v + (c === 'H' ? x : y)) * K1}`);
-save('parts/text-name.svg', NAME * K1, 210, row(title, i => letterAt(i) * K1, ({ name, outer, d, w }) => typed([
-  { m: 'shade', d: moved(outer, 18, 18) },
-  { m: 'face', d: moved(d, 6, 8) },
-  { m: 'low', d: moved(`${d}`, 6, 8) },
-], { cols: Math.floor((w * K1) / 12), rows: 10, palette: { shade: [':', G2, G1], face: [name, '#0b3d1a', G4], low: [name, '#0b3d1a', G4] } })));
+// A patch: cross-stitches on a cut piece of cloth, with a thick sewn edge.
+const shade = (tone, dark) => `#${[1, 3, 5].map(i => Math.round((parseInt(tone.slice(i, i + 2), 16) * (1 - Math.round(dark * 9) / 9)) / 5) * 5).map(v => v.toString(16).padStart(2, '0')).join('')}`;
+function rim(parts, x, y) {
+  let best = { far: Infinity, along: 0 };
+  let sum = 0;
+  for (const { points } of parts) points.forEach(([a, b], i) => {
+    const [c, d] = points[(i + 1) % points.length];
+    const long = Math.hypot(c - a, d - b);
+    if (!long) return;
+    const t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / long ** 2));
+    const far = Math.hypot(x - a - (c - a) * t, y - b - (d - b) * t);
+    if (far < best.far) best = { far, along: sum + t * long };
+    sum += long;
+  });
+  return best;
+}
+function patch({ d, cell, edge, thick, tone }) {
+  const parts = flatten({ d });
+  return (x, y) => {
+    const { far, along } = rim(parts, x, y);
+    if (far < thick) {
+      const t = far / thick;
+      return shade(edge, 0.1 + 0.42 * t ** 3 + (Math.abs((along / 3.1) % 1 - 0.5) > 0.36 ? 0.3 : 0));
+    }
+    if (!crosses(parts, x, y)) return '';
+    const [u, v] = [x / cell, y / cell];
+    const { on, dark } = stitch(u % 1, v % 1, Math.floor(u) % 8, Math.floor(v) % 8);
+    return on > 0.5 ? shade(tone(Math.floor(v), Math.floor(u)), dark) : hole(u, v) ? '#060a08' : CLOTH;
+  };
+}
+const GRID = 178 / 19;
+const letters = [];
+png('parts/cloth-name.png', Math.round(NAME * 1.25), 222, (px, py) => {
+  const [x, y] = [px / 1.25, py / 1.25];
+  const i = title.findLastIndex((_, k) => letterAt(k) <= x);
+  const at = letterAt(i);
+  letters[i] ??= [
+    patch({ d: title[i].d, cell: GRID, edge: MILK, thick: 4.4, tone: (r) => (r < 5 ? HONEY : r < 9 ? '#8ce99a' : r < 13 ? LIME : MOSS) }),
+    patch({ d: title[i].outer, cell: GRID, edge: PINE, thick: 4.4, tone: () => PINE }),
+  ];
+  return letters[i][0](x - at - 7, y - 9) || letters[i][1](x - at - 17, y - 18);
+});
+
+flat('parts/cloth-sun.png', counted(sun, 220, 220, 7.5, { sun: [AMBER, HONEY, every(4)] }));
+flat('parts/cloth-hump.png', counted([...hump.map(s => ({ ...s, m: 'dark' })), { m: 'yellow', d: 'M62 4H80L26 132H8ZM98 4H116L62 132H44Z' }], 144, 144, 7.5, thread));
+
+// The finished pictures of a small thing: each stitch has its own two threads already.
+function sewn(name, grids, size) {
+  const [rows, cols] = [grids[0].length, grids[0][0].length];
+  png(name, cols * size * grids.length, rows * size, (px, py) => {
+    const [u, v] = [(px + 0.5) / size, (py + 0.5) / size];
+    const tone = grids[Math.floor(u / cols)][Math.floor(v)][Math.floor(u % cols)];
+    if (!tone) return '';
+    const { on, dark } = stitch(u % 1, v % 1, Math.floor(u) % 8, Math.floor(v) % 8);
+    return on > 0.5 ? shade(tone, dark) : CLOTH;
+  });
+}
+const tabby = { hair: ['#f0913a', '#c4631f', (r, c) => c % 4 === 1 && r < 11], far: '#a8521a', white: MILK, yellow: '#1c2a21', key: '#0b110d' };
+sewn('parts/cloth-cat.png', steps.map(i => counted([...cat(i).map(s => (s.line ? { ...s, line: 24, m: 'key' } : { ...s, m: 'key' })), ...cat(i)], 160, 110, 6.15, tabby)), 8);
+
+const box = (x, y, w, h, r) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
+const layered = (name, w, h, k, list) => png(name, w * k, h * k, (px, py) => {
+  for (const at of list) {
+    const tone = at((px + 0.5) / k, (py + 0.5) / k);
+    if (tone) return tone;
+  }
+  return '';
+});
+layered('parts/cloth-mic.png', 120, 216, 2, [
+  patch({ d: box(36, 74, 48, 14, 5), cell: 6, edge: AMBER, thick: 4, tone: () => AMBER }),
+  patch({ d: disc(60, 42, 36), cell: 6, edge: '#eef3f0', thick: 4.4, tone: (r, c) => (r + c) % 2 ? '#c5ced3' : '#87949b' }),
+  patch({ d: box(20, 82, 80, 128, 13), cell: 6, edge: MILK, thick: 5, tone: (r, c) => (r < 17 || c < 5 || c > 14 || r > 31 ? MILK : '#0e4429') }),
+]);
+const digits = ['010110010010111', '111001011001111'];
+layered('parts/cloth-coin.png', 100, 100, 2, [
+  patch({ d: disc(50, 50, 43), cell: 6.25, edge: RUST, thick: 6, tone: (r, c) => (digits.some((d, i) => d[(r - 5) * 3 + c - 4 - i * 4] === '1' && c >= 4 + i * 4 && c < 7 + i * 4 && r > 4 && r < 10) ? '#3a2418' : (r + c) % 5 ? AMBER : HONEY) }),
+]);
+
+const motif = ['...g......g...', '..gGg....gGg..', '.gGaGg..gGaGg.', 'gGaraGggGaraGg', '.gGaGg..gGaGg.', '..gGg....gGg..', '...g......g...'];
+sewn('friends/hyusecs-band.png', [motif.map(row => [...row].map(c => ({ g: PINE, G: LIME, a: HONEY, r: BRICK })[c]))], 8);
+
+// Brands Hatch as a chart for cross-stitch, before and after the lap.
+const track = readFileSync(new URL('friends/hyusecs.html', site), 'utf8').match(/points="([^"]*)"/)[1].split(' ').map(Number).reduce((list, v, i) => (i % 2 ? list.at(-1).push(v) : list.push([v]), list), []);
+for (const [name, road] of [['track', ['#4a5650', '#404b45', every(4)]], ['lap', [LIME, MOSS, (r, c) => (c * 7 + r * 5) % 3 === 0]]]) {
+  png(`friends/hyusecs-${name}.png`, 48, 30, (x, y) => {
+    const far = track.map(([a, b]) => Math.hypot(a - x - 0.5, b - y - 0.5));
+    const at = far.indexOf(Math.min(...far));
+    const [a, b, c] = [-4, 0, 4].map(k => track[(at + k + track.length) % track.length]);
+    const bend = Math.abs((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]));
+    if (far[at] < 2.05) return y > 24 && x > 26 && x < 29 ? ((x + y) % 2 ? MILK : '#0b110d') : road[2](y, x) ? road[1] : road[0];
+    if (far[at] < 2.95 && bend > 2.4) return (x + y) % 4 < 2 ? BRICK : MILK;
+    return every(9)(y, x) ? '#143522' : '';
+  });
+}

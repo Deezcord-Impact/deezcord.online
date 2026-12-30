@@ -1,7 +1,8 @@
 import { animate, createTimeline, createTimer, onScroll, spring, stagger, utils, waapi } from './vendor/anime.esm.min.js';
 
 const CRUISE = 9;
-const [PRINT, TEXT, INK] = ['aguynamedkent7', 'hyusecs', 'adifrandev'];
+const [PRINT, CLOTH, INK] = ['aguynamedkent7', 'hyusecs', 'adifrandev'];
+const STITCH = 0.75;
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const parts = ['.body', '.tail', '.roof', '.axle', '.window', '.panel'].map(s => $(`.rear ${s}`));
@@ -141,8 +142,8 @@ async function ride() {
     const { u, long } = road;
     for (const { run } of belts) run.revert();
     belts = [];
-    const belt = (owner, el, loop, { pace = 1, lead = 0, cells = loop / 1.2, keys }) => {
-      const ease = owner.id === TEXT ? `steps(${Math.round(cells)})` : 'linear';
+    const belt = (owner, el, loop, { pace = 1, lead = 0, keys }) => {
+      const ease = owner.id === CLOTH ? `steps(${Math.round(loop / STITCH)})` : 'linear';
       const run = waapi.animate(el, { transform: keys(0), duration: (loop / pace) * 1000, ease, loop: true, autoplay: false });
       belts.push({ owner, run, way: run.animations[0], lead: lead / pace, keys });
     };
@@ -157,9 +158,9 @@ async function ride() {
       }
       belt(w, w.lane, 24, { lead: wrap(-at, 24), keys: () => move(0, 24) });
       const [loop, from] = [long / u + 30, w.id ? 288 - at : 0];
-      belt(w, w.hump, loop, { lead: loop - 14, keys: () => move(from, from + loop, w.id === TEXT ? '' : ' skewX(-24deg)') });
+      belt(w, w.hump, loop, { lead: loop - 14, keys: () => move(from, from + loop, w.id === CLOTH ? '' : ' skewX(-24deg)') });
     }
-    for (const car of cars) if (car.id !== INK && car.id !== TEXT) belt(car, car.wheel, 48.38, { keys: () => ['rotate(0deg)', 'rotate(-360deg)'] });
+    for (const car of cars) if (car.id !== INK) belt(car, car.wheel, 48.38, { keys: () => ['rotate(0deg)', 'rotate(-360deg)'] });
     road.sync = true;
   }
   function roll(now) {
@@ -176,7 +177,8 @@ async function ride() {
     Object.assign(road, { sync: false, mark: { now, drive, speed } });
   }
 
-  // One street, four hands: print leans with speed, text moves in whole cells, ink moves on twos.
+  // One street, four hands: print leans with speed, cloth moves in whole stitches, ink moves on twos.
+  const grid = (w, value) => (w.id === CLOTH ? snap(value, STITCH * road.u) : value);
   function drawWorlds() {
     const { u, cam, drive, twos, vw } = road;
     const late = road.last / road.end;
@@ -184,7 +186,7 @@ async function ride() {
     const cover = streets.filter(w => w.at + w.a <= cam && w.at + w.b >= cam + vw).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0];
     for (const w of worlds) {
       if (doze(w, (cover && w !== cover) || w.at + w.b < cam || w.at + w.a > cam + vw)) continue;
-      if (w.sun) w.sun.style.transform = `translate3d(${(w.id ? cam - w.at : 0) + vw * road.sunX}px, ${late * road.vh * 0.58}px, 0)`;
+      if (w.sun) w.sun.style.transform = `translate3d(${grid(w, (w.id ? cam - w.at : 0) + vw * road.sunX)}px, ${grid(w, late * road.vh * 0.58)}px, 0)`;
       if (w.late !== late) w.dusk.style.opacity = 0.86 * (w.late = late) ** 1.7;
       if (w.id !== INK || w.twos === twos) continue;
       w.twos = twos;
@@ -200,7 +202,7 @@ async function ride() {
     }
   }
 
-  // Each kick goes out fast and comes back on a spring. Text moves in whole cells, ink moves on twos.
+  // Each kick goes out fast and comes back on a spring. Cloth moves in whole stitches, ink moves on twos.
   // The graphics thread plays it. Hop, tilt and drive away use 3 different properties, so they add up.
   const kick = (rise, power, bounce, duration) => {
     const back = spring({ bounce, duration });
@@ -210,28 +212,28 @@ async function ride() {
     const eases = {};
     return (el, id, cells, frames, delay = 0) => springs && waapi.animate(el, {
       ...frames, delay, duration: length,
-      ease: eases[id === TEXT ? cells : id] ??= waapi.convertEase(
-        id === TEXT ? t => Math.round(at(t) * cells) / cells || 0 : id === INK ? t => at((Math.floor((t * length) / 83) * 83) / length) : at
+      ease: eases[id === CLOTH ? cells : id] ??= waapi.convertEase(
+        id === CLOTH ? t => Math.round(at(t) * cells) / cells || 0 : id === INK ? t => at((Math.floor((t * length) / 83) * 83) / length) : at
       ),
     });
   };
   const [HOP, TILT, NOD] = [kick(100, 2, 0.55, 460), kick(260, 3, 0.6, 600), kick(260, 3, 0.55, 700)];
   const rise = height => ({ transform: ['translateY(0px)', `translateY(${-height * road.u}px)`] });
-  const hop = (el, height, id, delay) => HOP(el, id, height / 1.05, rise(height), delay);
+  const hop = (el, height, id, delay) => HOP(el, id, height / STITCH, rise(height), delay);
   function letters(run, from = -Infinity, to = Infinity) {
     for (const w of worlds) for (const letter of w.letters) {
       if (letter.x + letter.w > Math.max(w.at + w.a, from) && letter.x < Math.min(w.at + w.b, to)) run(letter.el, letter.i, w.id);
     }
   }
-  const tilt = (el, degrees, id, delay) => TILT(el, id, 1, id === TEXT
-    ? { translate: ['0px', `${Math.sign(degrees) * 1.05 * road.u}px`] }
+  const tilt = (el, degrees, id, delay) => TILT(el, id, 1, id === CLOTH
+    ? { translate: ['0px', `${Math.sign(degrees) * STITCH * road.u}px`] }
     : { rotate: ['var(--r, 0deg)', `calc(var(--r, 0deg) + ${degrees}deg)`] }, delay);
   const lean = degrees => {
     tilt('.garland', degrees * 3, '', 60);
     letters((el, i, id) => tilt(el, degrees, id, i * 28));
     cars.forEach(({ body, rider, roof, id }, i) => {
       const height = (degrees / 7) * (1 - (2 * i) / (cars.length - 1)) * 1.3;
-      NOD(body, id, height / 1.05, rise(height));
+      NOD(body, id, height / STITCH, rise(height));
       if (rider) tilt(rider, degrees * 0.8, id, i * 60);
       if (roof) tilt(roof, degrees * 0.4, id, 120 + i * 60);
     });
@@ -275,8 +277,7 @@ async function ride() {
       if (road.hump < x && at >= x) bump(i);
       if (doze(car, !seen(car))) return;
       const turn = -road.drive / 7.7;
-      if (car.id === TEXT) car.wheel.style.backgroundPositionX = `${wrap(Math.floor(turn / 0.2094), 6) * 20}%`;
-      else if (car.id === INK && car.twos !== road.twos) car.wheel.style.transform = `rotate(${turn}rad)`;
+      if (car.id === INK && car.twos !== road.twos) car.wheel.style.transform = `rotate(${turn}rad)`;
       car.twos = road.twos;
     });
     road.hump = at;
@@ -319,7 +320,7 @@ async function ride() {
       car.walker.style.visibility = here ? 'visible' : 'hidden';
       if (!here || (car.id === INK && car.paw === road.twos)) continue;
       car.paw = road.twos;
-      car.walker.style.transform = `translate3d(${snap(x, car.id === TEXT ? 0.8 * u : 0.01) - car.seat}px, 0, 0) scaleX(${cat.face})`;
+      car.walker.style.transform = `translate3d(${snap(x, car.id === CLOTH ? STITCH * u : 0.01) - car.seat}px, 0, 0) scaleX(${cat.face})`;
       car.walker.style.backgroundPositionX = `${step * 25}%`;
     }
   }
@@ -346,8 +347,8 @@ async function ride() {
           coin.style.visibility = here ? 'visible' : 'hidden';
           if (!here || (id === INK && coin.twos === road.twos)) continue;
           coin.twos = road.twos;
-          const cell = id === TEXT ? 1.2 * u : 0.01;
-          const spin = id === TEXT ? '' : id === PRINT ? 'skewX(-14deg) scaleX(1.2)' : `rotate(${-pass.t * 200}deg)`;
+          const cell = id === CLOTH ? STITCH * u : 0.01;
+          const spin = id === CLOTH ? '' : id === PRINT ? 'skewX(-14deg) scaleX(1.2)' : `rotate(${-pass.t * 200}deg)`;
           coin.style.transform = `translate(${snap(dx, cell)}px, ${snap(y, cell)}px) ${spin}`;
         }
         if (Math.floor(pass.t + 0.08) > last) {
