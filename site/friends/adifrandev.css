@@ -55,7 +55,7 @@ html:not(.riding) .two { visibility: hidden; }
 
 #adifrandev .axle { right: auto; left: calc(2.4 * var(--u)); background: none; border: 0; box-shadow: none; }
 #adifrandev .wheel { background-image: url(friends/adifrandev-yarn.svg); }
-#adifrandev .trail { position: absolute; left: calc(10 * var(--u)); top: calc(90.6 * var(--u)); width: calc(152 * var(--u)); height: calc(4 * var(--u)); overflow: clip; }
+#adifrandev .trail { position: absolute; left: calc(10 * var(--u)); top: calc(90.6 * var(--u)); width: calc(90 * var(--u) + (var(--n) - var(--i)) * var(--bay)); height: calc(4 * var(--u)); overflow: clip; }
 #adifrandev .trail i { position: absolute; inset: 0 calc(-48 * var(--u)) 0 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 40' fill='none' stroke-linecap='round'%3E%3Cpath id='a' d='M-4 29C40 27 70 18 110 20S180 34 214 28C262 18 268 4 246 4S226 26 268 31S400 12 484 29' stroke='%2310211c' stroke-opacity='.35' stroke-width='5' transform='translate(2 4)'/%3E%3Cpath d='M-4 29C40 27 70 18 110 20S180 34 214 28C262 18 268 4 246 4S226 26 268 31S400 12 484 29' stroke='%23c32777' stroke-width='5'/%3E%3C/svg%3E") 0 0 / calc(48 * var(--u)) 100%; }
 
 @media (max-width: 599px) and (max-aspect-ratio: 1/1) {
