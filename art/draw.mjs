@@ -1,14 +1,14 @@
 // Draws the street four times, once for each way to see it. Run: node art/draw.mjs
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { FAR_WIDTH, WIDTH, antenna, cat, garden, nodes, rider, shapes, wheel } from './street.mjs';
+import { FAR_WIDTH, WIDTH, cat, garden, hump, nodes, rider, seven, shapes, sun, title, wheel } from './street.mjs';
 
-const out = new URL('../site/street/', import.meta.url);
-const parts = new URL('../site/parts/', import.meta.url);
-mkdirSync(out, { recursive: true });
+const site = new URL('../site/', import.meta.url);
+for (const dir of ['street/', 'parts/']) mkdirSync(new URL(dir, site), { recursive: true });
 
 let seed = 7;
 const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
-const n = v => String(Math.round(v * 10) / 10);
+let grain = 10;
+const n = v => String(Math.round(v * grain) / grain);
 
 const GLYPHS = {
   A: [[0, 6, 2, 0, 4, 6], [1, 4, 3, 4]], C: [[4, 1, 3, 0, 1, 0, 0, 1, 0, 5, 1, 6, 3, 6, 4, 5]], D: [[0, 0, 0, 6, 2.6, 6, 4, 4.5, 4, 1.5, 2.6, 0, 0, 0]],
@@ -64,26 +64,47 @@ function flatten(shape) {
 }
 
 const trace = parts => parts.map(({ points, closed }) => `M${points.map(p => p.map(n).join(' ')).join('L')}${closed ? 'Z' : ''}`).join('');
-const svg = (w, h, body, y = 0) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${y} ${w} ${h}" width="${w}" height="${h}">${body}</svg>\n`;
+const save = (name, w, h, body, y = 0) => writeFileSync(new URL(name, site), `<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 ${y} ${w} ${h}" width="${w}" height="${h}">${body}</svg>\n`);
+const steps = [0, 1, 2, 3, 4];
+const row = (list, width, draw) => list.map((item, i) => `<g transform="translate(${n(typeof width === 'function' ? width(i) : i * width)} 0)">${draw(item, i)}</g>`).join('');
+const NAME = title.reduce((sum, { w }) => sum + w, 0);
+const letterAt = i => title.slice(0, i).reduce((sum, { w }) => sum + w, 0);
+const wave = 'M-5 92C20 74 34 104 60 90S104 72 130 92V160H-5Z';
 
-function painted(list, fill, stroke, width) {
+// Paint: enamel has one even outline, the flat print has none.
+function painted(list, fill, stroke) {
   return list.map(s => {
     if (s.line || s.t) return `<path d="${s.t ? trace(flatten(s)) : s.d}" fill="none" stroke="${fill[s.m] ?? stroke}" stroke-width="${s.t ? s.h / 5 : s.line}"/>`;
     return `<path d="${s.d}" fill="${fill[s.m]}"${stroke && fill[s.m] !== fill.walk ? '' : ' stroke="none"'}/>`;
   }).join('');
 }
-
 const wrap = (body, stroke, width) => `<g stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round">${body}</g>`;
 
 const enamel = { ink: '#7b3550', wall: '#ffe2c0', wall2: '#fff0d6', stone: '#f1c9bd', stone2: '#fbdccb', roof: '#e8735a', dark: '#8e3f5a', glass: '#9fd8dc', cyan: '#6cc9d6', leaf: '#58b08a', leaf2: '#7cc38f', trunk: '#b9684e', nut: '#8e4a3c', pole: '#a4556a', metal: '#c9b1bd', wood: '#c9774f', red: '#f0644f', yellow: '#ffcf4a', orange: '#ff9a45', white: '#fff6e6', skin: '#d98e66', hair: '#5e2b40', denim: '#6f7fd0', water: '#6cc0cf', steel: '#d8705f', hide: '#8a6a7c', walk: '#e9a98a', wire: '#9c4a5c', cloud: '#ffe3c4', hill: '#f9b08a', hill2: '#f29a7d', block: '#eb8a78', pane: '#ffd39a' };
-writeFileSync(new URL('enamel.svg', out), svg(WIDTH, 870, wrap(painted(shapes.near, enamel, '#7b3550'), '#7b3550', 5)));
-writeFileSync(new URL('enamel-far.svg', out), svg(FAR_WIDTH, 870, painted(shapes.far, enamel, '')));
+save('street/enamel.svg', WIDTH, 870, wrap(painted(shapes.near, enamel, '#7b3550'), '#7b3550', 5));
+save('street/enamel-far.svg', FAR_WIDTH, 870, painted(shapes.far, enamel, ''));
+save('street/enamel-lit.svg', FAR_WIDTH, 870, painted(shapes.far.filter((s, i) => s.m === 'pane' && i * 7 % 5 < 3), { pane: '#ffd873' }, ''));
+const cream = { cat: [{ hair: '#3a2f5c', far: '#2a2147', white: '#fff6e6', yellow: '#ffcf4a' }, '#1d1430'] };
+const keyed = (list, fill, line, width) => wrap(painted(list.map(s => (s.line ? { ...s, line: s.line + width * 2, m: 'key' } : { ...s, m: 'key' })), { key: line }, line), line, width * 2) + wrap(painted(list, fill, ''), 'none', 0);
+save('parts/cat-enamel.svg', 800, 110, row(steps, 160, i => keyed(cat(i), cream.cat[0], cream.cat[1], 3)));
+const faces = [['#ffd21f', '#ff8a00'], ['#fffaf0', '#ffd3bd'], ['#ff4b33', '#c9152b'], ['#35d0f5', '#1177c9'], ['#fffaf0', '#ffd3bd'], ['#ffd21f', '#ff8a00'], ['#35d0f5', '#1177c9'], ['#ff4b33', '#c9152b']];
+const DARK = '#1d1430';
+save('parts/name-enamel.svg', NAME, 178, row(title, letterAt, ({ outer, d }, i) => `<g transform="translate(6 8)" stroke-linejoin="round"><g fill="${DARK}" stroke="${DARK}" stroke-width="7">${[5, 4, 3, 2, 1].map(k => `<path d="${outer}" transform="translate(${k * 2.5} ${k * 2})"/>`).join('')}</g><path d="${d}" fill="${faces[i][0]}" fill-rule="evenodd" stroke="${DARK}" stroke-width="7" paint-order="stroke"/><clipPath id="c${i}"><path d="${d}" clip-rule="evenodd"/></clipPath><g clip-path="url(#c${i})"><path d="${wave}" fill="${faces[i][1]}"/><path d="${outer}" transform="translate(6.5 6.5)" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3.2"/></g></g>`));
 
 const [G, H, Y, C, K] = ['#0c4a35', '#0f6b45', '#ffd119', '#f7f1e1', '#0d1f18'];
 const livery = { ink: K, wall: C, wall2: C, stone: C, stone2: '#e9e0c8', roof: G, dark: K, glass: H, cyan: H, leaf: G, leaf2: H, trunk: K, nut: C, pole: K, metal: C, wood: K, red: G, yellow: C, orange: C, white: C, skin: K, hair: G, denim: H, water: H, steel: K, hide: K, walk: K, wire: K, cloud: '#ffe27a', hill: '#f5c000', hill2: '#e5ae00', block: '#d39c00', pane: Y };
-writeFileSync(new URL('livery.svg', out), svg(WIDTH, 270, wrap(painted(shapes.near, livery, K).replaceAll('stroke="none"', ''), 'none', 0), 342));
-writeFileSync(new URL('livery-far.svg', out), svg(FAR_WIDTH, 270, painted(shapes.far, livery, ''), 342));
+save('street/livery.svg', WIDTH, 870, wrap(painted(shapes.near, livery, K).replaceAll('stroke="none"', ''), 'none', 0));
+save('street/livery-far.svg', FAR_WIDTH, 870, painted(shapes.far, livery, ''));
+save('parts/cat-livery.svg', 800, 110, row(steps, 160, i => keyed(cat(i), { hair: K, far: G, white: C, yellow: Y }, C, 3)));
+save('parts/sun-livery.svg', 220, 220, `<circle cx="110" cy="110" r="108" fill="${C}"/><circle cx="110" cy="110" r="92" fill="${H}"/><circle cx="110" cy="110" r="84" fill="${C}"/><path d="${seven}" fill="${K}"/>`);
+save('parts/name-livery.svg', NAME, 178, row(title, letterAt, ({ outer, d }, i) => `<g transform="translate(6 8)"><g fill="${K}">${Array.from({ length: 14 }, (_, k) => `<path d="${outer}" transform="translate(${n(14.4 - k * 1.03)} ${n(9.6 - k * 0.69)})"/>`).join('')}</g><clipPath id="c${i}"><path d="${d}" clip-rule="evenodd"/></clipPath><path d="${d}" fill="${G}" fill-rule="evenodd"/><g clip-path="url(#c${i})"><g transform="translate(${-letterAt(i) - 6} 0)"><path d="${band(0, 30)}" fill="${H}"/><path d="${band(30, 20)}" fill="${C}"/><path d="${band(56, 9)}" fill="${Y}"/></g></g></g>`));
+function band(at, wide) {
+  const line = o => `C200 ${150 + o} 360 ${20 + o} 560 ${64 + o}S900 ${120 + o} 1110 ${10 + o}`;
+  const back = o => `L1110 ${10 + o}C900 ${120 + o} 760 ${108 + o} 560 ${64 + o}S200 ${150 + o} 0 ${120 + o}`;
+  return `M0 ${120 + at}${line(at)}${back(at + wide)}Z`;
+}
 
+// Ink: every line is drawn again by an unsteady hand.
 function rough({ points, closed }, amp) {
   const p = closed ? [...points, points[0]] : points;
   let d = '';
@@ -95,11 +116,11 @@ function rough({ points, closed }, amp) {
     }
     const [a, b] = p[i - 1];
     const len = Math.hypot(x - a, y - b);
-    const steps = Math.max(1, Math.round(len / 34));
-    for (let j = 1; j <= steps; j++) {
+    const parts = Math.max(1, Math.round(len / 34));
+    for (let j = 1; j <= parts; j++) {
       phase += 0.9;
       const o = Math.sin(phase) * amp + random() * amp * 0.5;
-      const t = j / steps + (j === steps && i === p.length - 1 ? 5 / (len + 1) : 0);
+      const t = j / parts + (j === parts && i === p.length - 1 ? 5 / (len + 1) : 0);
       d += `L${n(a + (x - a) * t + ((y - b) / (len || 1)) * o)} ${n(b + (y - b) * t - ((x - a) / (len || 1)) * o)}`;
     }
   });
@@ -124,66 +145,70 @@ function hatch(parts, gap) {
   return d;
 }
 
-const inWindow = s => s.t ? s.y > 330 && s.y < 620 : flatten(s).some(p => p.points.some(([, y]) => y > 336)) && flatten(s).some(p => p.points.some(([, y]) => y < 616));
-function inked(list, width, tone, amp, tint = {}) {
-  return list.map(s => {
+const gaps = { dark: 9, hair: 9, hide: 9, leaf: 21, roof: 21 };
+function inked(list, width, tone, amp, tint = {}, dense = gaps) {
+  return wrap(list.map(s => {
     const parts = flatten(s);
-    const paper = s.line || s.t ? '' : `<path d="${s.d}" fill="${tint[s.m] ?? '#f8f7f3'}" stroke="none"/>`;
-    const h = s.m === 'dark' || s.m === 'hair' || s.m === 'hide' ? hatch(parts, 9) : s.m === 'leaf' || s.m === 'roof' ? hatch(parts, 21) : '';
-    return `${paper}<path d="${parts.map(p => rough(p, amp)).join('')}" stroke-width="${s.t ? 5 : s.line ? Math.min(s.line, 5) : width}"${s.line && tint[s.m] ? ` stroke="${tint[s.m]}"` : ''}/>${h && `<path d="${h}" stroke-width="2"/>`}`;
-  }).join('').replace(/^/, `<g fill="none" stroke="${tone}" stroke-linecap="round" stroke-linejoin="round">`) + '</g>';
+    const paper = s.line || s.t ? '' : `<path d="${s.d}" fill="${tint[s.m] ?? '#f8f7f3'}" fill-rule="evenodd" stroke="none"/>`;
+    const h = dense[s.m] ? hatch(parts, dense[s.m]) : '';
+    return `${paper}<path d="${parts.map(p => rough(p, amp)).join('')}" stroke-width="${s.t ? 5 : s.line ? Math.min(s.line, 9) : width}"${s.line && tint[s.m] ? ` stroke="${tint[s.m]}"` : ''}/>${h && `<path d="${h}" stroke-width="2"/>`}`;
+  }).join(''), tone, width).replace('<g ', '<g fill="none" ');
 }
 
-const graph = `<path d="M${nodes.map(p => p.join(' ')).join('L')}" fill="none" stroke="#c32777" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 11"/>${nodes.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 7 : 10}" fill="#c32777"/>`).join('')}`;
+const INK = '#10211c';
+const PENCIL = '#5b7a6e';
+const graph = `<g fill="none" stroke="#c32777" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 11">${nodes.slice(1).map((p, i) => `<path d="M${nodes[i].join(' ')}L${p.join(' ')}"/>`).join('')}</g>${nodes.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 7 : 10}" fill="#c32777"/>`).join('')}`;
+grain = 1;
 for (const k of [1, 2]) {
   seed = k * 991;
-  writeFileSync(new URL(`ink-${k}.svg`, out), svg(WIDTH, 270, inked(shapes.near.filter(inWindow), 4, '#10211c', 1.7) + graph, 342));
+  save(`street/ink-${k}.svg`, WIDTH, 870, inked(shapes.near, 4, PENCIL, 1.7) + graph);
 }
-writeFileSync(new URL('ink-far.svg', out), svg(FAR_WIDTH, 270, inked(shapes.far.filter(s => s.m !== 'pane' && inWindow(s)), 3, '#8fa39b', 2.4), 342));
+save('street/ink-far.svg', FAR_WIDTH, 870, inked(shapes.far.filter(s => s.m !== 'pane'), 3, '#c3cec8', 2.4));
+grain = 10;
 
 const rect = (x, y, w, h) => `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
-const zigzag = (from, to, step, a, b) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => `${i ? 'L' : 'M'}${from + i * step} ${i % 2 ? b : a}`).join('');
-const body = [
-  { m: 'wall', d: rect(3, 24, 614, 58) },
-  { m: 'wall', d: rect(3, 82, 614, 252) },
-  { m: 'dark', d: rect(3, 74, 614, 8) },
-  { m: 'wall', d: rect(24, 100, 572, 214) },
-  { m: 'wall', d: rect(3, 334, 614, 20) },
-  { m: 'ink', d: zigzag(3, 617, 15.35, 336, 352), line: 3 },
-  { m: 'wall', d: rect(3, 354, 614, 230) },
-  ...Array.from({ length: 13 }, (_, i) => ({ m: i % 3 === 1 ? 'yarn' : 'wall', d: `M${18 + i * 46} 84H${46 + i * 46}L${32 + i * 46} 110Z` })),
-];
-const ink = '#10211c';
-const tint = { sprout: '#12a263', yarn: '#c32777', wood: '#efe6d2' };
-const spokes = Array.from({ length: 8 }, (_, i) => [80 + Math.cos((i * Math.PI) / 4) * 56, 80 + Math.sin((i * Math.PI) / 4) * 56]);
 const disc = (x, y, r) => `M${x - r} ${y}C${x - r} ${y - r * 0.55} ${x - r * 0.55} ${y - r} ${x} ${y - r}C${x + r * 0.55} ${y - r} ${x + r} ${y - r * 0.55} ${x + r} ${y}C${x + r} ${y + r * 0.55} ${x + r * 0.55} ${y + r} ${x} ${y + r}C${x - r * 0.55} ${y + r} ${x - r} ${y + r * 0.55} ${x - r} ${y}Z`;
-const tile = (name, w, h, content) => writeFileSync(new URL(name, parts), svg(w, h, content).replace('<svg ', '<svg preserveAspectRatio="none" '));
+const zigzag = (from, to, step, a, b) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => `${i ? 'L' : 'M'}${n(from + i * step)} ${i % 2 ? b : a}`).join('');
+const pane = 'M26 316V170Q26 104 92 102H528Q594 104 594 170V316Z';
 seed = 1201;
-tile('ink-body.svg', 620, 590, inked(body, 5, ink, 1.6, { yarn: '#c32777' }));
-tile('ink-roof.svg', 560, 200, inked(garden, 5, ink, 1.4, tint));
-tile('ink-wheel.svg', 160, 160, inked([
+save('parts/ink-body.svg', 620, 590, inked([
+  { m: 'wall', d: rect(4, 24, 612, 58) },
+  { m: 'wall', d: rect(4, 82, 612, 252) + pane },
+  { m: 'dark', d: rect(4, 74, 612, 8) },
+  { m: 'wall', d: rect(4, 334, 612, 20) },
+  { m: 'ink', d: zigzag(4, 616, 15.3, 336, 352), line: 3 },
+  { m: 'wall', d: rect(4, 354, 612, 230) },
+], 6, INK, 1.6));
+save('parts/ink-roof.svg', 560, 200, inked(garden, 5, INK, 1.4, { sprout: '#12a263', yarn: '#c32777', wood: '#efe6d2' }));
+const spokes = Array.from({ length: 8 }, (_, i) => [80 + Math.cos((i * Math.PI) / 4) * 56, 80 + Math.sin((i * Math.PI) / 4) * 56]);
+save('parts/ink-wheel.svg', 160, 160, inked([
   { m: 'hair', d: disc(80, 80, 75) },
   { m: 'wall', d: disc(80, 80, 60) },
-  ...spokes.map(([x, y]) => ({ m: 'ink', d: `M80 80L${x} ${y}`, line: 4 })),
-], 5, ink, 1.3) + [...spokes, [80, 80]].map(([x, y], i) => `<circle cx="${n(x)}" cy="${n(y)}" r="${i === 8 ? 12 : 8}" fill="#c32777" stroke="${ink}" stroke-width="3"/>`).join(''));
+  ...spokes.map(([x, y]) => ({ m: 'ink', d: `M80 80L${n(x)} ${n(y)}`, line: 4 })),
+], 5, INK, 1.3) + [...spokes, [80, 80]].map(([x, y], i) => `<circle cx="${n(x)}" cy="${n(y)}" r="${i === 8 ? 12 : 8}" fill="#c32777" stroke="${INK}" stroke-width="3"/>`).join(''));
 const bulbs = [15, 46, 77, 108].map(x => ({ m: 'wall', d: disc(x, 20, 8) }));
-tile('ink-lamps.svg', 124, 32, inked([{ m: 'ink', d: 'M0 10Q31 16 62 10Q93 16 124 10', line: 3 }, ...bulbs], 3, ink, 0.6));
-tile('ink-lit.svg', 124, 32, bulbs.map((b, i) => `<path d="${b.d}" fill="${i % 2 ? '#c32777' : '#ffd77a'}"/>`).join(''));
-tile('ink-fender.svg', 184, 92, inked([{ m: 'roof', d: 'M4 92C4 42 42 4 92 4C142 4 180 42 180 92H166C166 52 134 20 92 20C50 20 18 52 18 92Z' }], 5, ink, 1.2));
+save('parts/ink-lamps.svg', 124, 32, inked([{ m: 'ink', d: 'M0 10Q31 16 62 10Q93 16 124 10', line: 3 }, ...bulbs], 3, INK, 0.6));
+save('parts/ink-lit.svg', 124, 32, bulbs.map((b, i) => `<path d="${b.d}" fill="${i % 2 ? '#c32777' : '#ffd77a'}"/>`).join(''));
+save('parts/ink-fender.svg', 184, 92, inked([{ m: 'roof', d: 'M4 92C4 42 42 4 92 4C142 4 180 42 180 92H166C166 52 134 20 92 20C50 20 18 52 18 92Z' }], 5, INK, 1.2));
+save('parts/cat-ink.svg', 800, 110, row(steps, 160, i => inked(cat(i).map(s => (s.line ? { ...s, line: 15 } : s)), 4, INK, 0.8, {}, {}) + inked(cat(i).filter(s => s.line), 6, '#f8f7f3', 0.4, {}, {}).replaceAll('stroke-width="9"', 'stroke-width="5"')));
+save('parts/ink-sun.svg', 220, 220, inked([{ m: 'dark', d: disc(110, 110, 74) }, ...Array.from({ length: 16 }, (_, i) => ({ m: 'ink', line: 5, d: `M${n(110 + Math.cos(i * 0.3927) * 84)} ${n(110 + Math.sin(i * 0.3927) * 84)}L${n(110 + Math.cos(i * 0.3927) * (i % 2 ? 98 : 106))} ${n(110 + Math.sin(i * 0.3927) * (i % 2 ? 98 : 106))}` }))], 5, INK, 1.4, {}, { dark: 15 }));
+save('parts/ink-road.svg', 240, 136, inked([{ m: 'ink', line: 6, d: 'M0 5H234' }, { m: 'wall', d: rect(20, 103, 130, 16) }, { m: 'ink', line: 3, d: 'M30 62H74M120 78H190M200 44H222M70 34H96' }], 4, INK, 1.2) + `<path d="M0 16H240V44H0Z" fill="none"/>`);
+save('parts/ink-hump.svg', 140, 136, inked(hump.map(s => ({ ...s, m: 'dark' })), 5, INK, 1.2));
+save('parts/name-ink.svg', NAME, 178, row(title, letterAt, ({ outer, d }, i) => `<g transform="translate(6 8)">${inked([{ m: 'dark', d: outer.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${+x + 13} ${+y + 9}`) }], 4, INK, 1, {}, { dark: 7 })}${inked([{ m: i % 3 === 1 ? 'mark' : 'wall', d }], 5, INK, 1.6, {}, {})}<g opacity=".999">${inked([{ m: 'mark', d }], 0.001, '#c32777', 1, { mark: 'none' }, { mark: i % 2 ? 11 : 17 })}</g>${inked([{ m: 'mark', d }], 5, INK, 1.8, { mark: 'none' }, {})}</g>`));
 
-const strides = [0, 1, 2, 3, 4];
-const sheet = draw => strides.map(i => `<g transform="translate(${i * 160} 0)">${draw(cat(i))}</g>`).join('');
-tile('cat-enamel.svg', 800, 110, sheet(list => wrap(painted(list.map(s => (s.line ? { ...s, line: s.line + 7, m: 'ink' } : s)), { ...enamel, ink: '#1d1430' }), '#1d1430', 5) + wrap(painted(list.filter(s => s.line), { hair: '#3a2f5c', white: '#fff6e6' }), 'none', 0)));
-tile('cat-livery.svg', 800, 110, sheet(list => wrap(painted(list, { hair: K, white: C, yellow: Y }).replaceAll('stroke="none"', ''), 'none', 0)));
-tile('cat-ink.svg', 800, 110, sheet(list => inked(list.map(s => (s.line ? { ...s, line: 9 } : s)), 4, ink, 1)));
+// Text: a terminal grid. Solid colour comes from half cells, the pattern from characters.
+const font = `<style>@font-face{font-family:m;src:url(data:font/woff2;base64,${readFileSync(new URL('mono.woff2', import.meta.url)).toString('base64')})}text{font:700 1px m;white-space:pre}</style>`;
+const [G0, G1, G2, G3, G4, AM, WH] = ['#0e2a1a', '#0e4429', '#006d32', '#26a641', '#39d353', '#ffbd2e', '#ffffff'];
+const BG = '#0c0c0c';
+const term = {
+  hill: ['.', '#1d4a2e', '#0d1c14'], hill2: [':', '#1f5a35', '#10271a'], block: ['.', '#1f6b3b', '#123420'], pane: ['', '', '#8a6a1f'], cloud: ['-', '#4d4d4d', '#1a1a1a'],
+  wall: ['.', G2, '#1c1c1c'], wall2: [':', G2, '#1f1f1f'], stone: [':', G3, '#242424'], stone2: ['.', G3, '#2b2b2b'], roof: ['=', G4, G2], dark: ['', '', '#050505'], glass: ['o', G4, G1], cyan: ['~', '#d6ffe0', G3],
+  leaf: ['%', G4, G2], leaf2: ['"', G4, G1], trunk: ['|', AM, '#6b4c0d'], nut: ['@', AM, '#4a350a'], pole: ['|', '#bdbdbd', '#4a4a4a'], metal: ['#', WH, '#6e6e6e'], wood: ['=', AM, '#7a570f'],
+  red: ['*', '#3a2a00', AM], yellow: ['+', '#5a4000', '#ffd978'], orange: ['o', '#3a2a00', AM], white: ['.', '#8f8f8f', '#e8e8e8'], skin: ['', '', '#c98f3a'], hair: ['', '', '#3a3a3a'], far: ['', '', '#2a2a2a'], denim: ['n', G4, G1],
+  water: ['~', G4, '#0b3b2e'], steel: ['#', '#fff2cf', '#b9861d'], hide: ['%', '#d0d0d0', '#5a5a5a'], walk: ['_', '#8f8f8f', '#2f2f2f'], ink: ['', '#0c0c0c', '#8f8f8f'], wire: ['', '#7d7d7d', ''], key: ['', '', BG], sun: ['o', '#6b4c0d', AM], hump: ['/', '#3a2a00', AM],
+};
 
-const COL = 7.2;
-const ROW = 12.6;
-const LAP = 120;
-const chars = { off: '  g', wall: '. d', wall2: ': d', stone: ': d', stone2: '. d', roof: '= g', dark: '# d', glass: 'o g', cyan: '~ g', leaf: '% g', leaf2: '" g', trunk: '| g', nut: '@ a', pole: '| w', metal: '# g', wood: '= g', red: '* a', yellow: '+ a', orange: 'O a', white: '. w', skin: '@ w', hair: '# w', denim: 'n d', water: '~ d', steel: '# g', hide: '% d', walk: '_ d', wire: '- d', ink: '- g', cloud: '  d', hill: '. d', hill2: ': d', block: ': d', pane: '. a' };
-const soft = ['hill', 'hill2', 'block', 'leaf', 'pane', 'cloud', 'walk'];
-
-const inside = (parts, x, y) => {
+const crosses = (parts, x, y) => {
   let hit = false;
   for (const { points } of parts) for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
     const [[a, b], [c, d]] = [points[i], points[j]];
@@ -192,56 +217,77 @@ const inside = (parts, x, y) => {
   return hit;
 };
 
-function type(cols, rows, top, list, fine = false) {
-  const grid = Array.from({ length: rows }, () => Array(cols).fill([' ', '']));
-  const put = (c, r, ch, tone) => r >= 0 && r < rows && c >= 0 && c < cols && (grid[r][c] = [ch, tone]);
+function typed(list, { cols, rows, w = 12, h = 21, top = 0, palette = term }) {
+  const half = Array.from({ length: rows * 2 }, () => Array(cols * 2).fill(null));
+  const over = new Map();
   for (const s of list) {
-    const [ch, , tone] = chars[s.m];
+    const [, tone, solid] = palette[s.m];
     if (s.t) {
-      [...s.t].forEach((c, i) => put(Math.round(s.x / COL - s.t.length) + i * 2, Math.floor((s.y - top) / ROW), c, 'w'));
+      [...s.t].forEach((c, i) => over.set(`${Math.floor((s.y - top) / h)},${Math.round(s.x / w - s.t.length) + i * 2}`, [c, s.m === 'white' ? WH : '#0c0c0c']));
       continue;
     }
     const parts = flatten(s);
+    if (s.line) {
+      for (const { points, closed } of parts) points.forEach((p, i) => {
+        const q = points[i + 1] ?? (closed ? points[0] : p);
+        const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
+        const len = Math.hypot(dx, dy);
+        const slope = Math.abs(dy / h) / (Math.abs(dx / w) + 0.001);
+        for (let t = 0; t < len; t += 2) {
+          const [x, y] = [p[0] + (dx * t) / len, (p[1] + (dy * t) / len - top) / h];
+          if (s.line > w * 0.7) {
+            const [r, c] = [Math.floor(y * 2), Math.floor((x * 2) / w)];
+            if (half[r]?.[c] !== undefined) half[r][c] = s.m;
+          } else over.set(`${Math.floor(y)},${Math.floor(x / w)}`, [slope < 0.35 ? (y % 1 > 0.6 ? '_' : y % 1 < 0.25 ? '"' : '-') : slope > 2.6 ? '|' : dx * dy > 0 ? '\\' : '/', solid && s.m !== 'wire' ? solid : tone]);
+        }
+      });
+      continue;
+    }
     const xs = parts.flatMap(p => p.points.map(q => q[0]));
-    const [lo, hi] = [Math.min(...xs), Math.max(...xs)];
-    if (!s.line) for (let r = 0; r < rows; r++) for (let c = Math.floor(lo / COL); c <= hi / COL; c++) if (inside(parts, (c + 0.5) * COL, top + (r + 0.5) * ROW)) put(c, r, ch, tone);
-    if (soft.includes(s.m) || (hi - lo < 15 && !fine)) continue;
-    const cells = new Map();
-    for (const { points, closed } of parts) points.forEach((p, i) => {
-      const q = points[i + 1] ?? (closed ? points[0] : p);
-      const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
-      const len = Math.hypot(dx, dy);
-      const sign = dx < 0 || (dx === 0 && dy < 0) ? -1 : 1;
-      for (let t = 0; t < len; t += 2) {
-        const row = (p[1] + (dy * t) / len - top) / ROW;
-        const id = `${Math.floor((p[0] + (dx * t) / len) / COL)},${Math.floor(row)}`;
-        const e = cells.get(id) ?? [0, 0];
-        cells.set(id, [e[0] + (sign * dx) / len, e[1] + (sign * dy) / len, row % 1]);
-      }
-    });
-    for (const [id, [dx, dy, low]] of cells) {
-      const a = Math.abs(dy) / (Math.abs(dx) + 0.001);
-      put(...id.split(',').map(Number), a < 0.45 ? (low > 0.5 ? '_' : '-') : a > 3.2 ? '|' : dx * dy > 0 ? '\\' : '/', tone === 'd' ? 'g' : tone);
+    const [lo, hi] = [Math.max(0, Math.floor((Math.min(...xs) * 2) / w)), Math.min(cols * 2 - 1, Math.ceil((Math.max(...xs) * 2) / w))];
+    for (let r = 0; r < rows * 2; r++) for (let c = lo; c <= hi; c++) if (crosses(parts, ((c + 0.5) * w) / 2, top + ((r + 0.5) * h) / 2)) {
+      half[r][c] = s.m;
+      over.delete(`${r >> 1},${c >> 1}`);
     }
   }
-  return grid;
+  const solids = {};
+  half.forEach((line, r) => {
+    for (let c = 0; c < line.length; c++) {
+      if (!line[c]) continue;
+      let end = c;
+      while (palette[line[end + 1]]?.[2] === palette[line[c]][2]) end++;
+      ((solids[palette[line[c]][2]] ??= {})[c >> 5] ??= []).push(`M${n((c * w) / 2)} ${n(top + (r * h) / 2)}h${n(((end - c + 1) * w) / 2)}v${n(h / 2)}h${n(((c - end - 1) * w) / 2)}z`);
+      c = end;
+    }
+  });
+  const texts = {};
+  for (let r = 0; r < rows; r++) {
+    const cells = Array.from({ length: cols }, (_, c) => {
+      const o = over.get(`${r},${c}`);
+      if (o) return o;
+      const m = half[r * 2][c * 2];
+      if (!m || !palette[m][0] || [half[r * 2][c * 2 + 1], half[r * 2 + 1][c * 2], half[r * 2 + 1][c * 2 + 1]].some(k => k !== m)) return null;
+      return [palette[m][0], palette[m][1]];
+    });
+    for (const tone of new Set(cells.filter(Boolean).map(c => c[1]))) {
+      const line = cells.map(c => (c?.[1] === tone ? c[0] : ' ')).join('');
+      for (const run of line.matchAll(/\S+(?: {1,3}\S+)*/g)) (texts[tone] ??= []).push(`<tspan x="${n(run.index * w)}" y="${n(top + (r + 0.78) * h)}">${run[0].replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</tspan>`);
+    }
+  }
+  return `<g shape-rendering="crispEdges">${Object.entries(solids).map(([fill, chunks]) => `<g fill="${fill}">${Object.values(chunks).map(d => `<path d="${d.join('')}"/>`).join('')}</g>`).join('')}</g>${Object.entries(texts).map(([fill, t]) => `<text fill="${fill}" style="font-size:${n(w / 0.6)}px">${t.join('')}</text>`).join('')}`;
 }
 
-const pre = (tone, grid, pick, lap = 0) => `<pre class="${tone}">${grid.map(row => [...row, ...row.slice(0, lap)].map(pick).join('').trimEnd()).join('\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</pre>`;
-const tones = (grid, lap) => ['d', 'g', 'a', 'w'].map(tone => pre(tone, grid, ([c, k]) => (k === tone ? c : ' '), lap)).join('');
-const file = new URL('../site/friends/hyusecs.html', import.meta.url);
-const street = type(WIDTH / COL, 20, 352, [...shapes.far, ...shapes.far.map(s => ({ ...s, d: s.d.replace(/([MLQC])([^MLHVQCZ]*)|H([\d.-]+)/g, (_, c, v, h) => (h ? `H${+h + FAR_WIDTH}` : c + v.trim().split(/ +/).map((k, i) => (i % 2 ? k : +k + FAR_WIDTH)).join(' '))) })), ...shapes.near]);
-const figure = type(30, 16, 0, rider);
-const roof = type(47, 16, 0, antenna, true);
-const reel = (steps, cols, rows, draw) => steps.flatMap(i => type(cols, rows, 0, draw(i), true));
-const tyre = reel([0, 1, 2, 3, 4, 5], 26, 14, wheel);
-const stray = reel(strides, 23, 9, cat);
-const between = (html, name, content) => html.replace(new RegExp(`(<!-- ${name} -->)[^]*?(<!-- /${name} -->)`), (_, a, b) => a + content + b);
-const mask = grid => pre('k', grid, ([, k]) => (k ? '█' : ' '));
-writeFileSync(file, Object.entries({
-  street: tones(street, LAP),
-  rider: mask(figure) + tones(figure),
-  roof: mask(roof) + tones(roof),
-  wheel: mask(tyre) + tones(tyre),
-  cat: mask(stray) + tones(stray),
-}).reduce((html, [name, content]) => between(html, name, content), readFileSync(file, 'utf8')));
+save('street/text.svg', WIDTH, 882, font + typed(shapes.near, { cols: 480, rows: 42, top: -12 }), -12);
+save('street/text-far.svg', FAR_WIDTH, 882, font + typed(shapes.far, { cols: 240, rows: 42, top: -12 }), -12);
+save('parts/text-sun.svg', 216, 210, font + typed(sun, { cols: 18, rows: 10 }));
+save('parts/text-rider.svg', 216, 210, font + typed(rider, { cols: 27, rows: 15, w: 8, h: 14, palette: { ...term, ink: ['', '', BG], hide: ['%', G4, G1] } }));
+save('parts/text-cat.svg', 840, 112, font + row(steps, 168, i => typed(cat(i).map(s => (s.line ? { ...s, line: s.line + 3 } : s)), { cols: 21, rows: 8, w: 8, h: 14, palette: { hair: [':', '#6b4c0d', AM], far: ['', '', '#9c6f14'], white: ['', '', WH], yellow: ['', '', BG] } })));
+save('parts/text-wheel.svg', 1152, 182, font + row([0, 1, 2, 3, 4, 5], 192, i => typed(wheel(i), { cols: 24, rows: 13, w: 8, h: 14, palette: { yellow: ['=', '#6b4c0d', AM], dark: ['%', G2, '#122b1b'], off: ['.', G3, G0], orange: ['*', '#0b3d1a', G4] } })));
+save('parts/text-hump.svg', 144, 147, font + typed(hump, { cols: 12, rows: 7 }));
+const K1 = 210 / 178;
+const moved = (d, x, y) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => `${(+a + x) * K1} ${(+b + y) * K1}`).replace(/([HV])(-?[\d.]+)/g, (_, c, v) => `${c}${(+v + (c === 'H' ? x : y)) * K1}`);
+save('parts/text-name.svg', NAME * K1, 210, font + row(title, i => letterAt(i) * K1, ({ name, outer, d, w }) => typed([
+  { m: 'shade', d: moved(outer, 18, 18) },
+  { m: 'face', d: moved(d, 6, 8) },
+  { m: 'low', d: moved(`${d}`, 6, 8) },
+], { cols: Math.floor((w * K1) / 12), rows: 10, palette: { shade: [':', G2, G1], face: [name, '#0b3d1a', G4], low: [name, '#0b3d1a', G4] } })));

@@ -276,14 +276,18 @@ export const shapes = { near, far };
 // Hyuse in the terminal window: headphones on, phone held up as a microphone.
 export const rider = [];
 layer = rider;
-add('hide', 'M34 204Q36 152 84 136H138Q186 150 190 204Z');
-add('skin', rect(96, 116, 32, 26));
-add('hair', oval(112, 72, 46, 50));
-line('yellow', 'M62 78Q58 12 112 10Q166 12 162 78', 13);
-add('yellow', 'M50 58Q50 50 60 50H72V100H60Q50 100 50 92Z');
-add('yellow', 'M152 50H164Q174 50 174 58V92Q174 100 164 100H152Z');
-add('skin', 'M22 204L14 150 30 118 46 124 40 152 58 204Z');
-add('white', rect(8, 66, 34, 62));
+add('hide', 'M30 210Q32 160 82 146H142Q192 160 194 210Z');
+add('skin', rect(96, 126, 32, 26));
+add('skin', oval(112, 84, 42, 50));
+add('hair', 'M64 92C58 28 86 14 112 14C138 14 166 28 160 92L150 62Q112 44 74 62Z');
+add('ink', rect(92, 76, 8, 14));
+add('ink', rect(124, 76, 8, 14));
+line('yellow', 'M64 84Q58 8 112 6Q166 8 160 84', 11);
+add('yellow', 'M48 62H76V112H48Z');
+add('yellow', 'M148 62H176V112H148Z');
+add('skin', 'M10 210L22 150H50L46 210Z');
+add('white', rect(24, 88, 32, 63));
+add('dark', rect(28, 98, 24, 42));
 
 const object = draw => {
   layer = [];
@@ -291,21 +295,7 @@ const object = draw => {
   return layer;
 };
 
-// Roof loads: Hyuse's terminal, dish and phone-microphone, Adrian's seedlings and yarn.
-export const antenna = object(() => {
-  add('white', rect(10, 48, 158, 130));
-  add('off', rect(30, 66, 100, 92));
-  add('wood', rect(30, 178, 118, 20));
-  text(62, 100, 20, '>_');
-  add('metal', 'M178 40Q176 130 268 138Q236 122 214 94Q190 72 178 40Z');
-  line('pole', 'M214 96L256 62');
-  add('yellow', rect(250, 50, 22, 20));
-  add('pole', rect(222, 128, 14, 72));
-  add('off', rect(284, 16, 44, 100));
-  add('yellow', rect(292, 36, 7, 60));
-  add('yellow', rect(306, 52, 7, 44));
-  add('pole', rect(299, 116, 14, 84));
-});
+// Roof load: Adrian's seedlings and yarn.
 export const garden = object(() => {
   for (const [x, y, k] of [[40, 128, 1], [76, 128, 1.25], [112, 128, 0.95], [148, 128, 1.15], [66, 72, 1], [106, 72, 1.2], [142, 72, 0.9]]) {
     line('ink', `M${x} ${y}V${y - 36 * k}`);
@@ -341,7 +331,7 @@ export const cat = step => object(() => {
   const bob = step % 2 ? -3 : 0;
   [[104, 0], [44, 1], [112, 2], [52, 3]].forEach(([x, foot], i) => {
     const [dx, up] = swing(foot);
-    line(i < 2 ? 'hair' : 'white', `M${x - 4} ${66 + bob}L${x + dx} ${104 - up}`, 11);
+    line(i < 2 ? 'far' : 'hair', `M${x - 4} ${66 + bob}L${x + dx} ${104 - up}`, 11);
   });
   line('hair', `M36 ${52 + bob}C14 ${48 + bob} 22 ${18 + bob} 6 ${12 - bob}`, 11);
   add('hair', `M26 ${60 + bob}Q24 ${36 + bob} 52 ${38 + bob}H98Q124 ${38 + bob} 122 ${58 + bob}Q120 ${78 + bob} 100 ${78 + bob}H48Q28 ${78 + bob} 26 ${60 + bob}Z`);
@@ -362,3 +352,18 @@ export const wheel = step => object(() => {
   add('off', oval(92, 100, 52));
   add('orange', poly(...star));
 });
+
+// The name on the roof. w = width of the letter with its shadow, on a sheet that is 178 high.
+const [D, E, Z, C, O, R] = [
+  ['M0 0L62 0C100 0 118 30 118 75C118 120 100 150 62 150L0 150L10 132L10 18Z', 'M46 34L56 34C72 34 77 50 77 75C77 100 72 116 56 116L46 116Z', 142],
+  ['M0 0L98 0L102 46L87 34L46 34L46 57L66 57L77 46L77 102L66 91L46 91L46 116L89 116L105 101L101 150L0 150L10 132L10 18Z', '', 128],
+  ['M4 0L103 0L103 32L50 114L84 114L100 99L101 150L0 150L0 118L53 36L26 36L6 52Z', '', 127],
+  ['M112 2L113 58L98 48C93 38 83 33 73 33C55 33 46 50 46 75C46 102 56 117 75 117C87 117 95 110 103 97L118 111C106 138 87 153 62 153C24 153 0 122 0 75C0 28 24 -3 62 -3C77 -3 88 1 97 10Z', '', 140],
+  ['M62 -3C100 -3 124 28 124 75C124 122 100 153 62 153C24 153 0 122 0 75C0 28 24 -3 62 -3Z', 'M62 33C50 33 45 50 45 75C45 100 50 117 62 117C74 117 79 100 79 75C79 50 74 33 62 33Z', 148],
+  ['M0 0L66 0C98 0 115 16 115 45C115 64 106 78 91 84L105 128L121 150L73 150L57 94L46 94L46 132L54 150L0 150L10 132L10 18Z', 'M46 32L46 65L56 65C66 65 71 58 71 48C71 38 66 32 56 32Z', 142],
+];
+export const title = [['D', D], ['E', E], ['E', E], ['Z', Z], ['C', C], ['O', O], ['R', R], ['D', D]].map(([name, [outer, hole, w]]) => ({ name, outer, d: outer + hole, w }));
+
+export const sun = object(() => add('sun', oval(110, 110, 104)));
+export const seven = 'M66 58H156V84L116 168H82L122 88H66Z';
+export const hump = object(() => add('hump', 'M62 4H132L78 132H8Z'));
