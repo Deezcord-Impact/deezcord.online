@@ -1,6 +1,7 @@
 // The part of the jeep that everybody shares: a toy made of sardine cans, ice-drop sticks, bottle caps and slippers.
 // The filters are the materials. bake.mjs makes pictures of it for the site, draw.mjs makes the chalk drawings.
 import { FAR_WIDTH, WIDTH, shapes, title } from './street.mjs';
+import { SIZE, ahead, back, curve, hull, windows } from './inside.mjs';
 
 const [RED, YELLOW, CREAM, NAVY, BLUE, TIN, GOLD, KRAFT, WOOD] = ['#d8352a', '#f7c52b', '#f8edd2', '#1c2440', '#2d6fb3', '#c6cdd1', '#d9a640', '#c79b62', '#ecca93'];
 const n = v => String(Math.round(v * 10) / 10);
@@ -153,3 +154,46 @@ pictures.sun = ['0 0 236 240', `${props}<path d="${disc(114, 114, 106)}" fill="#
 pictures.moon = ['0 0 104 108', `${props}<path d="M60 8A43 43 0 1 0 92 66A36 36 0 1 1 60 8Z" fill="#ffe08a" filter="url(#cut)"/>`];
 pictures.grain = ['0 0 240 240', '<filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".1 .125" numOctaves="4" seed="2" stitchTiles="stitch" result="d"/><feDiffuseLighting in="d" surfaceScale="1.5" diffuseConstant="1.1" lighting-color="#fff"><feDistantLight azimuth="235" elevation="64"/></feDiffuseLighting><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .06  0 0 0 0 .2  -.75 0 0 0 .68"/></filter><path d="M0 0H240V240H0Z" filter="url(#grain)"/>', 1, 40];
 pictures.tag = ['0 0 230 70', `${props}<path d="M8 6L222 10 220 60 6 62Z" fill="${RED}" filter="url(#cut)"/><path d="M14 11L216 14 214 55 12 57Z" fill="${YELLOW}" filter="url(#cut)"/><path d="M46 -2V16M184 -2V17" stroke="#fff6e0" stroke-width="2"/><path d="M41 13L51 21M51 13L41 21M179 14L189 22M189 14L179 22" stroke="${NAVY}" stroke-width="2.500" stroke-linecap="round"/>`];
+
+// The back of the jeep and the place of the driver. It is night outside.
+const all = `0 0 ${SIZE} ${SIZE}`;
+const night = { view: '#4a2596', hill: '#331a78', wire: '#23124f', house: '#6a45b5', house2: '#8c4a9e', tile: '#2f1763', pane: '#ffd873', trunk: '#23124f', frond: '#2b1a66', pole: '#23124f', ground: '#443a72', road: '#57496f', lane: '#ffd21f', line: CREAM, flag0: YELLOW, flag1: RED, flag2: CREAM };
+const lined = { ceiling: '#e3bd84', beam: '#b97c44', trim: RED, bulb: '#fff0b8', canvas: BLUE, tassel: YELLOW, post: '#dfe5e8', sill: '#dfe5e8', back: RED, seam: '#a8261f', seat: '#e8452c', front: TIN, stripe: BLUE, floor: '#6a5a8c', stud: '#8373a8', rail: '#dfe5e8', strap: CREAM, grip: YELLOW, cord: RED, cord2: CREAM };
+const scissors = (list, colors, id = 'cut') => list.map(({ m, d }) => `<path d="${d}" fill="${colors[m]}" filter="url(#${id})"/>`).join('');
+const fold = cutout('cut', 3, 2, 3, 2, 0.35);
+pictures['hull-toy'] = [all, fold + scissors(hull, lined), 1.2, 34];
+pictures['windows-toy'] = [all, fold + scissors(windows, night), 1, 32];
+pictures['ahead-toy'] = [all, `${cutout('cut', 1.2, 1, 1.5, 1, 0.3)}${scissors(ahead, night)}`, 1.6, 32];
+
+const look = Object.fromEntries(back.map(({ m, d }) => [m, d]));
+const twins = m => back.filter(s => s.m === m).map(s => s.d);
+const can = (x, name, body) => at(x, 707, of('tin', `<path d="M0 0H154V148H0Z" fill="${TIN}"/>${of('worn', `<path d="M4 4H150V144H4Z" fill="${body}"/><path d="M4 4H150V12H4ZM4 46H150V52H4Z" fill="${YELLOW}"/>`)}<text x="77" y="38" font-size="27" text-anchor="middle" fill="${CREAM}" stroke="${NAVY}" stroke-width="5" paint-order="stroke" textLength="122" lengthAdjust="spacingAndGlyphs">${name}</text>`) + at(77, 98, of('card', fish(0.52))));
+pictures['back-toy'] = [all, `${twins('tire').map(d => of('foam', `<path d="${d}" fill="${BLUE}"/><path d="${d}" fill="none" stroke="${CREAM}" stroke-width="16"/>`)).join('')}
+${of('tin', `<path d="${look.body}" fill="${TIN}"/>${of('worn', `<path d="${look.body}" fill="${RED}"/><path d="M120 560H1000V580H120ZM120 594H1000V602H120Z" fill="${YELLOW}"/><path d="M120 602H1000V930H120Z" fill="${BLUE}"/>`)}`)}
+${of('tin', `<path d="${look.gutter}" fill="#e4e9eb"/>`)}
+${can(240, 'SARDINAS', '#e8452c')}${can(726, 'POSPORO', '#2f6f8f')}
+${stick(244, 262, 592, 24, 90)}${stick(900, 262, 592, 24, 90)}
+${of('tin', `<path d="${look.plate}" fill="${TIN}"/>${of('worn', `<path d="M306 140H814V220H306Z" fill="${NAVY}"/><path d="M306 146H814V151H306ZM306 209H814V214H306Z" fill="${YELLOW}"/>`)}`)}
+${[176, 944].map(x => cap(x, 640, 28, RED, CREAM, YELLOW) + cap(x, 724, 28, YELLOW, CREAM, RED)).join('')}
+${stick(136, 858, 848, 28)}${of('tin', nail(170, 872) + nail(560, 872) + nail(950, 872))}
+${twins('flap').map((d, i) => of('card', `<path d="${d}" fill="${KRAFT}"/>${at(i ? 869 : 251, 1012, `<path d="${star(28)}" fill="${RED}"/>`)}`)).join('')}
+${of('tin', `<path d="${look.bumper}" fill="#dfe5e8"/>`)}${of('card', `<path d="M420 908H700V958H420Z" fill="${KRAFT}"/><text x="560" y="945" font-size="36" text-anchor="middle" fill="${NAVY}" textLength="190" lengthAdjust="spacingAndGlyphs">AMPING</text>`)}${of('tin', nail(120, 933) + nail(1000, 933))}`, 1.2, 36];
+
+// The driver sits on the left. The windshield is a hole: the street moves behind it.
+const pane = (x, w) => `M${x + 34} 262H${x + w - 34}Q${x + w} 262 ${x + w} 296V612Q${x + w} 646 ${x + w - 34} 646H${x + 34}Q${x} 646 ${x} 612V296Q${x} 262 ${x + 34} 262Z`;
+const seatback = (x, w, color) => of('foam', `<path d="M${x} 1020V830Q${x} 770 ${x + 60} 770H${x + w - 60}Q${x + w} 770 ${x + w} 830V1020Z" fill="${color}"/>`);
+pictures.cabin = [all, `${of('wood', `<path d="M${curve(1)}L1060 792H820V1022H300V792H60Z${pane(118, 424)}${pane(578, 424)}" fill="${WOOD}" fill-rule="evenodd"/>`)}
+${of('tin', `<path d="${pane(118, 424)}${pane(578, 424)}" fill="none" stroke="#dfe5e8" stroke-width="16"/>`)}${of('tin', nail(560, 290, 6) + nail(560, 454, 6) + nail(560, 618, 6))}
+${of('tin', `<path d="M250 146H870V232H250Z" fill="${TIN}"/>${of('worn', `<path d="M256 152H864V226H256Z" fill="${BLUE}"/><path d="M256 158H864V164H256ZM256 214H864V220H256Z" fill="${YELLOW}"/>`)}<text x="560" y="203" font-size="43" text-anchor="middle" fill="${CREAM}" stroke="${NAVY}" stroke-width="8" paint-order="stroke" textLength="520" lengthAdjust="spacingAndGlyphs">Barya lang po sa umaga</text>`)}
+${of('tin', `<path d="M60 662H1060V792H60Z" fill="${TIN}"/>${of('worn', `<path d="M60 668H1060V786H60Z" fill="${RED}"/><path d="M60 676H1060V684H60ZM60 770H1060V778H60Z" fill="${YELLOW}"/>`)}`)}
+${cap(660, 728, 34, YELLOW, CREAM, RED)}${cap(748, 728, 34, BLUE, CREAM, YELLOW)}${cap(836, 728, 34, RED, CREAM, YELLOW)}
+${stick(44, 640, 1032, 28)}${at(866, 560, of('tin', horse), ' scale(.9)')}
+${of('tin', '<path d="M486 640C486 616 634 616 634 640S486 664 486 640Z" fill="#dfe5e8"/><path d="M504 639C504 624 616 624 616 639S504 654 504 639Z" fill="#aeb7bc"/>')}
+${of('tin', `<circle cx="318" cy="664" r="176" fill="none" stroke="#dfe5e8" stroke-width="22"/>`)}
+${seatback(150, 340, RED)}${seatback(640, 330, BLUE)}
+${of('card', '<path d="M186 792C190 716 236 690 318 690S446 716 450 792Z" fill="#fff"/><path d="M196 742C240 726 396 726 440 742L444 758C396 744 240 744 192 758Z" fill="#2d6fb3"/>')}
+${of('card', `<path d="M222 462H414Q452 462 452 500V640Q452 678 414 678H372L426 742 340 678H222Q184 678 184 640V500Q184 462 222 462Z" fill="${KRAFT}"/>`)}
+${of('tin', `<path d="M196 520C196 420 236 392 318 392S440 420 440 520C400 536 372 508 318 508S236 536 196 520Z" fill="${RED}"/><path d="M262 512C262 470 374 470 374 512C346 504 290 504 262 512Z" fill="#7a1712"/><path d="M258 516Q318 496 378 516L378 526Q318 506 258 526Z" fill="${CREAM}"/>`)}
+${of('tin', `<path d="M430 266H690Q712 266 712 288V384Q712 406 690 406H430Q408 406 408 384V288Q408 266 430 266Z" fill="#dfe5e8"/>`)}${of('card', '<path d="M432 282H688Q698 282 698 292V380Q698 390 688 390H432Q422 390 422 380V292Q422 282 432 282Z" fill="#fffdf6"/>')}`, 1.4, 40];
+const limb = 'M52 1220V150A56 56 0 1 1 108 150V1220Z';
+pictures.hand = ['0 0 160 1200', `${of('peg', `<path d="${limb}" fill="${WOOD}"/>`)}${of('peg', `<circle cx="122" cy="74" r="22" fill="${WOOD}"/>`)}${of('foam', `<path d="M42 176H118V216H42Z" fill="${RED}"/>`)}`, 2, 40];

@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { board, flavors, mat, outline } from './toy.mjs';
 import { FAR_WIDTH, WIDTH, cat, hump, nodes, seven, shapes, sun, title } from './street.mjs';
+import { SIZE, ahead, back, hull, windows } from './inside.mjs';
 
 const site = new URL('../site/', import.meta.url);
 for (const dir of ['street/', 'parts/']) mkdirSync(new URL(dir, site), { recursive: true });
@@ -336,7 +337,9 @@ function rim(parts, x, y) {
 }
 function patch({ d, cell, edge, thick, tone }) {
   const parts = flatten({ d });
+  const [[l, r], [t, b]] = [0, 1].map(i => parts.flatMap(({ points }) => points.map(p => p[i]))).map(v => [Math.min(...v) - thick, Math.max(...v) + thick]);
   return (x, y) => {
+    if (x < l || x > r || y < t || y > b) return '';
     const { far, along } = rim(parts, x, y);
     if (far < thick) {
       const t = far / thick;
@@ -413,3 +416,55 @@ for (const [name, road] of [['track', ['#4a5650', '#404b45', every(4)]], ['lap',
     return every(9)(y, x) ? '#143522' : '';
   });
 }
+
+// The inside of the jeep, in four hands. The street in its windows is a second picture, because it moves.
+const cabin = {
+  ceiling: G, beam: H, trim: C, bulb: Y, canvas: H, tassel: C, post: K, sill: K, back: G, seam: H, seat: H, front: C, stripe: G, floor: K, stud: '#1f3a30', rail: C, strap: C, grip: Y, cord: Y, cord2: K,
+  view: Y, hill: '#e9bd00', wire: '#d9ab00', house: C, house2: H, tile: G, pane: K, trunk: K, frond: G, pole: K,
+};
+const sampler = {
+  ceiling: ['#0e4429', '#12502f', (r, c) => (r + c) % 6 === 0 || (r - c + 600) % 6 === 0], beam: MOSS, trim: [PINE, HONEY, (r, c) => (r + c) % 6 < 2 && (r - c + 600) % 6 < 2], bulb: '#ff9d2e', canvas: ['#c98a3a', RUST, twill(4)], tassel: AMBER, post: '#8b98a0', sill: ['#c5ced3', '#a9b5bb', every(5)],
+  back: [MOSS, PINE, plaid], seam: LIME, seat: [LIME, MOSS, every(4)], front: [CLOTH, PINE, (r, c) => (r + c) % 4 === 0], stripe: ['#c98a3a', RUST, lines(2)], floor: ['#232c26', '#2b362f', every(5)], stud: '#3d4a42', rail: ['#c5ced3', '#a9b5bb', every(5)], strap: '#8b98a0', grip: AMBER, cord: MILK, cord2: BRICK,
+  view: CLOTH, hill: ['#1a3d29', '#1f4a30', every(3)], wire: '#4f6156', house: ['#23482f', '#2a5538', plaid], house2: ['#8b98a0', '#74818a', lines(4)], tile: BRICK, pane: AMBER, trunk: RUST, frond: [MOSS, LIME, every(3)], pole: '#8b98a0',
+};
+const accents = { seat: '#d9b27a', front: '#d9b27a', frond: '#12a263', tassel: '#c32777', cord: '#c32777', grip: '#c32777', bulb: '#ffbd2e' };
+for (const [name, list] of [['hull', hull], ['windows', windows]]) {
+  seed = 4021;
+  save(`parts/${name}-livery.svg`, SIZE, SIZE, painted(list, cabin, ''));
+  save(`parts/${name}-ink.svg`, SIZE, SIZE, inked(list, 4, INK, 1.6, accents, { ceiling: 34, back: 13, floor: 60, house2: 12, tile: 8, pane: 4 }, 60));
+  save(`parts/${name}-primer.svg`, SIZE, SIZE, inked(list, 4, CHALK, 1.6, {}, { back: 26, tile: 14 }, 60, PRIMER));
+  flat(`parts/${name}-cloth.png`, counted(list, SIZE, SIZE, 7, sampler));
+}
+seed = 5113;
+save('parts/ahead-chalk.svg', SIZE, SIZE, inked(ahead, 2.6, '#e9b8a2', 0.8, {}, { tile: 9 }, 60, PRIMER));
+save('parts/back-chalk.svg', SIZE, SIZE, inked([...back, { m: 'ink', line: 5, d: `M${[232, 888].map(x => `${x} 262V852`).join('M')}` }, { m: 'lamp', d: disc(176, 640, 27) }, { m: 'lamp', d: disc(176, 724, 27) }, { m: 'lamp', d: disc(944, 640, 27) }, { m: 'lamp', d: disc(944, 724, 27) }, { m: 'ink', t: 'AMPING', x: 560, y: 933, h: 32 }], 5, CHALK, 1.6, {}, { lamp: 9, tire: 16, flap: 20 }, 50, PRIMER));
+
+// Hyuse on the bench: a microphone that plays a developer, with glasses, a hoodie and a laptop.
+const ring = (x, y, r, inner) => disc(x, y, r) + disc(x, y, inner);
+const squares = (r, c) => ((r * 3 + c * 5) % 7 < 4 ? [LIME, MOSS, PINE][(r + c * 2) % 3] : '#0e4429');
+layered('friends/hyusecs-seat.png', 300, 600, 1.5, [
+  ...[112, 188].flatMap(x => [patch({ d: ring(x, 112, 34, 25), cell: 6, edge: '#1c2a21', thick: 5.2, tone: () => '#1c2a21' }), patch({ d: disc(x - 7, 115, 6), cell: 6, edge: '#0b110d', thick: 7, tone: () => '#0b110d' }), patch({ d: disc(x, 112, 26), cell: 6, edge: MILK, thick: 4, tone: () => MILK })]),
+  patch({ d: box(140, 104, 20, 10, 4), cell: 6, edge: '#1c2a21', thick: 6, tone: () => '#1c2a21' }),
+  patch({ d: box(104, 188, 92, 26, 8), cell: 6, edge: AMBER, thick: 5, tone: () => AMBER }),
+  patch({ d: disc(150, 102, 96), cell: 6, edge: '#eef3f0', thick: 6.4, tone: (r, c) => ((r + c) % 2 ? '#c5ced3' : '#87949b') }),
+  patch({ d: disc(28, 352, 24), cell: 6, edge: '#eef3f0', thick: 6, tone: () => '#c5ced3' }), patch({ d: disc(240, 398, 22), cell: 6, edge: '#eef3f0', thick: 6, tone: () => '#c5ced3' }),
+  patch({ d: box(78, 316, 150, 104, 9), cell: 7.5, edge: '#c5ced3', thick: 6.5, tone: squares }),
+  ...[126, 168].map(x => patch({ d: box(x, 214, 7, 66, 3), cell: 6, edge: AMBER, thick: 4, tone: () => AMBER })),
+  patch({ d: 'M72 232L112 262 62 356 40 380 14 340Z', cell: 6, edge: '#a89f8a', thick: 5, tone: (r, c) => ((r + c) % 6 ? MILK : '#dfd5bf') }),
+  patch({ d: 'M96 212C58 222 46 262 48 330L52 424H248L252 330C254 262 242 222 204 212Z', cell: 6, edge: '#a89f8a', thick: 6, tone: (r, c) => ((r + c) % 6 ? MILK : '#dfd5bf') }),
+  ...[92, 208].flatMap(x => [patch({ d: disc(x, 428, 42), cell: 6, edge: '#2f736d', thick: 5.5, tone: (r, c) => ((r + c) % 3 ? '#3f8f86' : '#2f736d') }), patch({ d: box(x - 40 + (x > 150 ? 6 : 0), 556, 74, 42, 14), cell: 6, edge: MILK, thick: 6, tone: () => BRICK }), patch({ d: box(x - 28, 430, 56, 140, 6), cell: 6, edge: '#2f736d', thick: 5, tone: (r, c) => ((r + c) % 3 ? '#3f8f86' : '#2f736d') })]),
+]);
+
+// Adrian on the bench: the drawing of the bay, with three of the cats in the basket.
+const bay = readFileSync(new URL('friends/adifrandev.html', site), 'utf8');
+const cutting = (name, x, y, w) => {
+  const [, frame, body] = bay.match(new RegExp(`<svg class="${name}" viewBox="([^"]*)"[^>]*>(.*?)</svg>`, 's'));
+  const [, , wide, high] = frame.split(' ');
+  return `<svg x="${x}" y="${y}" width="${w}" height="${n((w * high) / wide)}" viewBox="${frame}" overflow="visible">${body}</svg>`;
+};
+const basket = readFileSync(new URL('friends/adifrandev-wicker.svg', site), 'utf8').replace('<svg ', '<svg x="0" y="236" ').replace('width="620" height="340"', 'width="300" height="172"');
+save('friends/adifrandev-seat.svg', 380, 600, `<g fill="${INK}"><g transform="translate(300 0) scale(-1 1)">${cutting('rider', 0, 0, 300).replace('<g class="arm">', '<g transform="rotate(-24 176 440)">')}</g>${basket.trim()}${cutting('cat tux', 6, 148, 84)}${cutting('cat wink', 92, 164, 88)}${cutting('cat tall', 188, 92, 104)}</g>`);
+
+// The hand of the visitor, who holds the fare.
+seed = 911;
+save('parts/hand-chalk.svg', 160, 1200, inked([{ m: 'ink', d: `M52 1220V152${Array.from({ length: 13 }, (_, i) => `L${n(80 - 56 * Math.sin(0.52 + i * 0.437))} ${n(104 + 56 * Math.cos(0.52 + i * 0.437))}`).join('')}L108 152V1220Z` }, { m: 'ink', d: disc(122, 74, 22) }, { m: 'cuff', d: rect(42, 176, 76, 40) }], 4.5, CHALK, 1.4, {}, { cuff: 10 }, 40, PRIMER));

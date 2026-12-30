@@ -11,8 +11,11 @@
 #aguynamedkent7 .shadow { background: #0009; }
 #aguynamedkent7 .edge { background: linear-gradient(90deg, #0c4a35 26%, #ffd119 0 50%, #f7f1e1 0 74%, #0c4a35 0); }
 #aguynamedkent7 .letter { background-image: url(parts/name-livery.svg); }
+.part.aguynamedkent7 .windows { background-image: url(parts/windows-livery.svg); }
+.part.aguynamedkent7 .hull { background-image: url(parts/hull-livery.svg); }
+.who.aguynamedkent7 > i { background-image: url(friends/aguynamedkent7-seat.svg); }
 #aguynamedkent7 .walker { left: calc(9 * var(--u)); background-image: url(parts/cat-livery.svg); }
-#aguynamedkent7 .coin { border: 0; box-shadow: none; background: #f7f1e1; color: #0d1f18; font-family: Wide; font-size: calc(4 * var(--u)); outline: calc(.9 * var(--u)) solid #0c4a35; }
+#aguynamedkent7 .coin, .coin.aguynamedkent7 { border: 0; box-shadow: none; background: #f7f1e1; color: #0d1f18; font-family: Wide; font-size: calc(4 * var(--u)); outline: calc(.9 * var(--u)) solid #0c4a35; }
 
 #aguynamedkent7 .body { background: linear-gradient(#0d1f18 0 0) 0 calc(83.4 * var(--u)) / 100% calc(2 * var(--u)) no-repeat, linear-gradient(#0d1f18 calc(.7 * var(--u)), #ffd119 0) 0 calc(62 * var(--u)) / 100% calc(22 * var(--u)) no-repeat; }
 #aguynamedkent7 .body::before { top: calc(28.6 * var(--u)); height: calc(2.2 * var(--u)); background: #0d1f18; border: solid #ffd119; border-width: 0 0 calc(.5 * var(--u)); }

@@ -53,7 +53,7 @@ If your site has a canonical URL, keep your own domain in it. Search engines the
 
 ## The landing page
 
-`deezcord.online` shows one long jeepney. Each row in the table above is one window. When a PR with a new row is merged, the new friend gets a window and a street in chalk on red primer. No other change is necessary.
+`deezcord.online` shows one long jeepney. Each row in the table above is one window. When a PR with a new row is merged, the new friend gets a window, a street and a seat inside, in chalk on red primer. No other change is necessary.
 
 The link in each window goes to the subdomain when it opens. Until then, it goes to the address or the source in the table. The page is built again each day, so the link changes without a commit.
 
@@ -65,6 +65,7 @@ All your files are in `site/friends/`. The build adds them to the page only when
 2. Put your styles in `<name>.css`. Start each rule with `#<name>`. The page must look complete with only this file.
 3. If you want your own sky and street, show `#<name> .world`. Give a background to each part: `.sky`, `.sun`, `.road`, `.lane`, `.hump`, `.letter` and `.walker`. Give `.far` and `.near` a picture with `--art: url(...)`. `node art/draw.mjs` draws the pictures of the other friends from one street in `art/street.mjs`, so your street can have the same houses. HTML above a line `<!-- body -->` also goes into your street.
 4. If you want your own motion, put it in `<name>.js`. Return `loops` that play while your window is on the screen, and `act`, a timeline that plays with the scroll when the jeep stops at your window. `reach` (0 to 1) is how far `act` plays when the coin comes to you. The other friends' files show how.
+5. If you want your own part inside the jeep, give a picture to `.part.<name> .hull`, to `.part.<name> .windows` and to `.who.<name> > i`, your passenger. `art/inside.mjs` has the outlines. Until you do this, your part is chalk and your seat is empty.
 
 To see the page on your computer:
 

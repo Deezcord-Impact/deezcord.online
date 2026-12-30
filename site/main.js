@@ -4,6 +4,8 @@ const CRUISE = 9;
 const LIFT = 0.1;
 const [PRINT, CLOTH, INK] = ['aguynamedkent7', 'hyusecs', 'adifrandev'];
 const STITCH = 0.75;
+const HOLE = 0.64;
+const nearer = depth => HOLE ** -depth;
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const parts = ['.body', '.tail', '.roof', '.axle', '.window', '.panel'].map(s => $(`.rear ${s}`));
@@ -36,8 +38,30 @@ async function ride() {
   const worlds = [base, ...streets];
   const free = cars.at(-1);
   const cat = { x: 0, stride: 0, face: 1, walking: false };
+  // The inside: one deck for each friend, from the back door to the driver. The friends sit left, right, left.
+  const [track, inside, room, fee] = ['.track', '.inside', '.room', '.room > .coin'].map(s => $(s));
+  const make = (name, ...children) => {
+    const el = document.createElement('div');
+    el.className = name;
+    el.append(...children);
+    return el;
+  };
+  const deck = (el, depth, car = {}, who) => ({ el, depth, id: car.id, car, who, hull: $('.hull', el), street: $('.windows, .ahead', el) });
+  const riders = cars.slice(1, -1).reverse();
+  const decks = [deck($('.back'), -1, free, $('.mine')), ...riders.map((car, i) => {
+    car.look = car.el.matches('.unpainted') ? 'unpainted' : car.id;
+    const part = make(`deck part ${car.look}`, ...['windows', 'hull'].map(name => make(name)));
+    $('.part.toy').before(part);
+    car.side = (riders.length - i) % 2 ? -1 : 1;
+    const who = make(`who ${car.look} ${car.side < 0 ? 'left' : 'right'}`, car.look === 'unpainted' ? $('.rider', car.el).cloneNode(true) : document.createElement('i'));
+    who.style.zIndex = 99 - i;
+    room.append(who);
+    return deck(part, i, car, who);
+  }), deck($('.part.toy'), riders.length, cars[0]), deck($('.cabin'), riders.length + 1, cars[0])];
+  const REACH = { [PRINT]: [-0.174, 0.133], [CLOTH]: [0.18, 0.15], [INK]: [-0.144, -0.085] };
+  const hands = [[0.15, 0.25, -1], ...riders.map((car, i) => [...(REACH[car.id] ?? [car.side * 0.15, 0.1]), i]), [0, 0.06, riders.length + 1]];
   let seats = [];
-  const trip = { x: 0, far: 1 };
+  const trip = { x: 0, far: 1, turn: 0, deep: -1.5 };
   let tour;
   const road = { u: 9, vw: 0, vh: 0, pan: 0, cam: 0, view: 0, wide: 0, far: 1, drive: 0, speed: 0, twos: 0, long: 0, last: 0, follow: null, chase: null, running: false, braked: false, held: false, gone: false };
   const seen = ({ x, w }) => x + w > road.cam && x < road.cam + road.view;
@@ -108,9 +132,11 @@ async function ride() {
       at += 0.85 * vh;
     }
     go(road.pan);
-    tour.add(free.world, { flood: 0, duration: 0.6 * vh, ease: 'inOut(2)' }, at)
-      .add(trip, { far: 1, duration: 0.9 * vh, ease: 'inOut(2)' }, at);
-    road.end = at += 0.9 * vh;
+    road.tail = at;
+    const long = Math.min(0.62 * (riders.length + 2), 5) * vh;
+    tour.add(trip, { turn: [0, 1], duration: 0.8 * vh, ease: 'inOut(2)' }, at)
+      .add(trip, { deep: [-1.5, riders.length + 0.5], duration: long, ease: 'inOut(1.3)' }, at + 0.7 * vh);
+    road.end = at += 0.7 * vh + long;
     page.style.height = `calc(100svh + ${at}px)`;
   }
 
@@ -169,6 +195,7 @@ async function ride() {
       const [loop, from] = [long / u + 30, w.id ? 288 - at : 0];
       belt(w, w.hump, loop, { lead: loop - 14, keys: () => move(from, from + loop, w.id === CLOTH ? '' : ' skewX(-24deg)') });
     }
+    for (const d of decks) belt(d, d.street, 62, { keys: () => Array.from({ length: 9 }, (_, i) => `scale(${(d.depth < 0 ? 2.1 : 1) * nearer(i / 8)})`) });
     for (const car of cars) if (car.id !== INK) belt(car, car.wheel, 48.38, { keys: () => ['rotate(0deg)', 'rotate(-360deg)'] });
     road.sync = true;
   }
@@ -195,7 +222,7 @@ async function ride() {
     streets.forEach(border);
     const cover = streets.filter(w => w.at + w.a <= cam && w.at + w.b >= cam + view).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0];
     for (const w of worlds) {
-      if (doze(w, (cover && w !== cover) || w.at + w.b < cam || w.at + w.a > cam + view)) continue;
+      if (doze(w, road.aboard || (cover && w !== cover) || w.at + w.b < cam || w.at + w.a > cam + view)) continue;
       const sink = late * vh * 0.58;
       const size = utils.lerp(1, 1.25 * zoom, road.far);
       const x = utils.lerp(vw * road.sunX, (Math.max(w.at, 0) + (w.id ? w.w : 56 * u) / 2 - cam) * zoom - 11 * u * size, road.far);
@@ -254,10 +281,12 @@ async function ride() {
       if (rider) tilt(rider, degrees * 0.8, id, i * 60);
       if (roof) tilt(roof, degrees * 0.4, id, 120 + i * 60);
     });
+    decks.forEach(({ who, id }, i) => who && tilt(who.firstChild, degrees * 0.8, id, i * 60));
   };
 
   function bump(i) {
     const car = cars[i];
+    if (road.aboard) return decks.filter(d => d.car === car).forEach(jolt);
     if (!seen(car)) return;
     hop(car.body, 1.7, car.id);
     if (car.rider) hop(car.rider, 2.4, car.id, 70);
@@ -265,6 +294,11 @@ async function ride() {
     letters((el, n, id) => hop(el, 3, id, 60 + ((n * 5) % 4) * 45), car.x, car.x + car.w);
     if (car.id === INK) hop($$('.cat', car.el), 3, INK, stagger(45, { start: 70, from: 'random' }));
   }
+
+  const jolt = ({ hull, who, id }) => {
+    hop(hull, 1.4, id);
+    if (who) hop(who.firstChild, 2.4, id, 70);
+  };
 
   function drive({ deltaTime, currentTime }) {
     const dt = Math.min(deltaTime, 250) / 1000;
@@ -295,7 +329,7 @@ async function ride() {
       if (car.act && play !== car.played) car.act.progress = car.played = play;
       const x = car.axle / u + 8;
       if (road.hump < x && at >= x) bump(i);
-      if (doze(car, !seen(car))) return;
+      if (doze(car, road.aboard || !seen(car))) return;
       const turn = -road.drive / 7.7;
       if (car.id === INK && car.twos !== road.twos) car.wheel.style.transform = `rotate(${turn}rad)`;
       car.twos = road.twos;
@@ -310,14 +344,69 @@ async function ride() {
     dusk.style.transform = `translate3d(${cam}px, 0, 0)`;
     drawWorlds();
     if (road.out !== road.far > 0.5) root.classList.toggle('far', (road.out = road.far > 0.5));
-    const dark = road.last > road.end * 0.6;
+    const dark = road.last > free.stand * 0.75;
     if (dark !== road.dark) root.classList.toggle('night', (road.dark = dark));
     doze(night, base.idle || !dark);
+    enter(dt);
     const now = document.timeline.currentTime;
     const { mark } = road;
     if (road.sync || Math.abs(mark.drive + (mark.speed * (now - mark.now)) / 1000 - road.drive) > 0.1 + road.speed * 0.008) roll(now);
     slide();
     walk(dt);
+  }
+
+  // The jeep turns like a box that is far away. Then the visitor goes through it, from the back door to the driver.
+  const look = { x: 0, y: 0, toX: 0, toY: 0 };
+  on(stage, 'pointermove', ({ clientX, clientY }) => Object.assign(look, { toX: (0.5 - clientX / road.vw) * 5, toY: (0.5 - clientY / road.vh) * 3 }));
+  const place = (x, y, size) => `translate3d(${(x + look.x * road.u) * size}px, ${(y + look.y * road.u) * size}px, 0) scale(${size})`;
+  function enter(dt) {
+    const { turn, deep } = trip;
+    if (turn !== road.turn) {
+      const [cos, sin] = [Math.cos((turn * Math.PI) / 2), Math.sin((turn * Math.PI) / 2)];
+      track.style.transform = turn ? `scaleX(${cos})` : '';
+      inside.style.transform = turn ? `translateX(${road.vw * cos}px) scaleX(${sin})` : '';
+      root.classList.toggle('aboard', (road.aboard = turn === 1));
+      road.turn = turn;
+    }
+    for (const k of ['x', 'y']) look[k] += (look[k === 'x' ? 'toX' : 'toY'] - look[k]) * (1 - Math.exp(-dt * 5));
+    let fresh = true;
+    for (const d of decks) {
+      const size = nearer(deep - d.depth);
+      // The browser paints the decks before the turn, while they wait at the right of the screen. One new deck for each frame, or the page stops.
+      const shown = road.last > free.stand && size > 0.06 && size < 3.4 && (d.shown || fresh);
+      fresh &&= !shown || d.shown;
+      if (shown !== d.shown) for (const el of [d.el, d.who]) if (el) el.style.visibility = shown ? 'visible' : '';
+      d.shown = shown;
+      doze(d, !turn || !shown);
+      d.el.style.transform = place(0, 0, size);
+      if (d.who) d.who.style.transform = d.el.style.transform;
+    }
+    if (turn) pass(deep);
+  }
+
+  // The fare of the visitor goes from hand to hand, always just in front of the camera. The driver answers when it is there.
+  function pass(deep) {
+    const [last, b] = [hands.length - 1, room.offsetWidth];
+    const at = utils.clamp(((deep + 0.9) * last) / (last + 0.2), 0, last);
+    const from = Math.min(Math.floor(at), last - 1);
+    const t = utils.clamp((at - from) * 1.5 - 0.25, 0, 1);
+    const [x, y, z] = hands[from].map((value, i) => utils.lerp(value, hands[from + 1][i], t));
+    const holder = Math.round(from + t);
+    const car = riders[holder - 1];
+    if (holder !== road.hand) {
+      fee.className = `coin ${car ? car.look : holder || wet ? '' : 'unpainted'}`;
+      road.hand = holder;
+    }
+    const reached = t === 1 ? from + 1 : from;
+    if (reached !== road.reached) {
+      if (reached > road.reached && decks[reached]) jolt(decks[reached]);
+      root.classList.toggle('given', reached === last);
+      road.reached = reached;
+    }
+    if (car?.id === INK && fee.twos === road.twos) return;
+    fee.twos = road.twos;
+    const cell = car?.id === CLOTH ? STITCH * 0.0082 * b : 0.01;
+    fee.style.transform = `${place(snap(x * b, cell), snap((y - Math.sin(Math.PI * t) * 0.13) * b, cell), nearer(deep - z))} scaleX(${Math.abs(Math.cos(3 * Math.PI * t))})`;
   }
 
   // One cat follows the visitor from window to window. Each window draws it again.
@@ -404,6 +493,7 @@ async function ride() {
     root.classList.add('paid');
     if (road.running) return;
     road.running = true;
+    inside.hidden = false;
     createTimer({ duration: 620, onComplete: () => lean(8) });
     puff(1);
   }
@@ -418,7 +508,6 @@ async function ride() {
     coin.then(() => {
       over.abort();
       createTimer({ duration: 420, onComplete: leave });
-      if (document.activeElement === pay) $('a', front).focus({ preventScroll: true });
     });
   }
   function open() {
@@ -495,8 +584,11 @@ async function ride() {
   // The free seat gets its paint part by part, and the paint pushes the chalk street away.
   let wet = false;
   on($('.you'), 'input', ({ target }) => {
+    $('.back b').textContent = target.value || 'Usa na lang!';
     if (wet === !!target.value) return;
     wet = !wet;
+    inside.classList.toggle('wet', wet);
+    road.hand = null;
     const now = wet;
     animate(free.world, { paint: +now, duration: 1100, ease: 'inOut(3)' });
     parts.slice(1).forEach((part, i) => createTimer({ duration: 1 + i * 130, onComplete: () => {
@@ -511,17 +603,20 @@ async function ride() {
     } });
   });
 
+  // The button passes the fare: it scrolls through the jeep to the driver. The visitor can take over at any time.
   on(pay, 'click', () => {
-    road.follow = [road.cam, road.cam + road.view];
-    road.chase = road.long;
-    scrollTo(0, 0);
-    root.classList.remove('paid');
-    send(700);
+    const [over, scroll] = [new AbortController(), { y: scrollY }];
+    const ride = animate(scroll, { y: page.offsetTop + road.end, duration: Math.min(1600 + 1100 * decks.length, 14000), ease: 'inOut(1.3)', onUpdate: () => scrollTo(0, scroll.y) });
+    for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(type, () => ride.cancel(), { signal: over.signal });
+    ride.then(() => {
+      over.abort();
+      if (document.activeElement === pay) $('a', room).focus({ preventScroll: true });
+    });
   });
   on(stage, 'focusin', ({ target }) => {
-    const car = target.closest('.front, .bay, .rear');
-    if (!car || !target.matches(':focus-visible')) return;
-    scrollTo({ top: page.offsetTop + (target === pay ? road.end : cars.find(({ el }) => el === car).stand), behavior: 'smooth' });
+    if (cord.contains(target) || !target.matches(':focus-visible')) return;
+    const stop = target === pay ? road.tail : cars.find(({ el }) => el.contains(target))?.stand ?? road.end;
+    scrollTo({ top: page.offsetTop + stop, behavior: 'smooth' });
   });
   measure();
   letters((el, i, id) => ['pointerenter', 'pointerdown'].forEach(type => on(el, type, () => letters((copy, n, hand) => n === i && hop(copy, 4, hand)))));
