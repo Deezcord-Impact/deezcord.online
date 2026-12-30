@@ -25,8 +25,7 @@ html:not(.riding) .two { visibility: hidden; }
 #adifrandev .hoop { overflow: clip; top: calc(2 * var(--u)); height: calc(56 * var(--u)); }
 #adifrandev .wicker { z-index: 1; top: calc(52.2 * var(--u)); height: calc(34 * var(--u)); background: url(friends/adifrandev-wicker.svg) 0 0 / 100% 100%; }
 #adifrandev .hoop i { position: absolute; inset: 0 -100% 0 0; background: url(friends/adifrandev-hoop.svg) 0 0 / 100% 100%; }
-.riding #adifrandev .hoop i { animation: wicker-boil .333s steps(1) infinite; will-change: transform; }
-@keyframes wicker-boil { 50% { transform: translateX(-50%); } }
+.riding #adifrandev .hoop i { will-change: transform; }
 #adifrandev .lamps { z-index: 0; top: calc(2 * var(--u)); height: calc(56 * var(--u)); background: none; }
 #adifrandev .lamps i { inset: 0; background: url(friends/adifrandev-lit.svg) 0 0 / 100% 100%; }
 #adifrandev .sign { left: 30%; top: calc(9.6 * var(--u)); width: 40%; max-width: none; color: #10211c; font: calc(3.3 * var(--u))/calc(5 * var(--u)) Bricolage; text-align: center; text-shadow: none; }

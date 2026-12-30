@@ -197,7 +197,7 @@ export default function adrian(bay, road, on, stage) {
   }
 
   const cats = $$('.cat', bay).map(el => ({ el, head: $('.head', el), pupils: $$('.pupil', el), x: +el.style.getPropertyValue('--x'), turn: 0, nod: 0 }));
-  const [arm, hand, cheek, ears, hair, paw, tail, nap, bow, trail] = ['.arm', '.hand', '.cheek', '.ears', '.hair', '.pat', '.tail', '.nap', '.bow', '.trail i'].map(q => $(q, bay));
+  const [arm, hand, cheek, ears, hair, paw, tail, nap, bow, trail, wicker] = ['.arm', '.hand', '.cheek', '.ears', '.hair', '.pat', '.tail', '.nap', '.bow', '.trail i', '.hoop i'].map(q => $(q, bay));
   const me = { look: 0, up: 0 };
   const eye = { x: 0, y: 0, until: 0 };
   on(stage, 'pointermove', ({ clientX, clientY }) => Object.assign(eye, { x: clientX, y: clientY, until: road.twos + 36 }));
@@ -232,6 +232,7 @@ export default function adrian(bay, road, on, stage) {
     put(paw, `rotate(${n(-pat * 13)}deg)`);
     put(tail, `rotate(${n(Math.sin(twos * 0.3) * 9)}deg)`);
     put(bow, `rotate(${n(pat * 2.5)}deg)`);
+    put(wicker, twos % 4 < 2 ? 'none' : 'translateX(-50%)');
     nap.style.scale = `1 ${(1 + Math.sin(twos * 0.18) * 0.02).toFixed(3)}`;
     trail.style.transform = `translate3d(${((drive % 48) - 48) * u}px, 0, 0)`;
     draw();
