@@ -171,14 +171,14 @@ function inked(list, width, tone, amp, tint = {}, dense = gaps, step, sheet = '#
 }
 
 const INK = '#10211c';
-const PENCIL = '#5b7a6e';
+const PENCIL = '#46655a';
 const graph = `<g fill="none" stroke="#c32777" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 11">${nodes.slice(1).map((p, i) => `<path d="M${nodes[i].join(' ')}L${p.join(' ')}"/>`).join('')}</g>${nodes.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 7 : 10}" fill="#c32777"/>`).join('')}`;
 grain = 1;
 for (const k of [1, 2]) {
   seed = k * 991;
   save(`street/ink-${k}.svg`, WIDTH, 870, inked(shapes.near, 4, PENCIL, 2, {}, { dark: 17, hair: 14, hide: 17, roof: 34 }, 70) + graph);
 }
-save('street/ink-far.svg', FAR_WIDTH, 870, inked(shapes.far.filter(s => s.m !== 'pane'), 3, '#c3cec8', 2.6, {}, {}, 90));
+save('street/ink-far.svg', FAR_WIDTH, 870, inked(shapes.far.filter(s => s.m !== 'pane'), 3, '#a9b8b1', 2.6, {}, {}, 90));
 grain = 10;
 
 const rect = (x, y, w, h) => `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
@@ -202,7 +202,7 @@ save('parts/cat-primer.svg', 800, 110, row(steps, 160, i => inked(cat(i).map(s =
 const chalk = (name, w, h, list, x = 0) => save(name, w, h, `<g transform="translate(${x} 0)">${inked(list, 4.5, CHALK, 1.4, {}, { lamp: 14, spring: 9, hub: 11 }, 40, PRIMER)}</g>`);
 chalk('parts/tail-chalk.svg', 345, 700, [...outline.tail, { m: 'ink', t: 'AMPING', x: 47, y: 657, h: 12 }], 15);
 chalk('parts/peg-chalk.svg', 345, 700, [...outline.peg, { m: 'ink', t: 'README', x: 224, y: 192, h: 17 }, { m: 'ink', line: 4, d: 'M176 222L270 214M178 242L262 235M180 262L270 254' }], 15);
-chalk('parts/load-chalk.svg', 560, 200, [...outline.load, { m: 'ink', t: 'POSPORO', x: 139, y: 146, h: 26 }, { m: 'ink', line: 5, d: 'M100 36L104 194M188 30L192 194' }]);
+chalk('parts/load-chalk.svg', 560, 200, [...outline.load, { m: 'ink', t: 'POSPORO', x: 139, y: 146, h: 26 }, { m: 'ink', line: 5, d: 'M100 36L102 104M188 30L190 104' }]);
 chalk('parts/wheel-primer.svg', 170, 170, [{ m: 'foam', d: disc(85, 85, 78) }, { m: 'foam', d: disc(85, 85, 69) }, { m: 'ink', line: 4, d: 'M22 52C62 74 108 16 146 54M18 80C62 100 112 44 154 78M24 122C64 138 110 96 146 118' }, { m: 'hub', d: disc(85, 85, 24) }]);
 save('parts/board.svg', 60, 60, board);
 save('parts/mat.svg', 192, 192, mat);

@@ -26,13 +26,13 @@ export default function kent(bay, road, on, stage) {
   };
 
   const pupils = createAnimatable($$('.pupil', bay), { x: 260, y: 260, ease: 'out(3)' });
-  on(stage, 'pointermove', ({ clientX, clientY }) => {
+  on(stage, 'pointermove', ({ clientX, clientY, target }) => {
     const { left, top, width } = bay.getBoundingClientRect();
     [rub.x, rub.y] = [clientX - left, clientY - top];
     const { u } = road;
     pupils.x(utils.clamp((rub.x - width * 0.42) / (30 * u), -1, 1) * 1.9 * u);
     pupils.y(utils.clamp((rub.y - 50 * u) / (30 * u), -1, 1) * 1.5 * u);
-    hold(rub.x > 0 && rub.x < width && rub.y > 24 * u && rub.y < 88 * u);
+    hold(rub.x > 0 && rub.x < width && rub.y > 24 * u && rub.y < 88 * u && !target.closest('.off'));
     if (rubbing) draw();
   });
   on(stage, 'pointerleave', () => hold(false));
@@ -53,7 +53,7 @@ export default function kent(bay, road, on, stage) {
   const act = createTimeline({ autoplay: false, defaults: { ease: 'linear' } })
     .add(hud, { opacity: [1, 0], duration: 35 }, 25)
     .add(face, { opacity: [0, 1], duration: 50 }, 60)
-    .add(visor, { rotate: [0, 55], duration: 190, ease: 'inOut(2)' }, 90)
+    .add(visor, { rotate: [0, 55], '--glass': [1, 0.3], duration: 190, ease: 'inOut(2)' }, 90)
     .add($('.eyes', bay), { y: [() => 7 * road.u, 0], duration: 120, ease: 'out(3)' }, 150)
     .add($$('.gaze', bay), { x: [() => -1.7 * road.u, 0], duration: 60, ease: 'inOut(2)' }, 330)
     .add($('.human', bay), { opacity: [0, 1], duration: 50 }, 230)
@@ -61,6 +61,7 @@ export default function kent(bay, road, on, stage) {
     .add($('.leg:not(.up)', bay), { scaleX: [0, 1], duration: 260, ease: 'inOut(1.4)' }, 220)
     .add($('.leg.up', bay), { scaleY: [0, 1], duration: 90 }, 480)
     .add($('.post', bay), { y: [() => 50 * road.u, 0], opacity: [{ from: 0, to: 1, duration: 1 }], duration: 130, ease: 'out(4)' }, 540)
+    .add(visor, { '--glass': 1, duration: 76 }, 460)
     .add(visor, { rotate: [{ to: 0, duration: 76, ease: 'in(2.4)' }, { to: 4, duration: 12, ease: 'out(2)' }, { to: 0, duration: 12, ease: 'in(2)' }] }, 460)
     .add(face, { opacity: 0, duration: 25 }, 562)
     .add(hud, { opacity: 1, duration: 35 }, 588)

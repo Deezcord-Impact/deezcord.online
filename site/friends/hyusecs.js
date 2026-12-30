@@ -127,7 +127,7 @@ export default function hyuse(bay, road, on, stage) {
     }
     if (tick >= Math.max(...cars.map(car => car.path.length)) && ++rest > 8) [tick, rest] = [0, 0];
     write(sign, `gen ${String(gen + 1).padStart(2, '0')}`);
-    write(best, lit ? 'clean lap' : `${Math.floor((generations[Math.max(0, gen - 1)][0].at / N) * 100)}% of a lap`);
+    write(best, lit ? 'clean lap' : `${Math.floor((generations[Math.max(0, gen - 1)][0].at / N) * 100)}% lap`);
   } });
 
   const name = $('.squares', bay).textContent.split('\n').map(row => ` ${row} `);

@@ -39,15 +39,15 @@
 .riding .circuit .heat { background: none; }
 .circuit::after { content: ""; position: absolute; inset: 0; background: var(--mesh) 0 0 / calc(100% / 6) calc(100% / 3.75); }
 .chart { font: calc(3.6 * var(--u))/1 Stitch, monospace; }
-.chart b { position: absolute; left: 53.5%; top: 23%; width: 6em; color: #f6efe0; font-weight: 400; }
-.chart p { position: absolute; left: 19%; top: 61.5%; color: #ffbd2e; }
+.chart b { position: absolute; left: 53.5%; top: 21%; width: 6em; color: #f6efe0; font-weight: 400; }
+.chart p { position: absolute; left: 53.5%; top: 47%; color: #ffbd2e; font-size: .8em; line-height: 1.15; }
 .chart span { display: block; }
-.chart .best { color: #8ce99a; font-size: .72em; line-height: 1.1; }
+.chart .best { color: #8ce99a; }
 .ring { position: absolute; inset: 0; background: url(friends/hyusecs-hoop.svg) 0 0 / 100% 100%; }
 .needle { position: absolute; left: 0; top: 0; width: calc(11.4 * var(--u)); height: calc(3.8 * var(--u)); background: url(friends/hyusecs-needle.svg) 0 0 / 100% 100%; transform-origin: 0 50%; will-change: transform; }
 :root:not(.riding) .needle { left: 55%; top: 82%; }
 #hyusecs .view { inset: 0 calc(8 * var(--u)) calc(6.6 * var(--u)) calc(8 * var(--u)); border-radius: 0; box-shadow: none; }
-#hyusecs .walker { left: 55%; top: auto; bottom: 0; width: calc(11 * var(--u)); height: calc(7.6 * var(--u)); background-image: url(parts/cloth-cat.png); }
+#hyusecs .walker { left: 33%; top: auto; bottom: 0; width: calc(11 * var(--u)); height: calc(7.6 * var(--u)); background-image: url(parts/cloth-cat.png); }
 
 #hyusecs .panel { top: calc(70.2 * var(--u)); height: calc(15.8 * var(--u)); padding: calc(.3 * var(--u)) calc(2.4 * var(--u)) 0 calc(21.6 * var(--u)); border: 0; background: var(--hem) 0 100% / 100% calc(1 * var(--u)) no-repeat, var(--fine); color: #f6efe0; font-family: Mono, monospace; }
 #hyusecs .panel::before { display: none; }

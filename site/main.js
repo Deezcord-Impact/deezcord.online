@@ -190,7 +190,7 @@ async function ride() {
   const grid = (w, value) => (w.id === CLOTH ? snap(value, STITCH * road.u) : value);
   function drawWorlds() {
     const { u, cam, view, drive, twos, vw, vh } = road;
-    const late = road.last / road.end;
+    const late = Math.min(1, road.last / free.stand);
     const zoom = vw / view;
     streets.forEach(border);
     const cover = streets.filter(w => w.at + w.a <= cam && w.at + w.b >= cam + view).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0];
