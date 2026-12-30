@@ -1,5 +1,5 @@
 // Draws the street four times, once for each way to see it. Run: node art/draw.mjs
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { FAR_WIDTH, WIDTH, cat, hump, nodes, seven, shapes, sun, title, wheel } from './street.mjs';
 
 const site = new URL('../site/', import.meta.url);
@@ -15,7 +15,7 @@ const GLYPHS = {
   E: [[4, 0, 0, 0, 0, 6, 4, 6], [0, 3, 3, 3]], H: [[0, 0, 0, 6], [4, 0, 4, 6], [0, 3, 4, 3]], I: [[2, 0, 2, 6]], L: [[0, 0, 0, 6, 4, 6]],
   M: [[0, 6, 0, 0, 2, 3, 4, 0, 4, 6]], N: [[0, 6, 0, 0, 4, 6, 4, 0]], O: [[1, 0, 3, 0, 4, 1, 4, 5, 3, 6, 1, 6, 0, 5, 0, 1, 1, 0]],
   P: [[0, 6, 0, 0, 3, 0, 4, 1, 4, 2.4, 3, 3.4, 0, 3.4]], R: [[0, 6, 0, 0, 3, 0, 4, 1, 4, 2.2, 3, 3.2, 0, 3.2], [2, 3.2, 4, 6]],
-  S: [[4, 1, 3, 0, 1, 0, 0, 1, 0, 2, 1, 3, 3, 3, 4, 4, 4, 5, 3, 6, 1, 6, 0, 5]], T: [[0, 0, 4, 0], [2, 0, 2, 6]], U: [[0, 0, 0, 5, 1, 6, 3, 6, 4, 5, 4, 0]], '-': [[1, 3, 3, 3]],
+  S: [[4, 1, 3, 0, 1, 0, 0, 1, 0, 2, 1, 3, 3, 3, 4, 4, 4, 5, 3, 6, 1, 6, 0, 5]], T: [[0, 0, 4, 0], [2, 0, 2, 6]], U: [[0, 0, 0, 5, 1, 6, 3, 6, 4, 5, 4, 0]], Z: [[0, 0, 4, 0, 0, 6, 4, 6]], '-': [[1, 3, 3, 3]],
 };
 
 function lettering({ t, x, y, h }) {
@@ -71,12 +71,32 @@ const NAME = title.reduce((sum, { w }) => sum + w, 0);
 const letterAt = i => title.slice(0, i).reduce((sum, { w }) => sum + w, 0);
 const wave = 'M-5 92C20 74 34 104 60 90S104 72 130 92V160H-5Z';
 
+// Shapes that look the same become one path if nothing between them touches them. The picture stays the same, the page starts faster.
+function join(paths) {
+  const out = [];
+  for (const path of paths) {
+    const d = path.match(/ d="([^"]*)"/)[1];
+    const look = path.replace(d, '');
+    const pad = (path.match(/stroke-width="([\d.]+)"/)?.[1] ?? 10) / 2 + 1;
+    const points = flatten({ d }).flatMap(part => part.points);
+    const [x, y] = [0, 1].map(i => points.map(p => p[i])).map(v => [Math.min(...v) - pad, Math.max(...v) + pad]);
+    const touches = group => group.boxes.some(([a, b]) => a[0] < x[1] && x[0] < a[1] && b[0] < y[1] && y[0] < b[1]);
+    const near = group => group.look === look && group.boxes.every(([a]) => Math.max(a[1], x[1]) - Math.min(a[0], x[0]) < 480);
+    let i = out.length - 1;
+    while (i >= 0 && !touches(out[i]) && !near(out[i])) i--;
+    if (i < 0 || touches(out[i])) i = out.push({ look, d: '', boxes: [] }) - 1;
+    out[i].d += d;
+    out[i].boxes.push([x, y]);
+  }
+  return out.map(({ look, d }) => look.replace(' d=""', ` d="${d}"`)).join('');
+}
+
 // Paint: enamel has one even outline, the flat print has none.
 function painted(list, fill, stroke) {
-  return list.map(s => {
+  return join(list.map(s => {
     if (s.line || s.t) return `<path d="${s.t ? trace(flatten(s)) : s.d}" fill="none" stroke="${fill[s.m] ?? stroke}" stroke-width="${s.t ? s.h / 5 : s.line}"/>`;
     return `<path d="${s.d}" fill="${fill[s.m]}"${stroke && fill[s.m] !== fill.walk ? '' : ' stroke="none"'}/>`;
-  }).join('');
+  }));
 }
 const wrap = (body, stroke, width) => `<g stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round">${body}</g>`;
 
@@ -90,28 +110,6 @@ save('parts/cat-enamel.svg', 800, 110, row(steps, 160, i => keyed(cat(i), cream.
 const faces = [['#ffd21f', '#ff8a00'], ['#fffaf0', '#ffd3bd'], ['#ff4b33', '#c9152b'], ['#35d0f5', '#1177c9'], ['#fffaf0', '#ffd3bd'], ['#ffd21f', '#ff8a00'], ['#35d0f5', '#1177c9'], ['#ff4b33', '#c9152b']];
 const DARK = '#1d1430';
 save('parts/name-enamel.svg', NAME, 178, row(title, letterAt, ({ outer, d }, i) => `<g transform="translate(6 8)" stroke-linejoin="round"><g fill="${DARK}" stroke="${DARK}" stroke-width="7">${[5, 4, 3, 2, 1].map(k => `<path d="${outer}" transform="translate(${k * 2.5} ${k * 2})"/>`).join('')}</g><path d="${d}" fill="${faces[i][0]}" fill-rule="evenodd" stroke="${DARK}" stroke-width="7" paint-order="stroke"/><clipPath id="c${i}"><path d="${d}" clip-rule="evenodd"/></clipPath><g clip-path="url(#c${i})"><path d="${wave}" fill="${faces[i][1]}"/><path d="${outer}" transform="translate(6.5 6.5)" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3.2"/></g></g>`));
-
-// Sign painting: brush strokes that swell and roll up at the end, and sun rays.
-function volute(x, y, angle, length, curl, width) {
-  const [left, right] = [[], []];
-  for (let i = 0; i <= 44; i++) {
-    const t = i / 44;
-    const w = (width / 2) * Math.sin(Math.PI * (0.06 + t * 0.9)) ** 0.8 * (1 - t * 0.35);
-    left.push(`${n(x + Math.sin(angle) * w)} ${n(y - Math.cos(angle) * w)}`);
-    right.unshift(`${n(x - Math.sin(angle) * w)} ${n(y + Math.cos(angle) * w)}`);
-    angle += (curl * t ** 1.7) / 44;
-    x += (Math.cos(angle) * length) / 44;
-    y += (Math.sin(angle) * length) / 44;
-  }
-  return `<path d="M${left.join('L')}L${right.join('L')}Z"/>`;
-}
-const drop = (x, y, angle, size) => `<path d="M0 0C${n(size * 0.3)} ${n(-size * 0.2)} ${size} ${n(-size * 0.24)} ${size} 0S${n(size * 0.3)} ${n(size * 0.2)} 0 0Z" transform="translate(${x} ${y}) rotate(${angle})"/>`;
-const flourish = [1, -1].map(side => `<g transform="translate(150 0) scale(${side} 1)"><g fill="#ffd21f">${volute(2, 176, -1.45, 250, 17, 15)}${volute(10, 120, -0.35, 190, -17, 12)}${volute(34, 104, 0.35, 130, 17, 9)}${drop(2, 34, -84, 30)}${drop(16, 40, -58, 24)}</g><g fill="#fffaf0">${volute(8, 150, -0.9, 170, 19, 7)}${volute(26, 128, 0.12, 150, -20, 6)}${drop(30, 50, -36, 20)}${drop(128, 116, 20, 18)}${drop(120, 128, 48, 16)}</g></g>`).join('') + '<path d="M150 168L160 184 150 200 140 184Z" fill="#ff4b33"/>';
-save('parts/flourish.svg', 300, 204, flourish);
-save('parts/rays.svg', 620, 260, Array.from({ length: 19 }, (_, i) => {
-  const [p, q] = [i, i + 0.5].map(k => Math.PI + (k * Math.PI) / 18.5);
-  return `<path d="M470 268L${n(470 + Math.cos(p) * 700)} ${n(268 + Math.sin(p) * 700)}L${n(470 + Math.cos(q) * 700)} ${n(268 + Math.sin(q) * 700)}Z" fill="#4051d6"/>`;
-}).join(''));
 
 const [G, H, Y, C, K] = ['#0c4a35', '#0f6b45', '#ffd119', '#f7f1e1', '#0d1f18'];
 const livery = { ink: K, wall: C, wall2: C, stone: C, stone2: '#e9e0c8', roof: G, dark: K, glass: H, cyan: H, leaf: G, leaf2: H, trunk: '#b88a00', nut: C, pole: '#d9ab00', metal: C, wood: K, red: G, yellow: C, orange: C, white: C, skin: K, hair: G, denim: H, water: H, steel: K, hide: K, walk: K, wire: '#e0b200', cloud: '#ffe27a', hill: '#f5c000', hill2: '#e5ae00', block: '#d39c00', pane: Y };
@@ -169,12 +167,12 @@ function hatch(parts, gap) {
 
 const gaps = { dark: 9, hair: 9, hide: 9, leaf: 21, roof: 21 };
 function inked(list, width, tone, amp, tint = {}, dense = gaps, step, sheet = '#f8f7f3') {
-  return wrap(list.map(s => {
+  return wrap(join(list.flatMap(s => {
     const parts = flatten(s);
-    const paper = s.line || s.t ? '' : `<path d="${s.d}" fill="${tint[s.m] ?? sheet}" fill-rule="evenodd" stroke="none"/>`;
+    const paper = s.line || s.t ? [] : [`<path d="${s.d}" fill="${tint[s.m] ?? sheet}" fill-rule="evenodd" stroke="none"/>`];
     const h = dense[s.m] ? hatch(parts, dense[s.m]) : '';
-    return `${paper}<path d="${parts.map(p => rough(p, amp, step)).join('')}" stroke-width="${s.t ? 5 : s.line ? Math.min(s.line, 9) : width}"${s.line && tint[s.m] ? ` stroke="${tint[s.m]}"` : ''}/>${h && `<path d="${h}" stroke-width="2"/>`}`;
-  }).join(''), tone, width).replace('<g ', '<g fill="none" ');
+    return [...paper, `<path d="${parts.map(p => rough(p, amp, step)).join('')}" stroke-width="${s.t ? 5 : s.line ? Math.min(s.line, 9) : width}"${s.line && tint[s.m] ? ` stroke="${tint[s.m]}"` : ''}/>`, ...(h ? [`<path d="${h}" stroke-width="2"/>`] : [])];
+  })), tone, width).replace('<g ', '<g fill="none" ');
 }
 
 const INK = '#10211c';
@@ -207,7 +205,22 @@ save('parts/name-primer.svg', NAME, 178, row(title, letterAt, ({ outer, d }) => 
 save('parts/cat-primer.svg', 800, 110, row(steps, 160, i => inked(cat(i).map(s => (s.line ? { ...s, line: 15 } : s)), 4, CHALK, 0.8, {}, {}, 34, PRIMER) + inked(cat(i).filter(s => s.line), 6, PRIMER, 0.4, {}, {}, 34, PRIMER).replaceAll('stroke-width="9"', 'stroke-width="5"')));
 
 // Text: a terminal grid. Solid colour comes from half cells, the pattern from characters.
-const font = `<style>@font-face{font-family:m;src:url(data:font/woff2;base64,${readFileSync(new URL('mono.woff2', import.meta.url)).toString('base64')})}text{font:700 1px m;white-space:pre}</style>`;
+// The characters are strokes in a cell of 12 x 21, because the text layout of 12000 characters makes the page start late.
+const CHARS = {
+  '"': [3.8, 1.8, 'v6m4.4-6v6'], '|': [6, -0.2, 'v18.8'], '-': [2.8, 9.8, 'h6.4'], _: [1.2, 18, 'h9.6'], '=': [1.6, 7.3, 'h8.8m-8.8 5h8.8'], '+': [6, 5, 'v9.6m-4.8-4.8h9.6'],
+  '/': [10, -0.2, 'l-8 18.8'], '\\': [2, -0.2, 'l8 18.8'], '~': [2.2, 11.6, 'c.3-4.6 3-3.2 4.1-2s3.4 2.2 3.6-2.2'], '%': [10.2, 1.8, 'l-8.4 14.6'], '#': [4, 1.8, 'l-1.2 14.6m6.4-14.6l-1.2 14.6m-7-10.8h10.6m-11.2 6.8h10.6'],
+  '*': [6, 5, 'v4.6m-4.6-1.6l4.6 1.6l4.6-1.6m-7.5 5.8l2.9-4.2l2.9 4.2'], o: [6, 6.5, 'c-4.5 0-4.5 8.9 0 8.9s4.5-8.9 0-8.9z'], n: [2.7, 16.4, 'v-11.2m0 4.6c.8-4.4 6.6-4.4 6.6.2v6.4'], '@': [8.4, 13, 'c-3.4 1.6-5-4.4-1.6-4.6h1.8v4.6c2.6.6 2.6-8.6-2.4-8.6-6.4 0-6 12.4 1.4 11.6'],
+};
+for (const [c, lines] of Object.entries(GLYPHS).filter(([c]) => !CHARS[c])) {
+  const points = lines.map(line => line.flatMap((v, i) => (i % 2 ? [] : [[2.4 + v * 1.8, 3 + line[i + 1] * 2.05]])));
+  let [x, y] = points[0][0];
+  CHARS[c] = [x, y, points.map((line, k) => line.map(([a, b], i) => {
+    const step = `${i ? 'l' : 'm'}${n(a - x)} ${n(b - y)}`;
+    [x, y] = [a, b];
+    return k || i ? step : '';
+  }).join('')).join('')];
+}
+const DOTS = { '.': [[6, 14.7]], ':': [[6, 7.1], [6, 14.7]], '%': [[2.2, 5], [9.8, 13.2]] };
 const [G0, G1, G2, G3, G4, AM, WH] = ['#0e2a1a', '#0e4429', '#006d32', '#26a641', '#39d353', '#ffbd2e', '#ffffff'];
 const BG = '#0c0c0c';
 const term = {
@@ -260,17 +273,17 @@ function typed(list, { cols, rows, w = 12, h = 21, top = 0, palette = term }) {
       over.delete(`${r >> 1},${c >> 1}`);
     }
   }
-  const solids = {};
+  const [solids, marks, dots] = [{}, {}, {}];
+  const put = (group, tone, c, d) => ((group[`${tone} ${c >> 5}`] ??= []).push(d));
   half.forEach((line, r) => {
     for (let c = 0; c < line.length; c++) {
       if (!line[c]) continue;
       let end = c;
       while (palette[line[end + 1]]?.[2] === palette[line[c]][2]) end++;
-      ((solids[palette[line[c]][2]] ??= {})[c >> 5] ??= []).push(`M${n((c * w) / 2)} ${n(top + (r * h) / 2)}h${n(((end - c + 1) * w) / 2)}v${n(h / 2)}h${n(((c - end - 1) * w) / 2)}z`);
+      put(solids, palette[line[c]][2], c >> 1, `M${c * 6} ${top + r * 10.5 + 5.25}h${(end - c + 1) * 6}`);
       c = end;
     }
   });
-  const texts = {};
   for (let r = 0; r < rows; r++) {
     const cells = Array.from({ length: cols }, (_, c) => {
       const o = over.get(`${r},${c}`);
@@ -279,23 +292,31 @@ function typed(list, { cols, rows, w = 12, h = 21, top = 0, palette = term }) {
       if (!m || !palette[m][0] || [half[r * 2][c * 2 + 1], half[r * 2 + 1][c * 2], half[r * 2 + 1][c * 2 + 1]].some(k => k !== m)) return null;
       return [palette[m][0], palette[m][1]];
     });
-    for (const tone of new Set(cells.filter(Boolean).map(c => c[1]))) {
-      const line = cells.map(c => (c?.[1] === tone ? c[0] : ' ')).join('');
-      for (const run of line.matchAll(/\S+(?: {1,3}\S+)*/g)) (texts[tone] ??= []).push(`<tspan x="${n(run.index * w)}" y="${n(top + (r + 0.78) * h)}">${run[0].replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</tspan>`);
-    }
+    cells.forEach((cell, c) => {
+      if (!cell) return;
+      const [char, tone] = cell;
+      if (!CHARS[char] && !DOTS[char]) throw new Error(`no drawing for ${char}`);
+      if (CHARS[char]) put(marks, tone, c, `M${n(c * 12 + CHARS[char][0])} ${n(top + r * 21 + CHARS[char][1])}${CHARS[char][2]}`);
+      const same = i => cells[i]?.[0] === char && cells[i][1] === tone && i >> 5 === c >> 5;
+      if (!DOTS[char] || same(c - 1)) return;
+      let end = c;
+      while (same(end + 1)) end++;
+      for (const [x, y] of DOTS[char]) put(dots, tone, c, `M${c * 12 + x} ${n(top + r * 21 + y)}h${(end - c) * 12 + 0.1}`);
+    });
   }
-  return `<g shape-rendering="crispEdges">${Object.entries(solids).map(([fill, chunks]) => `<g fill="${fill}">${Object.values(chunks).map(d => `<path d="${d.join('')}"/>`).join('')}</g>`).join('')}</g>${Object.entries(texts).map(([fill, t]) => `<text fill="${fill}" style="font-size:${n(w / 0.6)}px">${t.join('')}</text>`).join('')}`;
+  const drawn = group => Object.entries(group).map(([key, d]) => `<path stroke="${key.split(' ')[0]}" d="${d.join('')}"/>`).join('');
+  return `<g fill="none"${w === 12 ? '' : ` transform="scale(${(w / 12).toFixed(5)})"`}><g stroke-width="10.5" shape-rendering="crispEdges">${drawn(solids)}</g><g stroke-width="2.5">${drawn(marks)}</g><g stroke-width="3.7" stroke-linecap="round" stroke-dasharray="0 12">${drawn(dots)}</g></g>`;
 }
 
-save('street/text.svg', WIDTH, 882, font + typed(shapes.near, { cols: 480, rows: 42, top: -12 }), -12);
-save('street/text-far.svg', FAR_WIDTH, 882, font + typed(shapes.far, { cols: 240, rows: 42, top: -12 }), -12);
-save('parts/text-sun.svg', 216, 210, font + typed(sun, { cols: 18, rows: 10 }));
-save('parts/text-cat.svg', 840, 112, font + row(steps, 168, i => typed(cat(i).map(s => (s.line ? { ...s, line: s.line + 3 } : s)), { cols: 21, rows: 8, w: 8, h: 14, palette: { hair: [':', '#6b4c0d', AM], far: ['', '', '#9c6f14'], white: ['', '', WH], yellow: ['', '', BG] } })));
-save('parts/text-wheel.svg', 1152, 182, font + row([0, 1, 2, 3, 4, 5], 192, i => typed(wheel(i), { cols: 24, rows: 13, w: 8, h: 14, palette: { yellow: ['=', '#6b4c0d', AM], dark: ['%', G2, '#122b1b'], off: ['.', G3, G0], orange: ['*', '#0b3d1a', G4] } })));
-save('parts/text-hump.svg', 144, 147, font + typed(hump, { cols: 12, rows: 7 }));
+save('street/text.svg', WIDTH, 882, typed(shapes.near, { cols: 480, rows: 42, top: -12 }), -12);
+save('street/text-far.svg', FAR_WIDTH, 882, typed(shapes.far, { cols: 240, rows: 42, top: -12 }), -12);
+save('parts/text-sun.svg', 216, 210, typed(sun, { cols: 18, rows: 10 }));
+save('parts/text-cat.svg', 840, 112, row(steps, 168, i => typed(cat(i).map(s => (s.line ? { ...s, line: s.line + 3 } : s)), { cols: 21, rows: 8, w: 8, h: 14, palette: { hair: [':', '#6b4c0d', AM], far: ['', '', '#9c6f14'], white: ['', '', WH], yellow: ['', '', BG] } })));
+save('parts/text-wheel.svg', 1152, 182, row([0, 1, 2, 3, 4, 5], 192, i => typed(wheel(i), { cols: 24, rows: 13, w: 8, h: 14, palette: { yellow: ['=', '#6b4c0d', AM], dark: ['%', G2, '#122b1b'], off: ['.', G3, G0], orange: ['*', '#0b3d1a', G4] } })));
+save('parts/text-hump.svg', 144, 147, typed(hump, { cols: 12, rows: 7 }));
 const K1 = 210 / 178;
 const moved = (d, x, y) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => `${(+a + x) * K1} ${(+b + y) * K1}`).replace(/([HV])(-?[\d.]+)/g, (_, c, v) => `${c}${(+v + (c === 'H' ? x : y)) * K1}`);
-save('parts/text-name.svg', NAME * K1, 210, font + row(title, i => letterAt(i) * K1, ({ name, outer, d, w }) => typed([
+save('parts/text-name.svg', NAME * K1, 210, row(title, i => letterAt(i) * K1, ({ name, outer, d, w }) => typed([
   { m: 'shade', d: moved(outer, 18, 18) },
   { m: 'face', d: moved(d, 6, 8) },
   { m: 'low', d: moved(`${d}`, 6, 8) },
