@@ -366,7 +366,7 @@ function ride() {
   }
   const pluck = (depth, x) => {
     rope.x = utils.clamp(x, road.vw * 0.1, road.vw * 0.9);
-    animate(rope, { y: [{ to: depth, duration: 90, ease: 'out(2)' }, { to: 0, ease: spring({ bounce: 0.82, duration: 700 }) }], onUpdate: drawRope });
+    animate(rope, { y: [{ to: depth, duration: 90, ease: 'out(2)' }, { to: 0, ease: spring({ bounce: 0.7, duration: 700 }) }], onUpdate: drawRope });
   };
   on(cord, 'pointerenter', ({ clientX }) => pluck(5, clientX));
   on(cord, 'click', ({ clientX }) => {
@@ -419,4 +419,7 @@ function ride() {
 document.documentElement.classList.remove('opening');
 createScope({ mediaQueries: { still: '(prefers-reduced-motion: reduce), (max-height: 559px)' } }).add(({ matches }) => {
   if (!matches.still) return ride();
+  const center = ({ target }) => target.matches(':focus-visible') && target.scrollIntoView({ inline: 'center', block: 'nearest' });
+  $('.track').addEventListener('focusin', center);
+  return () => $('.track').removeEventListener('focusin', center);
 });

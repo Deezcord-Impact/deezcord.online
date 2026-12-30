@@ -1,6 +1,6 @@
 // Draws the street four times, once for each way to see it. Run: node art/draw.mjs
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { FAR_WIDTH, WIDTH, cat, garden, hump, nodes, rider, seven, shapes, sun, title, wheel } from './street.mjs';
+import { FAR_WIDTH, WIDTH, cat, hump, nodes, seven, shapes, sun, title, wheel } from './street.mjs';
 
 const site = new URL('../site/', import.meta.url);
 for (const dir of ['street/', 'parts/']) mkdirSync(new URL(dir, site), { recursive: true });
@@ -190,29 +190,7 @@ grain = 10;
 
 const rect = (x, y, w, h) => `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
 const disc = (x, y, r) => `M${x - r} ${y}C${x - r} ${y - r * 0.55} ${x - r * 0.55} ${y - r} ${x} ${y - r}C${x + r * 0.55} ${y - r} ${x + r} ${y - r * 0.55} ${x + r} ${y}C${x + r} ${y + r * 0.55} ${x + r * 0.55} ${y + r} ${x} ${y + r}C${x - r * 0.55} ${y + r} ${x - r} ${y + r * 0.55} ${x - r} ${y}Z`;
-const zigzag = (from, to, step, a, b) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => `${i ? 'L' : 'M'}${n(from + i * step)} ${i % 2 ? b : a}`).join('');
-const pane = 'M26 316V170Q26 104 92 102H528Q594 104 594 170V316Z';
 seed = 1201;
-save('parts/ink-body.svg', 620, 590, inked([
-  { m: 'wall', d: rect(4, 24, 612, 58) },
-  { m: 'wall', d: rect(4, 82, 612, 252) + pane },
-  { m: 'dark', d: rect(4, 74, 612, 8) },
-  { m: 'wall', d: rect(4, 334, 612, 20) },
-  { m: 'ink', d: zigzag(4, 616, 15.3, 336, 352), line: 3 },
-  { m: 'wall', d: rect(4, 354, 612, 230) },
-], 6, INK, 1.6));
-save('parts/ink-roof.svg', 560, 200, inked(garden, 5, INK, 1.4, { sprout: '#12a263', yarn: '#c32777', wood: '#efe6d2' }));
-const spokes = Array.from({ length: 8 }, (_, i) => [80 + Math.cos((i * Math.PI) / 4) * 56, 80 + Math.sin((i * Math.PI) / 4) * 56]);
-save('parts/ink-wheel.svg', 160, 160, inked([
-  { m: 'hair', d: disc(80, 80, 75) },
-  { m: 'wall', d: disc(80, 80, 60) },
-  ...spokes.map(([x, y]) => ({ m: 'ink', d: `M80 80L${n(x)} ${n(y)}`, line: 4 })),
-], 5, INK, 1.3) + [...spokes, [80, 80]].map(([x, y], i) => `<circle cx="${n(x)}" cy="${n(y)}" r="${i === 8 ? 12 : 8}" fill="#c32777" stroke="${INK}" stroke-width="3"/>`).join(''));
-const bulbs = [15, 46, 77, 108].map(x => ({ m: 'wall', d: disc(x, 20, 8) }));
-save('parts/ink-lamps.svg', 124, 32, inked([{ m: 'ink', d: 'M0 10Q31 16 62 10Q93 16 124 10', line: 3 }, ...bulbs], 3, INK, 0.6));
-save('parts/ink-lit.svg', 124, 32, bulbs.map((b, i) => `<path d="${b.d}" fill="${i % 2 ? '#c32777' : '#ffd77a'}"/>`).join(''));
-save('parts/ink-fender.svg', 184, 92, inked([{ m: 'roof', d: 'M4 92C4 42 42 4 92 4C142 4 180 42 180 92H166C166 52 134 20 92 20C50 20 18 52 18 92Z' }], 5, INK, 1.2));
-save('parts/cat-ink.svg', 800, 110, row(steps, 160, i => inked(cat(i).map(s => (s.line ? { ...s, line: 15 } : s)), 4, INK, 0.8, {}, {}) + inked(cat(i).filter(s => s.line), 6, '#f8f7f3', 0.4, {}, {}).replaceAll('stroke-width="9"', 'stroke-width="5"')));
 save('parts/ink-sun.svg', 220, 220, inked([{ m: 'dark', d: disc(110, 110, 74) }, ...Array.from({ length: 16 }, (_, i) => ({ m: 'ink', line: 5, d: `M${n(110 + Math.cos(i * 0.3927) * 84)} ${n(110 + Math.sin(i * 0.3927) * 84)}L${n(110 + Math.cos(i * 0.3927) * (i % 2 ? 98 : 106))} ${n(110 + Math.sin(i * 0.3927) * (i % 2 ? 98 : 106))}` }))], 5, INK, 1.4, {}, { dark: 15 }));
 save('parts/ink-road.svg', 240, 136, inked([{ m: 'ink', line: 6, d: 'M0 5H234' }, { m: 'wall', d: rect(20, 103, 130, 16) }, { m: 'ink', line: 3, d: 'M30 62H74M120 78H190M200 44H222M70 34H96' }], 4, INK, 1.2) + `<path d="M0 16H240V44H0Z" fill="none"/>`);
 save('parts/ink-hump.svg', 140, 136, inked(hump.map(s => ({ ...s, m: 'dark' })), 5, INK, 1.2));
@@ -312,7 +290,6 @@ function typed(list, { cols, rows, w = 12, h = 21, top = 0, palette = term }) {
 save('street/text.svg', WIDTH, 882, font + typed(shapes.near, { cols: 480, rows: 42, top: -12 }), -12);
 save('street/text-far.svg', FAR_WIDTH, 882, font + typed(shapes.far, { cols: 240, rows: 42, top: -12 }), -12);
 save('parts/text-sun.svg', 216, 210, font + typed(sun, { cols: 18, rows: 10 }));
-save('parts/text-rider.svg', 216, 210, font + typed(rider, { cols: 27, rows: 15, w: 8, h: 14, palette: { ...term, ink: ['', '', BG], hide: ['%', G4, G1] } }));
 save('parts/text-cat.svg', 840, 112, font + row(steps, 168, i => typed(cat(i).map(s => (s.line ? { ...s, line: s.line + 3 } : s)), { cols: 21, rows: 8, w: 8, h: 14, palette: { hair: [':', '#6b4c0d', AM], far: ['', '', '#9c6f14'], white: ['', '', WH], yellow: ['', '', BG] } })));
 save('parts/text-wheel.svg', 1152, 182, font + row([0, 1, 2, 3, 4, 5], 192, i => typed(wheel(i), { cols: 24, rows: 13, w: 8, h: 14, palette: { yellow: ['=', '#6b4c0d', AM], dark: ['%', G2, '#122b1b'], off: ['.', G3, G0], orange: ['*', '#0b3d1a', G4] } })));
 save('parts/text-hump.svg', 144, 147, font + typed(hump, { cols: 12, rows: 7 }));

@@ -273,45 +273,11 @@ for (let i = 0; bx < FAR_WIDTH - 110; i++) {
 
 export const shapes = { near, far };
 
-// Hyuse in the terminal window: headphones on, phone held up as a microphone.
-export const rider = [];
-layer = rider;
-add('hide', 'M30 210Q32 160 82 146H142Q192 160 194 210Z');
-add('skin', rect(96, 126, 32, 26));
-add('skin', oval(112, 84, 42, 50));
-add('hair', 'M64 92C58 28 86 14 112 14C138 14 166 28 160 92L150 62Q112 44 74 62Z');
-add('ink', rect(92, 76, 8, 14));
-add('ink', rect(124, 76, 8, 14));
-line('yellow', 'M64 84Q58 8 112 6Q166 8 160 84', 11);
-add('yellow', 'M48 62H76V112H48Z');
-add('yellow', 'M148 62H176V112H148Z');
-add('skin', 'M10 210L22 150H50L46 210Z');
-add('white', rect(24, 88, 32, 63));
-add('dark', rect(28, 98, 24, 42));
-
 const object = draw => {
   layer = [];
   draw();
   return layer;
 };
-
-// Roof load: Adrian's seedlings and yarn.
-export const garden = object(() => {
-  for (const [x, y, k] of [[40, 128, 1], [76, 128, 1.25], [112, 128, 0.95], [148, 128, 1.15], [66, 72, 1], [106, 72, 1.2], [142, 72, 0.9]]) {
-    line('ink', `M${x} ${y}V${y - 36 * k}`);
-    add('sprout', `M${x} ${y - 14 * k}Q${x - 20 * k} ${y - 16 * k} ${x - 21 * k} ${y - 36 * k}Q${x - 2 * k} ${y - 36 * k} ${x} ${y - 14 * k}Z`);
-    add('sprout', `M${x} ${y - 22 * k}Q${x + 18 * k} ${y - 24 * k} ${x + 19 * k} ${y - 44 * k}Q${x + 1 * k} ${y - 44 * k} ${x} ${y - 22 * k}Z`);
-  }
-  add('wood', rect(50, 72, 112, 54));
-  add('wood', rect(20, 128, 156, 68));
-  for (const d of ['M50 98H162', 'M20 162H176', 'M62 128V196', 'M134 128V196']) line('ink', d);
-  add('yarn', oval(262, 88, 34));
-  add('sprout', oval(326, 94, 27));
-  for (const d of ['M232 76Q262 84 290 66', 'M230 96Q266 102 296 82', 'M302 86Q326 92 350 80']) line('white', d);
-  add('hide', 'M214 120H372L354 196H232Z');
-  line('ink', 'M206 120H380', 9);
-  line('yarn', 'M290 106C330 62 390 152 430 110C452 88 500 84 540 122', 6);
-});
 
 // One of Adrian's six cats. Steps 0 to 3 are a walk to the right, 4 sits.
 export const cat = step => object(() => {

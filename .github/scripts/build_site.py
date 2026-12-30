@@ -58,7 +58,7 @@ def build(root, out, is_live=is_live):
         if not painted:
             piece = site / "friends" / "_new.html"
         inside = Template(piece.read_text(encoding="utf-8")).substitute(
-            name=name, url=escape(url), host=escape(url.split("/")[2])
+            name=name, url=escape(url), host=escape(url.split("/")[2]).replace(".", ".<wbr>")
         )
         street, _, inside = inside.rpartition("<!-- body -->\n")
         world = WORLD.format(street=street, letters=LETTERS)
