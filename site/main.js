@@ -80,8 +80,9 @@ function ride() {
     };
     for (const car of cars.slice(1)) {
       go(across(car.x + car.w / 2));
-      car.stand = at + 0.4 * vh;
+      car.stand = at;
       if (!car.world) continue;
+      car.stand += 0.4 * vh;
       tour.add(car.world, { flood: [0, 1], duration: 0.4 * vh, ease: 'inOut(2)' }, at - 0.15 * vh)
         .add(car, { play: [0, 1], duration: 0.8 * vh }, at)
         .add(car.world, { flood: 0, duration: 0.4 * vh, ease: 'inOut(2)' }, at + 0.7 * vh);
@@ -165,6 +166,7 @@ function ride() {
     });
   };
   const lean = degrees => {
+    tilt('.garland', degrees * 3, '', 60);
     letters((el, i, id) => tilt(el, degrees, id, i * 28));
     cars.forEach(({ body, rider, roof, id }, i) => {
       const nose = 1 - (2 * i) / (cars.length - 1);

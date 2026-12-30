@@ -40,6 +40,14 @@ class BuildSite(unittest.TestCase):
         self.assertNotIn("<!-- friends -->", page)
         self.assertNotIn("<!-- count -->", page)
 
+    def test_the_paint_of_a_friend_is_used_only_while_they_are_in_the_table(self):
+        style = self.root / "sites" / "deezcord.online" / "style.css"
+        row = next(line for line in self.readme.splitlines() if "`hyusecs.deezcord.online`" in line)
+        self.assertIn('href="friends/hyusecs.js"', self.build(self.readme))
+        self.assertIn("#hyusecs", style.read_text(encoding="utf-8"))
+        self.assertNotIn("hyusecs", self.build(self.readme.replace(row + "\n", "")))
+        self.assertNotIn("#hyusecs", style.read_text(encoding="utf-8"))
+
     def test_the_link_goes_to_the_first_address_that_opens(self):
         row = ("a.deezcord.online", "a.github.io", "https://a.dev")
         self.assertEqual(pick_url(*row, lambda url: True), "https://a.deezcord.online/")

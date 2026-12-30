@@ -106,6 +106,7 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--yellow); outlin
 .typing { position: absolute; left: calc(7.4 * var(--u)); top: calc(8.6 * var(--u)); display: flex; gap: calc(1 * var(--u)); }
 .typing i { width: calc(1.6 * var(--u)); height: calc(1.6 * var(--u)); border-radius: 50%; background: var(--ink); font-size: calc(1.6 * var(--u)); will-change: transform; }
 .k { position: absolute; left: calc(9.6 * var(--u)); top: calc(6 * var(--u)); font: calc(5.4 * var(--u))/1 Carter; opacity: 0; }
+.garland { position: absolute; right: calc(1.6 * var(--u)); top: 0; width: calc(4 * var(--u)); transform-origin: 50% 0; will-change: transform; }
 .braked .typing { opacity: 0; }
 .braked .k { opacity: 1; }
 .door { position: absolute; left: calc(29 * var(--u)); top: calc(62.4 * var(--u)); width: calc(19 * var(--u)); height: calc(20 * var(--u)); display: grid; align-content: center; color: var(--cream); }
