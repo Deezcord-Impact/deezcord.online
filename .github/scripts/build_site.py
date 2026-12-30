@@ -73,7 +73,7 @@ def build(root, out, is_live=is_live):
     (out / "style.css").write_text("\n".join([(site / "style.css").read_text(encoding="utf-8"), *styles]), encoding="utf-8")
     page = (site / "index.html").read_text(encoding="utf-8")
     page = page.replace("<!-- friends -->", "\n".join(bays)).replace("<!-- count -->", str(len(friends)))
-    page = page.replace("<!-- world -->", WORLD.format(street="", letters=LETTERS)).replace("<!-- letters -->", LETTERS).replace("<!-- scripts -->", "\n".join(scripts))
+    page = page.replace("<!-- world -->", WORLD.format(street="", letters="")).replace("<!-- letters -->", LETTERS).replace("<!-- scripts -->", "\n".join(scripts))
     (out / "index.html").write_text(page, encoding="utf-8")
 
 

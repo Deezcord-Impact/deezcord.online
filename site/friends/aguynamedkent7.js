@@ -71,5 +71,5 @@ export default function kent(bay, road, on, stage) {
     .add(coat, { x: [far, 0], skewX: [16, 0], ...pass }, 790)
     .add(gust, storm, 790);
   act.progress = 0;
-  return { loops: [guide, blink], act };
+  return { loops: [guide, blink], act, reach: 0.29 };
 }

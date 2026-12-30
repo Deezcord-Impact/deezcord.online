@@ -251,5 +251,5 @@ export default function hyuse(bay, road, on, stage) {
   });
   paint();
   const act = createTimeline({ autoplay: false }).add(lesson, { t: [0, 1], duration: 1000, ease: 'linear' });
-  return { loops: [race, crawl, mic], act };
+  return { loops: [race, crawl, mic], act, reach: 1 };
 }

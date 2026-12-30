@@ -4,6 +4,7 @@ const CRUISE = 9;
 const [PRINT, TEXT, INK] = ['aguynamedkent7', 'hyusecs', 'adifrandev'];
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const parts = ['.body', '.tail', '.roof', '.axle', '.window', '.panel'].map(s => $(`.rear ${s}`));
 const wrap = (value, loop) => ((value % loop) + loop) % loop;
 const snap = (value, cell) => Math.round(value / cell) * cell;
 const wakes = Object.fromEntries(await Promise.all($$('link[rel=modulepreload]').map(async ({ href }) => [
@@ -14,10 +15,10 @@ const wakes = Object.fromEntries(await Promise.all($$('link[rel=modulepreload]')
 function ride() {
   const off = new AbortController();
   const on = (el, type, run) => el.addEventListener(type, run, { signal: off.signal });
-  const [root, page, stage, jeep, front, rear, cord, pay] = [':root', '.ride', '.stage', '.jeep', '.front', '.rear', '.cord', '.fare'].map(s => $(s));
-  const cars = [front, ...$$('.bay'), rear].map(el => ({ el, id: el.id, ...Object.fromEntries(['body', 'wheel', 'rider', 'coin', 'walker', 'roof', 'view'].map(k => [k, $(`.${k}`, el)])) }));
+  const [root, page, stage, jeep, front, rear, cord, pay, dusk] = [':root', '.ride', '.stage', '.jeep', '.front', '.rear', '.cord', '.fare', '.jeep > .dusk'].map(s => $(s));
+  const cars = [front, ...$$('.bay'), rear].map(el => ({ el, id: el.id, take: 0, ...Object.fromEntries(['body', 'wheel', 'rider', 'coin', 'walker', 'roof', 'view'].map(k => [k, $(`.${k}`, el)])) }));
   const world = (el, id, scope, sun) => ({
-    el, id, sun, panes: id && [...$$('.pane', el), $('.scene', el)], edges: $$('.edge', el), at: 0, w: Infinity, l: 0, r: 0, flood: 0, a: -Infinity, b: Infinity, up: false,
+    el, id, sun, panes: id && [...$$('.pane', el), $('.scene', el)], edges: $$('.edge', el), at: 0, w: Infinity, l: 0, r: 0, flood: 0, paint: 0, a: -Infinity, b: Infinity, up: null,
     strips: scope('.strip').map(strip => ({ el: strip, far: strip.matches('.far') })),
     lane: scope('.lane')[0], hump: scope('.hump')[0], letters: scope('.letter').map((letter, i) => ({ el: letter, i })),
   });
@@ -27,6 +28,7 @@ function ride() {
     return (car.world = world(el, car.id, s => $$(s, el), $('.sun', el)));
   });
   const worlds = [base, ...streets];
+  const free = cars.at(-1);
   const cat = { x: 0, stride: 0, face: 1, walking: false };
   let seats = [];
   const trip = { x: 0 };
@@ -57,7 +59,7 @@ function ride() {
     seats = cars.filter(car => car.walker).map(car => car.sill + car.seat + 8 * road.u);
     for (const w of worlds) {
       const bay = w.id && cars.find(car => car.id === w.id);
-      if (bay) [w.at, w.w] = [bay.x, bay.w];
+      if (bay) [w.at, w.w] = [bay.x, w.el.offsetWidth];
       for (const letter of w.letters) {
         letter.x = letter.el.offsetLeft + letter.el.parentElement.offsetLeft + (bay ? w.at : cars[0].x);
         letter.w = letter.el.offsetWidth;
@@ -81,10 +83,14 @@ function ride() {
     for (const car of cars.slice(1)) {
       go(across(car.x + car.w / 2));
       car.stand = at;
-      if (!car.world) continue;
+      if (car === free) {
+        tour.add(free.world, { flood: [0, 1], duration: 0.45 * vh, ease: 'inOut(2)' }, at - 0.4 * vh);
+        at += 0.2 * vh;
+      }
+      if (!car.world || car === free) continue;
+      tour.add(car.world, { flood: [0, 1], duration: 0.4 * vh, ease: 'inOut(2)' }, at - 0.15 * vh);
       car.stand += 0.4 * vh;
-      tour.add(car.world, { flood: [0, 1], duration: 0.4 * vh, ease: 'inOut(2)' }, at - 0.15 * vh)
-        .add(car, { play: [0, 1], duration: 0.8 * vh }, at)
+      tour.add(car, { play: [0, 1], duration: 0.8 * vh }, at)
         .add(car.world, { flood: 0, duration: 0.4 * vh, ease: 'inOut(2)' }, at + 0.7 * vh);
       at += 0.85 * vh;
     }
@@ -102,18 +108,21 @@ function ride() {
   function border(w) {
     const { cam, vw, u } = road;
     const [l, r] = [w.l, w.r].map(side => (w.flood ? Math.max(side, w.flood) : side));
-    const up = l > 0 || r > 0;
+    const up = (l > 0 || r > 0) && w.paint < 1;
     if (up !== w.up) {
       w.up = up;
       w.el.style.zIndex = up ? ++road.floor : '';
       for (const edge of w.edges) edge.style.visibility = up ? 'visible' : '';
+      w.sun.style.visibility = up ? 'visible' : 'hidden';
       if (!streets.some(street => street.up)) road.floor = 0;
     }
-    const a = Math.min(cam - 4 * u - w.at, 0) * Math.max(l, 0);
-    const b = w.w + 0.5 + (r > 0 ? Math.max(cam + vw + 4 * u - w.at - w.w, 0) : w.w) * r;
+    const start = cam - 4 * u - w.at;
+    const open = Math.min(start, 0) * Math.max(l, 0);
+    const b = open + (w.w + 0.5 + (r > 0 ? Math.max(cam + vw + 4 * u - w.at - w.w, 0) : w.w) * r - open) * (1 - w.paint);
+    const wide = vw + 10 * u;
+    const a = b - open > wide ? Math.max(open, Math.min(start, b)) : open;
     if (a === w.a && b === w.b) return;
     [w.a, w.b] = [a, b];
-    const wide = vw + 10 * u;
     [a, b - wide - a, wide - b].forEach((x, i) => (w.panes[i].style.transform = `translate3d(${x}px, 0, 0)`));
     [a - 3.6 * u, b].forEach((x, i) => (w.edges[i].style.transform = `translate3d(${x}px, 0, 0)`));
     w.el.style.visibility = b - a < 1 ? 'hidden' : '';
@@ -171,7 +180,7 @@ function ride() {
     letters((el, i, id) => tilt(el, degrees, id, i * 28));
     cars.forEach(({ body, rider, roof, id }, i) => {
       const nose = 1 - (2 * i) / (cars.length - 1);
-      animate(body, { y: [{ to: -Math.sign(degrees) * nose * 1.3 * road.u, duration: 260, ease: 'out(3)' }, { to: 0, ease: spring({ bounce: 0.55, duration: 700 }) }], ...time(id) });
+      animate(body, { y: [{ to: -(degrees / 7) * nose * 1.3 * road.u, duration: 260, ease: 'out(3)' }, { to: 0, ease: spring({ bounce: 0.55, duration: 700 }) }], ...time(id) });
       if (rider) tilt(rider, degrees * 0.8, id, i * 60);
       if (roof) tilt(roof, degrees * 0.4, id, 120 + i * 60);
     });
@@ -201,7 +210,7 @@ function ride() {
     road.last = tour.currentTime;
     const want = road.braked || road.held || !road.running ? 0 : CRUISE + gas * 0.55;
     const before = road.speed;
-    road.speed += (want - before) * (1 - Math.exp(-dt * (want > before ? 3 : 2.6)));
+    road.speed += (want - before) * (1 - Math.exp(-dt * (want > before ? 3 : road.braked ? 12 : 2.6)));
     road.cam = cam;
     road.drive += road.speed * dt;
     road.twos = Math.floor(currentTime / 83);
@@ -209,7 +218,8 @@ function ride() {
     const loop = road.long / u + 30;
     const at = wrap(road.drive + loop - 14, loop);
     cars.forEach((car, i) => {
-      if (car.act && car.play !== car.played) car.act.progress = car.played = car.play;
+      const play = Math.max(car.play, car.take);
+      if (car.act && play !== car.played) car.act.progress = car.played = play;
       const x = car.axle / u + 8;
       if (road.hump < x && at >= x) bump(i);
       if (!seen(car)) return;
@@ -220,7 +230,9 @@ function ride() {
     });
     road.hump = at;
     jeep.style.transform = `translate3d(${-cam}px, 0, 0)`;
+    dusk.style.transform = `translate3d(${cam}px, 0, 0)`;
     drawWorlds();
+    slide();
     walk(dt);
   }
 
@@ -299,6 +311,7 @@ function ride() {
     for (const w of streets) if (w !== before && w !== car.world) Object.assign(w, { l: 0, r: -1 });
     if (car.world) spread(car.world, 1, 1);
     else if (before) spread(before, 0, -1, { duration: 760, ease: 'inOut(2)' });
+    if (car.reach) animate(car, { take: [0, car.reach, 0], duration: 1500, ease: 'inOut(2)' });
   }
 
   function leave() {
@@ -309,13 +322,14 @@ function ride() {
     createTimer({ duration: 620, onComplete: () => lean(8) });
     // A phone shows only the front of the jeep: the next street leans in, so you see that there is more.
     if (road.vw < road.vh) animate(streets[0] ?? {}, { l: [0, 0.3, 0], duration: 1900, delay: 1500, loop: 3, loopDelay: 2600, ease: 'inOut(3)' });
-    animate('.puff', { scale: [0.2, 1.6], x: [0, () => utils.random(4, 12) * road.u], y: [0, () => -utils.random(1, 5) * road.u], opacity: [1, 0], delay: stagger(110), duration: 900, ease: 'out(3)' });
+    puff(1);
   }
+  const puff = way => animate('.puff', { scale: [0.2, 1.6], x: [0, () => way * utils.random(4, 12) * road.u], y: [0, () => -utils.random(1, 5) * road.u], opacity: [1, 0], delay: stagger(110), duration: 900, ease: 'out(3)' });
 
   let opening;
   const skip = () => opening?.complete();
   function send(beat) {
-    opening = fare(cars.at(-1).x + 30 * road.u, beat);
+    opening = fare(free.x + 30 * road.u, beat);
     opening.then(() => {
       opening = null;
       createTimer({ duration: 420, onComplete: leave });
@@ -342,7 +356,7 @@ function ride() {
   for (const car of cars) for (const link of $$('.off', car.el)) {
     for (const type of ['mouseenter', 'focus']) on(link, type, hold(car, true));
     for (const type of ['mouseleave', 'blur']) on(link, type, hold(car, false));
-    if (car.id) on(link, 'click', event => {
+    if (car.id && car !== free) on(link, 'click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || road.gone) return;
       road.gone = true;
       animate(moving, {
@@ -358,12 +372,19 @@ function ride() {
 
   // The cord runs over the whole roof. Pluck it with the pointer, pull it to stop.
   const [ropes, tag, word] = [$$('path', cord), $('span', cord), $('b', cord)];
-  const rope = { x: innerWidth * 0.8, y: 0 };
+  const rope = { x: innerWidth * 0.8, y: 0, side: 1, slide: 1 };
   function drawRope() {
     const [w, top] = [road.vw || innerWidth, 7];
     const y = top + 10 + rope.y * 2;
     for (const path of ropes) path.setAttribute('d', `M-8 ${top}Q${rope.x} ${y} ${w + 8} ${top}`);
-    tag.style.transform = `translate3d(0, ${rope.y * 0.8}px, 0)`;
+    tag.style.transform = `translate3d(${rope.slide * (w - tag.offsetWidth - 32)}px, ${rope.y * 0.8}px, 0)`;
+  }
+  // The tag slides to the free end of the cord, so that it does not hide the plants on the last bay.
+  function slide() {
+    const side = +(free.x - 31 * road.u - road.cam < 0.42 * road.vw);
+    if (side === rope.side) return;
+    rope.side = side;
+    animate(rope, { slide: side, duration: 700, ease: 'inOut(3)', onUpdate: drawRope });
   }
   const pluck = (depth, x) => {
     rope.x = utils.clamp(x, road.vw * 0.1, road.vw * 0.9);
@@ -375,7 +396,27 @@ function ride() {
     road.braked = !road.braked;
     root.classList.toggle('braked', road.braked);
     word.textContent = road.braked ? 'go' : 'stop';
-    lean(road.braked ? -9 : 7);
+    lean(road.braked ? -17 : 9);
+    if (road.braked) puff(-1);
+  });
+
+  // The free seat gets its paint part by part, and the paint pushes the chalk street away.
+  let wet = false;
+  on($('.you'), 'input', ({ target }) => {
+    if (wet === !!target.value) return;
+    wet = !wet;
+    const now = wet;
+    animate(free.world, { paint: +now, duration: 1100, ease: 'inOut(3)' });
+    parts.slice(1).forEach((part, i) => createTimer({ duration: 1 + i * 130, onComplete: () => {
+      part.classList.toggle('wet', now);
+      hop(part, 2.6);
+    } }));
+    createTimer({ duration: 900, onComplete() {
+      parts[0].classList.toggle('wet', now);
+      if (!now) return;
+      letters((el, i, id) => hop(el, 5, id, { delay: i * 42 }));
+      tilt(free.rider, 16, '', 300);
+    } });
   });
 
   on(pay, 'click', () => {
@@ -418,9 +459,22 @@ function ride() {
 }
 
 document.documentElement.classList.remove('opening');
+$('.you').addEventListener('input', ({ target }) => {
+  const name = target.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
+  const taken = $$('.bay').some(bay => bay.id === name);
+  $('.rear .off span').textContent = !name ? 'Add a row to the README' : taken ? `${name} is on board` : `${name}.deezcord.online`;
+});
 createScope({ mediaQueries: { still: '(prefers-reduced-motion: reduce), (max-height: 559px)' } }).add(({ matches }) => {
   if (!matches.still) return ride();
   const center = ({ target }) => target.matches(':focus-visible') && target.scrollIntoView({ inline: 'center', block: 'nearest' });
+  const paint = () => {
+    $('.rear').classList.toggle('unpainted', !$('.you').value);
+    for (const part of parts) part.classList.toggle('wet', !!$('.you').value);
+  };
   $('.track').addEventListener('focusin', center);
-  return () => $('.track').removeEventListener('focusin', center);
+  $('.you').addEventListener('input', paint);
+  return () => {
+    $('.track').removeEventListener('focusin', center);
+    $('.you').removeEventListener('input', paint);
+  };
 });

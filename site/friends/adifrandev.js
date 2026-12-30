@@ -253,5 +253,5 @@ export default function adrian(bay, road, on, stage) {
     .add(s, { grow: [0, 1], duration: 20 }, 70)
     .add(s, { wave: 1, duration: 1 }, 86)
     .add($$('.strip', bay), { opacity: 0.6, duration: 12 }, 88);
-  return { loops: [createTimer({ autoplay: false, frameRate: 12, onUpdate: tick })], act };
+  return { loops: [createTimer({ autoplay: false, frameRate: 12, onUpdate: tick })], act, reach: 0.14 };
 }
