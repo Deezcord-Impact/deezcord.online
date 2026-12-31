@@ -174,7 +174,9 @@ async function ride() {
     const wide = road.wide + 10 * u;
     const a = end - open > wide ? Math.max(open, Math.min(start, end)) : open;
     const b = Math.min(end, a + wide);
-    const hidden = b - a < 1 || w.at + b < cam - 2 * view || w.at + a > cam + 3 * view;
+    // A street near the view is ready before the camera comes. At the free seat the inside needs that memory.
+    const spare = road.boarding ? 0 : 2 * view;
+    const hidden = b - a < 1 || w.at + b < cam - spare || w.at + a > cam + view + spare;
     if (hidden !== w.hidden) w.el.style.visibility = (w.hidden = hidden) ? 'hidden' : '';
     if (a === w.a && b === w.b) return;
     [w.a, w.b] = [a, b];
@@ -241,6 +243,13 @@ async function ride() {
     const zoom = vw / view;
     streets.forEach(border);
     const cover = streets.filter(w => w.at + w.a <= cam && w.at + w.b >= cam + view).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0];
+    // The perspective of the turn makes the browser draw also what this street hides, and a big screen has no memory for that.
+    const top = road.turn ? cover : undefined;
+    if (top !== road.top) {
+      root.classList.toggle('covered', !!top);
+      for (const w of streets) w.el.classList.toggle('top', w === top);
+      road.top = top;
+    }
     for (const w of worlds) {
       if (doze(w, road.aboard || (cover && w !== cover) || w.at + w.b < cam || w.at + w.a > cam + view)) continue;
       const sink = late * vh * 0.58;
@@ -258,7 +267,7 @@ async function ride() {
         const loop = (far ? 288 : 576) * u;
         const x = wrap(drive * u * (far ? 0.3 : 1) - w.at, loop) - loop * 2;
         // The spare ink frame waits above the page: a hidden layer would be painted again every time.
-        const y = !far && el.matches('.two') !== twos % 4 < 2 ? -400 * u : 0;
+        const y = !far && el.matches('.two') !== (!road.boarding && twos % 4 < 2) ? -400 * u : 0;
         el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       }
       w.lane.style.transform = `translate3d(${wrap(drive - w.at / u, 24) * u}px, 0, 0)`;
@@ -336,6 +345,8 @@ async function ride() {
     const zoom = vw / view;
     const gas = Math.min(Math.abs(tour.currentTime - road.last) / u / (dt || 1), 90);
     road.last = tour.currentTime;
+    const boarding = road.last > free.stand;
+    if (boarding !== road.boarding) root.classList.toggle('boarding', (road.boarding = boarding));
     const want = road.braked || road.held || !road.running ? 0 : CRUISE * (road.reached === hands.length - 1 ? 2.5 : 1) + gas * 0.55;
     const before = road.speed;
     road.speed += (want - before) * (1 - Math.exp(-dt * (want > before ? 3 : road.braked ? 12 : 2.6)));
@@ -400,12 +411,15 @@ async function ride() {
     for (const d of decks) {
       const size = nearer(deep - d.depth);
       // The browser paints the decks before the turn, while they wait at the right of the screen. One new deck for each frame, or the page stops.
-      const shown = road.last > free.stand && size > 0.06 && size < 3.4 && (d.shown || fresh);
+      const shown = road.boarding && size > 0.06 && size < 3.4 && (d.shown || fresh);
       fresh &&= !shown || d.shown;
       if (shown !== d.shown) for (const el of [d.el, d.who]) if (el) el.style.visibility = shown ? 'visible' : '';
       d.shown = shown;
+      const part = size < 0.26 ? 4 : size < 0.52 ? 2 : 1;
+      if (part !== d.part) for (const el of [d.el, d.who]) el?.style.setProperty('--part', part);
+      d.part = part;
       doze(d, !turn || !shown);
-      d.el.style.transform = place(0, 0, size);
+      d.el.style.transform = `${place(0, 0, size)} scale(${part})`;
       if (d.who) d.who.style.transform = d.el.style.transform;
     }
     if (!turn) return;
