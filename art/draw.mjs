@@ -194,7 +194,7 @@ save('parts/name-ink.svg', NAME, 178, row(title, letterAt, ({ outer, d }, i) => 
 const [PRIMER, CHALK] = ['#8f3f30', '#ffe6d2'];
 seed = 77;
 grain = 1;
-save('street/primer.svg', WIDTH, 870, inked(shapes.near, 4, '#e9b8a2', 1.6, {}, { roof: 40 }, 80, PRIMER));
+save('street/primer.svg', WIDTH, 870, inked(shapes.near, 4, '#cd8f7a', 1.6, {}, { roof: 40 }, 80, PRIMER));
 save('street/primer-far.svg', FAR_WIDTH, 870, inked(shapes.far.filter(s => s.m !== 'pane'), 3, '#b9705d', 2, {}, {}, 90, PRIMER));
 grain = 10;
 save('parts/name-primer.svg', NAME, 178, row(title, letterAt, ({ outer, d }) => `<g transform="translate(6 8)">${inked([{ m: 'ink', d: outer.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${+x + 12} ${+y + 8}`) }, { m: 'wall', d }], 4, CHALK, 1.2, {}, {}, 34, PRIMER)}</g>`));
@@ -436,7 +436,7 @@ for (const [name, list] of [['hull', hull], ['windows', windows]]) {
   flat(`parts/${name}-cloth.png`, counted(list, SIZE, SIZE, 7, sampler));
 }
 seed = 5113;
-save('parts/ahead-chalk.svg', SIZE, SIZE, inked(ahead, 2.6, '#e9b8a2', 0.8, {}, { tile: 9 }, 60, PRIMER));
+save('parts/ahead-chalk.svg', SIZE, SIZE, inked(ahead, 2.6, '#cd8f7a', 0.8, {}, { tile: 9 }, 60, PRIMER));
 save('parts/back-chalk.svg', SIZE, SIZE, inked([...back, { m: 'ink', line: 5, d: `M${[232, 888].map(x => `${x} 262V852`).join('M')}` }, { m: 'lamp', d: disc(176, 640, 27) }, { m: 'lamp', d: disc(176, 724, 27) }, { m: 'lamp', d: disc(944, 640, 27) }, { m: 'lamp', d: disc(944, 724, 27) }, { m: 'ink', t: 'AMPING', x: 560, y: 933, h: 32 }], 5, CHALK, 1.6, {}, { lamp: 9, tire: 16, flap: 20 }, 50, PRIMER));
 
 // Hyuse on the bench: a microphone that plays a developer, with glasses, a hoodie and a laptop.
