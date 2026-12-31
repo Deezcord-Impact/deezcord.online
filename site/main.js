@@ -325,9 +325,9 @@ async function ride() {
     if (car.id === INK) hop($$('.cat', car.el), 3, INK, stagger(45, { start: 70, from: 'random' }));
   }
 
-  const jolt = ({ hull, who, id }) => {
-    hop(hull, 1.4, id);
-    if (who) hop(who.firstChild, 2.4, id, 70);
+  const jolt = ({ hull, who, id, part }) => {
+    hop(hull, 1.4 / part, id);
+    if (who) hop(who.firstChild, 2.4 / part, id, 70);
   };
 
   function drive({ deltaTime, currentTime }) {
