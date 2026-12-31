@@ -4,6 +4,7 @@
 #aguynamedkent7 .sun { background-color: #0000; background-image: url(parts/sun-livery.svg); }
 #aguynamedkent7 .far { --art: url(street/livery-far.svg); }
 #aguynamedkent7 .near { --art: url(street/livery.svg); transform-origin: 0 100%; }
+#aguynamedkent7 .burst { background-image: url(parts/burst-livery.svg); }
 #aguynamedkent7 .dusk { background: #0c4a35; }
 #aguynamedkent7 .road { background: #0d1f18; }
 #aguynamedkent7 .lane { background: repeating-linear-gradient(90deg, #f7f1e1 0 calc(13 * var(--u)), #0000 0 calc(24 * var(--u))); }
@@ -49,7 +50,7 @@
 #aguynamedkent7 .gaze { left: 45%; top: 54%; }
 #aguynamedkent7 .pupil { width: calc(5.2 * var(--u)); height: calc(5.2 * var(--u)); margin: calc(-2.6 * var(--u)); border-radius: 50%; background: radial-gradient(circle at 68% 30%, #f7f1e1 calc(.55 * var(--u)), #0000 calc(.65 * var(--u))), radial-gradient(#07110d calc(1.4 * var(--u)), #0f6b45 calc(1.5 * var(--u))); }
 #aguynamedkent7 .human { position: absolute; left: 22%; top: calc(55.8 * var(--u)); font: calc(2.6 * var(--u))/1.2 Wide; white-space: nowrap; }
-#aguynamedkent7 .gust, #aguynamedkent7 .coat, #aguynamedkent7 .visor, #aguynamedkent7 .paint { will-change: transform; }
+#aguynamedkent7 .gust, #aguynamedkent7 .coat, #aguynamedkent7 .visor, #aguynamedkent7 .paint { will-change: var(--hint); }
 #aguynamedkent7 .view { inset: calc(43.4 * var(--u)) 9% calc(39.6 * var(--u)) 6%; border-radius: 0; box-shadow: none; }
 
 #aguynamedkent7 .fuel { position: absolute; left: 6%; top: calc(61 * var(--u)); width: 88%; color: #0d1f18; font-size: 14.4px; }

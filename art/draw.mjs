@@ -573,3 +573,16 @@ save('parts/page-livery.svg', SIZE, SIZE, painted(page, { ...livery, sky: Y, roa
 save('parts/page-ink.svg', SIZE, SIZE, inked(page, 4, INK, 1.6, { red: '#c32777', yellow: '#ffbd2e', leaf: '#12a263' }, { dark: 12, roof: 13, trunk: 10 }, 60), 110);
 save('parts/page-chalk.svg', SIZE, SIZE, inked(page, 4, CHALK, 1.6, {}, { roof: 14, yellow: 12 }, 60, PRIMER), 110);
 flat('parts/page-cloth.png', counted(page.filter(s => !s.t).map(s => ({ ...s, y: s.y - 110, d: s.d.replace(/([MLVQC])([^MLHVQCZ]*)/g, (_, c, args) => c + args.trim().split(/[ ,]+/).map((v, i) => (c === 'V' || i % 2 ? v - 110 : v)).join(' ')) })), SIZE, SIZE, 7, { ...thread, sky: CLOTH, road: '#232c26', lane: AMBER }));
+
+// The fireworks over the last picture: one firework, once for each hand. bake.mjs makes the paper one.
+seed = 1307;
+const firework = Array.from({ length: 16 }, (_, i) => {
+  const [c, s] = [Math.cos((i * Math.PI) / 8), Math.sin((i * Math.PI) / 8)];
+  const at = (r, o) => `${n(150 + c * r - s * o)} ${n(150 + s * r + c * o)}`;
+  const [near, far, half] = i % 2 ? [54, 98, 8] : [32, 138, 10];
+  return [{ m: i % 2 ? 'short' : 'long', d: `M${at(near, -2)}L${at(far - 14, -half)}L${at(far, 0)}L${at(far - 14, half)}L${at(near, 2)}Z` }, ...(i % 2 ? [{ m: 'dot', d: disc(150 + c * 122, 150 + s * 122, 9) }] : [])];
+}).flat();
+save('parts/burst-livery.svg', 300, 300, painted(firework, { long: Y, short: C, dot: C }, ''));
+save('parts/burst-ink.svg', 300, 300, inked(firework, 4, INK, 1.6, { long: '#c32777', short: '#ffbd2e', dot: '#12a263' }, {}, 30));
+save('parts/burst-primer.svg', 300, 300, inked(firework, 4.5, CHALK, 1.4, {}, {}, 30, PRIMER));
+sewn('parts/burst-cloth.png', [counted(firework, 300, 300, 7.5, { long: [LIME, '#8ce99a', every(3)], short: AMBER, dot: MILK })], 8);

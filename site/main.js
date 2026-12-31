@@ -7,11 +7,11 @@ const STITCH = 0.75;
 const HOLE = 0.64;
 const PAGE = 0.55;
 const LEAF = 83;
-const GATE = -2;
+const PORCH = [0.427, 0.344, 0.045];
 const nearer = depth => HOLE ** -depth;
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const parts = ['.body', '.tail', '.roof', '.axle', '.window', '.panel'].map(s => $(`.rear ${s}`));
+const parts = ['.body', '.tail', '.roof', '.axle', '.window', '.panel', '.pal'].map(s => $(`.rear ${s}`));
 const springs = CSS.supports('animation-timing-function', 'linear(0, 1)');
 const wrap = (value, loop) => ((value % loop) + loop) % loop;
 const snap = (value, cell) => Math.round(value / cell) * cell;
@@ -42,7 +42,7 @@ async function ride() {
   const free = cars.at(-1);
   const cat = { x: 0, stride: 0, face: 1, walking: false };
   // The inside: one deck for each friend, from the back door to the driver. The friends sit left, right, left.
-  const [track, inside, room, fee, gate] = ['.track', '.inside', '.room', '.room > .coin', '.gate'].map(s => $(s));
+  const [track, inside, room, fee] = ['.track', '.inside', '.room', '.room > .coin'].map(s => $(s));
   const make = (name, ...children) => {
     const el = document.createElement('div');
     el.className = name;
@@ -62,6 +62,7 @@ async function ride() {
     return deck(part, i, car, who);
   }), deck($('.part.toy'), riders.length, cars[0]), deck($('.cabin'), riders.length + 1, cars[0], $('.boss'))];
   // edges = half of the view that is free of this layer, in parts of a deck. The next deck has no lower corners, so it covers a wide view or a tall one.
+  const cabin = decks.at(-1);
   const layers = decks.flatMap(d => [Object.assign(d, { edges: [[0.286, 0.132], [0.149, 0.262]] }), ...(d.who ? [{ el: d.who, depth: d.depth, edges: [d.depth < 0 ? [1, 0.22] : [0.134, 1]] }] : [])]);
   const past = (...edges) => Math.min(...edges.map(([x, y]) => Math.max(road.vw / x, road.vh / y))) / road.b / 2;
   // The windshield is a book: the same street again, with one page and one gate for each of us.
@@ -76,7 +77,7 @@ async function ride() {
     $('.shield').append(el);
     return { el };
   });
-  const REACH = { [PRINT]: [0.163, 0.133], [CLOTH]: [0.165, 0.172], [INK]: [0.144, -0.085] };
+  const REACH = { [PRINT]: [0.17, 0.122], [CLOTH]: [0.167, 0.139], [INK]: [0.144, -0.085] };
   const hands = [[0.15, 0.25, -1], ...riders.map((car, i) => {
     const [x, y] = REACH[car.id] ?? [0.15, 0.1];
     return [car.side * x, y, i];
@@ -84,7 +85,7 @@ async function ride() {
   let seats = [];
   const trip = { x: 0, far: 1, turn: 0, deep: -1.5, fare: -1.5 };
   let tour;
-  const road = { u: 9, vw: 0, vh: 0, pan: 0, cam: 0, view: 0, wide: 0, far: 1, drive: 0, speed: 0, twos: 0, long: 0, last: 0, follow: null, chase: null, sign: 1, running: false, braked: false, held: false, gone: false, home: false };
+  const road = { u: 9, vw: 0, vh: 0, pan: 0, cam: 0, view: 0, wide: 0, far: 1, drive: 0, speed: 0, twos: 0, long: 0, last: 0, follow: null, chase: null, sign: 1, running: false, braked: false, held: false, gone: false, lift: LIFT, lost: 0, fly: false, home: false };
   const seen = ({ x, w }) => x + w > road.cam && x < road.cam + road.view;
   const across = value => utils.clamp(value - road.vw / 2, 0, road.pan);
   // The wide view: the left and the right edge of the picture, with this place in the middle.
@@ -92,12 +93,19 @@ async function ride() {
     const left = utils.clamp(middle - road.wide / 2, 0, road.long - road.wide);
     return [left, left + road.wide];
   };
+  // The last picture shows the whole jeep if it is not too long. A street is never wider than the picture, because a sky costs much memory.
+  const widest = all => Math.max(road.vw, Math.min(road.long, all && road.vw > road.vh ? 410 * road.u : Math.min(2.2 * road.vw, 240 * road.u)));
+  function widen() {
+    Object.assign(road, { wide: widest(road.fly), lift: road.fly ? 2 * LIFT : LIFT });
+    page.style.setProperty('--wide', `${road.wide}px`);
+    for (const w of worlds) w.a = w.b = NaN;
+  }
 
   function measure() {
     Object.assign(road, { u: jeep.offsetHeight / 100, vw: root.clientWidth, vh: innerHeight, long: jeep.offsetWidth });
     road.b = 1.3664 * Math.min(road.vw, road.vh);
     road.pan = road.long - road.vw;
-    road.wide = Math.max(road.vw, Math.min(road.long, 2.2 * road.vw, 240 * road.u));
+    widen();
     [road.sunX, road.sunSize] = road.vw > road.vh ? [0.84, 1] : [0.62, 1.8];
     const { left, width } = jeep.getBoundingClientRect();
     const zoom = width / road.long;
@@ -160,9 +168,13 @@ async function ride() {
     tour.add(trip, { turn: [0, 1], duration: 0.8 * vh, ease: 'inOut(2)' }, at)
       .add(trip, { deep: way, fare: way, duration: long, ease: 'inOut(1.3)' }, at + 0.7 * vh);
     at += 0.7 * vh + long;
-    // The fare stays with the driver. The visitor gets off where they got on: at the back, now at their own gate.
-    tour.add(trip, { deep: GATE, duration: 1.8 * vh, ease: 'inOut(1.7)' }, at + 0.5 * vh);
-    road.end = at += 2.5 * vh;
+    // The fare stays with the driver. The camera leaves through the windshield and flies through the gates, until the smallest gate is larger than the screen.
+    const size = 1.05 * Math.max(road.vw / PORCH[0], vh / PORCH[1]) / road.b / PAGE ** Math.min(book.length - 1.2, 2.75);
+    const right = Math.min(road.long, Math.max(widest(true), free.x + free.w + 8 * road.u));
+    tour.add(trip, { x: right - (widest(true) + road.vw) / 2, far: 1, duration: 1 }, at)
+      .add(free.world, { flood: 0, duration: 1 }, at)
+      .add(trip, { deep: cabin.depth - Math.log(size) / Math.log(HOLE), duration: 2.4 * vh, ease: 'in(1.3)' }, at + 0.4 * vh);
+    road.end = at += 3.1 * vh;
     page.style.height = `calc(100svh + ${at}px)`;
   }
 
@@ -223,10 +235,10 @@ async function ride() {
       const [loop, from] = [long / u + 30, w.id ? 288 - at : 0];
       belt(w, w.hump, loop, { lead: loop - 14, keys: () => move(from, from + loop, w.id === CLOTH ? '' : ' skewX(-24deg)') });
     }
-    const [last, all] = [decks.at(-1), book.length];
-    const size = d => (d.depth < 0 ? (Math.max(road.vw, road.vh * 1.1) / road.b) * nearer(1) : d === last ? PAGE ** Math.min(all - 1.2, 2.8) : 1);
+    const all = book.length;
+    const size = d => (d.depth < 0 ? (Math.max(road.vw, road.vh * 1.1) / road.b) * nearer(1) : d === cabin ? PAGE ** Math.min(all - 1.2, 2.8) : 1);
     for (const d of decks) belt(d, d.street, 62, { keys: () => Array.from({ length: 9 }, (_, i) => `scale(${size(d) * nearer(i / 8)})`) });
-    book.forEach(({ el }, i) => belt(last, el, LEAF * all, { lead: LEAF * (all - 1 - i), keys: () => Array.from({ length: 8 * all + 1 }, (_, k) => `scale(${k && PAGE ** (all - 1.2 - k / 8)})`) }));
+    book.forEach(({ el }, i) => belt(cabin, el, LEAF * all, { lead: LEAF * (all - 1 - i), keys: () => Array.from({ length: 8 * all + 1 }, (_, k) => `scale(${k && PAGE ** (all - 1.2 - k / 8)})`) }));
     for (const car of cars) if (car.id !== INK) belt(car, car.wheel, 48.38, { keys: () => ['rotate(0deg)', 'rotate(-360deg)'] });
     road.sync = true;
   }
@@ -236,7 +248,7 @@ async function ride() {
       const still = speed < 0.05;
       if ((owner.idle || still) && way.playState === 'running') way.pause();
       if (owner.idle) continue;
-      const place = (drive + lead) * 1000;
+      const place = (drive + lead - (owner === cabin ? road.lost : 0)) * 1000;
       if (owner.id === PRINT && owner.strips) way.effect.setKeyframes({ transform: keys(speed) });
       if (still) way.currentTime = place;
       else Object.assign(way, { playbackRate: speed, startTime: now - place / speed });
@@ -267,7 +279,7 @@ async function ride() {
       // On a very wide screen the jeep is taller, so the suns go up to make room.
       const y = sink - (road.dark || (w.id && w.up) ? 0 : Math.sin(Math.PI * road.far) * 60 * u) - Math.max(0, zoom - 0.64) * 40 * u * road.far;
       w.sun.style.transform = w.id
-        ? `translate3d(${grid(w, cam - w.at + x / zoom)}px, ${grid(w, (w.top + y - (1 - zoom) * (100 * u - LIFT * vh)) / zoom - w.top)}px, 0) scale(${size / zoom})`
+        ? `translate3d(${grid(w, cam - w.at + x / zoom)}px, ${grid(w, (w.top + y - (1 - zoom) * (100 * u - road.lift * vh)) / zoom - w.top)}px, 0) scale(${size / zoom})`
         : `translate3d(${x}px, ${y}px, 0) scale(${size})`;
       if (w.late !== late) w.dusk.style.opacity = 0.86 * (w.late = late) ** 1.7;
       if (w.id !== INK || w.twos === twos) continue;
@@ -344,6 +356,8 @@ async function ride() {
   function drive({ deltaTime, currentTime }) {
     const dt = Math.min(deltaTime, 250) / 1000;
     const { u, vw } = road;
+    const fly = trip.deep > trip.fare + 0.01;
+    if (fly !== road.fly) start(fly);
     let edges = away(trip.x + vw / 2).map((edge, i) => utils.lerp(trip.x + i * vw, edge, trip.far));
     if (road.follow) {
       const goal = road.chase === null ? edges : away(road.chase);
@@ -358,13 +372,12 @@ async function ride() {
     road.last = tour.currentTime;
     const boarding = road.last > free.stand;
     if (boarding !== road.boarding) root.classList.toggle('boarding', (road.boarding = boarding));
-    // At the end the jeep stops at a place where the frame of the windshield does not cut a name. speed / 2.6 = the way that it still rolls.
-    const parked = road.home && wrap((road.drive + road.speed / 2.6) / LEAF - 0.05, 1) < 0.28;
-    const want = road.braked || road.held || parked || !road.running ? 0 : CRUISE * (road.reached === hands.length - 1 ? 2.5 : 1) + gas * 0.55;
+    const want = road.braked || road.held || !road.running ? 0 : CRUISE * (road.reached === hands.length - 1 && !road.fly ? 2.5 : 1) + gas * 0.55;
     const before = road.speed;
     road.speed += (want - before) * (1 - Math.exp(-dt * (want > before ? 3 : road.braked ? 12 : 2.6)));
     Object.assign(road, { cam, view, far: (view - vw) / (road.wide - vw || 1) });
     road.drive += road.speed * dt;
+    if (road.fly) road.lost += road.speed * dt;
     road.twos = Math.floor(currentTime / 83);
 
     const loop = road.long / u + 30;
@@ -383,7 +396,7 @@ async function ride() {
     const lap = Math.floor(cam / u / 288);
     if (lap !== road.lap) for (const { el, far } of base.strips) el.style.left = `${(far ? lap : lap - (lap % 2)) * 288 * u}px`;
     road.lap = lap;
-    jeep.style.transform = `translate3d(${-cam * zoom}px, ${(zoom - 1) * LIFT * road.vh}px, 0) scale(${zoom})`;
+    jeep.style.transform = `translate3d(${-cam * zoom}px, ${(zoom - 1) * road.lift * road.vh}px, 0) scale(${zoom})`;
     pay.style.scale = 1 / zoom;
     note.style.transform = `translate3d(0, ${-Math.min(1, road.dark ? 1 : Math.max(road.sign, (1 - road.far) * 2)) * 45 * u}px, 0)`;
     dusk.style.transform = `translate3d(${cam}px, 0, 0)`;
@@ -406,6 +419,7 @@ async function ride() {
   const place = (x, y, size) => `translate3d(${(x + look.x * road.u) * size}px, ${(y + look.y * road.u) * size + look.low}px, 0) scale(${size})`;
   function enter(dt) {
     const { deep, fare } = trip;
+    const { fly } = road;
     const turn = utils.clamp(trip.turn * 1.002 - 0.001, 0, 1);
     if (turn !== road.turn) {
       // right and left = where the box ends on the screen, in halves of the screen. It grows and moves until it covers all of it.
@@ -416,17 +430,15 @@ async function ride() {
       const face = angle => `translateX(${x * half}px) scale(${size}) perspective(${far * half}px) translateZ(${-half}px) rotateY(${angle}deg) translateZ(${half}px)`;
       track.style.transform = turn === 1 ? 'scaleX(0)' : turn ? face(-90 * turn) : '';
       inside.style.transform = turn === 1 ? 'none' : turn ? face(90 - 90 * turn) : '';
-      root.classList.toggle('aboard', (road.aboard = turn === 1));
+      root.classList.toggle('aboard', (road.aboard = turn === 1 && !fly));
       road.turn = turn;
     }
-    for (const k of ['x', 'y']) look[k] += (look[k === 'x' ? 'toX' : 'toY'] - look[k]) * (1 - Math.exp(-dt * 5));
-    // Outside, the camera goes up a little. So the gate does not hide the sign of the jeep.
-    look.low = Math.max(0, -1 - deep) * 0.05 * road.b;
+    for (const k of ['x', 'y']) look[k] += ((fly ? 0 : look[k === 'x' ? 'toX' : 'toY']) - look[k]) * (1 - Math.exp(-dt * 5));
     let fresh = true;
     for (const d of layers) {
-      const [size, gone] = [nearer(deep - d.depth), past(...d.edges)];
+      const [size, gone] = [nearer(deep - d.depth), fly && d === cabin ? Infinity : past(...d.edges)];
       // The browser paints the decks before the turn, while they wait at the right of the screen. One new layer for each frame, or the page stops.
-      const shown = road.boarding && size > 0.06 && (d.shown || fresh);
+      const shown = road.boarding && !road.home && size > 0.06 && (d.shown || fresh) && (!fly || size < gone);
       fresh &&= !shown || d.shown;
       const part = size < 0.26 || size > gone * 1.2 ? 4 : size < 0.52 ? 2 : 1;
       // The browser keeps the scale of the first paint, and a big scale takes much memory. So a layer waits in its own size under the
@@ -436,23 +448,31 @@ async function ride() {
       if (part !== d.part) d.el.style.setProperty('--part', part);
       if (behind !== d.behind) d.el.classList.toggle('behind', behind);
       Object.assign(d, { shown, part, behind, size });
-      if (d.street) doze(d, !turn || behind);
+      if (d.street) doze(d, !turn || behind || fly);
       d.el.style.transform = behind ? 'none' : `${place(0, 0, size)} scale(${part})`;
     }
     if (!turn) return;
     pass(deep, fare);
-    arrive(deep, deep < fare - 0.01);
+    let small = 0;
     // The page that went past the visitor becomes the last page again. Four pages at a time are enough: each one costs much memory.
     book.forEach((page, i) => {
       const all = book.length;
-      const turns = road.drive / LEAF + all - 1 - i;
+      const turns = (road.drive - road.lost) / LEAF + all - 1 - i;
       const lap = Math.floor(turns / all);
       const away = all - 1.2 - wrap(turns, all);
-      const opacity = utils.clamp((3 - away) * 4, 0, 1);
+      const opacity = fly && away > 2.75 ? 0 : utils.clamp((3 - away) * 4, 0, 1);
+      if (opacity === 1) small = Math.max(small, away);
       if (lap !== page.lap) page.el.style.zIndex = 1e6 - lap * all - i;
       if (opacity !== page.opacity) Object.assign(page.el.style, { opacity, visibility: opacity ? '' : 'hidden' });
       Object.assign(page, { lap, opacity });
     });
+    // The whole jeep stands in the smallest gate, and it grows with that gate.
+    const gate = road.b * cabin.size * PAGE ** small;
+    look.low = fly ? PORCH[2] * gate : 0;
+    if (!fly) return;
+    const size = Math.min(1, 1.06 * gate * Math.max(PORCH[0] / road.vw, PORCH[1] / road.vh));
+    track.style.transform = size === 1 ? 'none' : `translate3d(${look.x * road.u * cabin.size}px, ${look.y * road.u * cabin.size}px, 0) scale(${size})`;
+    arrive(gate > Math.max(road.vw / PORCH[0], road.vh / PORCH[1]));
   }
 
   // The fare of the visitor goes from hand to hand, always just in front of the camera. The driver answers when it is there.
@@ -481,29 +501,52 @@ async function ride() {
     fee.style.transform = `${place(snap(x * b, cell), snap((y - Math.sin(Math.PI * t) * 0.13) * b, cell), nearer(deep - z))} scaleX(${Math.abs(Math.cos(3 * Math.PI * t))})`;
   }
 
-  // The end: the camera is out of the back door, the jeep stops at the gate of the visitor, and the friends wave.
+  // The end: the whole jeep drives by with everybody. The driver gives the change back, from hand to hand, and it buys the empty seat.
   const signs = $$('.signs a');
-  utils.set(signs, { y: '200%' });
-  const wave = createTimer({ duration: 1900, loop: true, autoplay: false, onLoop: () => decks.forEach(({ who, id }, i) => who && tilt(who.firstChild, i % 2 ? 9 : -9, id, i * 110)) });
-  function arrive(deep, out) {
-    const size = nearer(deep - GATE);
-    const near = road.off && out && size < past([0.33, 0.215]);
-    gate.classList.toggle('behind', !near);
-    gate.style.visibility = out ? 'visible' : '';
-    gate.style.transform = near ? place(0, -look.low / size, size) : 'none';
-    if (out !== road.off) {
-      inside.classList.toggle('outside', (road.off = out));
-      board();
-    }
-    const home = out && deep < -1.35;
+  utils.set(signs, { y: '-300%' });
+  const skies = cars.map(car => $$('.burst', car.id && car !== free ? car.el : $(car === free ? '.fiesta:not(.left)' : '.fiesta.left')));
+  const party = { round: 0 };
+  const cheer = () => cars.forEach(({ body, rider, id }, k) => {
+    const i = cars.length - 1 - k;
+    hop(body, 2.2, id, i * 130);
+    if (rider) tilt(rider, 14, id, i * 130 + 60);
+    if (!i) wag();
+    for (const n of [0, 1]) burst(skies[k][(party.round * 2 + k + n) % 4], id, i * 170 + n * 700);
+  });
+  // Paper springs open, print shoots out at an angle, cloth grows in whole stitches, ink moves on twos.
+  const burst = (el, id, delay) => {
+    waapi.animate(el, { opacity: [0, 1, 1, 1, 0], delay, duration: 2500, ease: id === INK || id === CLOTH ? 'steps(30)' : 'linear' });
+    waapi.animate(el, { scale: [0.08, 1], rotate: id === CLOTH ? '0deg' : [id === PRINT ? '-40deg' : '-90deg', '0deg'], delay, duration: 1100, ease: id === CLOTH ? 'steps(6)' : id === INK ? 'steps(13)' : id === PRINT ? 'out(5)' : spring({ bounce: 0.35, duration: 700 }) });
+  };
+  const wave = createTimer({ duration: 2600, loop: true, autoplay: false, onLoop: () => cheer(party.round++) });
+  let change;
+  function start(fly) {
+    Object.assign(road, { fly, turn: null });
+    inside.classList.toggle('open', fly);
+    root.classList.toggle('last', fly);
+    widen();
+    [road.chase, road.follow] = fly ? [0, away(0)] : [null, null];
+    if (!fly) arrive(false);
+  }
+  function arrive(home) {
     if (home === road.home) return;
     road.home = home;
+    root.classList.toggle('home', home);
     say();
-    animate(signs, { y: home ? 0 : '200%', duration: 260, delay: stagger(home ? 120 : 0), ease: home ? spring({ bounce: 0.45, duration: 620 }) : 'in(2)' });
-    wave[home ? 'restart' : 'pause']();
-    if (!home) return;
-    pluck(20, road.vw * 0.9);
-    lean(-15);
+    animate(signs, { y: home ? 0 : '-300%', duration: 300, delay: stagger(home ? 140 : 0), ease: home ? spring({ bounce: 0.4, duration: 640 }) : 'in(2)' });
+    change?.cancel();
+    wave.pause();
+    for (const w of streets) Object.assign(w, { l: 0, r: 0 });
+    for (const { coin } of cars) coin.style.visibility = 'hidden';
+    road.holder = null;
+    if (!home) return soak(!!you.value);
+    change = fare(cars[0].x + 40 * road.u, free.x + 30 * road.u, 760);
+    change.then(() => {
+      leave();
+      soak(true);
+      cheer(party.round = 0);
+      wave.restart();
+    });
   }
 
   // One cat follows the visitor from window to window. Each window draws it again.
@@ -534,10 +577,9 @@ async function ride() {
     }
   }
 
-  // The fare goes from hand to hand, from the free seat to the driver. In a long jeep it hurries to the last four hands.
-  function fare(from, beat) {
-    const hand = cars[0].x + 40 * road.u;
-    const hops = Math.max(2, Math.round((from - hand) / (56 * road.u)));
+  // The fare goes from hand to hand. In a long jeep it hurries to the last four hands.
+  function fare(from, to, beat) {
+    const hops = Math.max(2, Math.round(Math.abs(from - to) / (56 * road.u)));
     const quick = Math.max(0, hops - 4);
     const pass = { t: 0 };
     let last = 0;
@@ -545,7 +587,7 @@ async function ride() {
       t: Array.from({ length: hops }, (_, i) => ({ to: i + 1, duration: i < quick ? Math.min(beat, 1400 / quick) : beat, ease: 'inOut(1.4)' })),
       onUpdate() {
         const { u } = road;
-        const x = from + ((hand - from) * pass.t) / hops;
+        const x = from + ((to - from) * pass.t) / hops;
         const y = (50 - Math.abs(Math.sin(Math.PI * pass.t)) * 21) * u;
         road.chase = x;
         const holder = cars.find(car => x < car.x + car.w);
@@ -557,7 +599,7 @@ async function ride() {
           if (!here || (id === INK && coin.twos === road.twos)) continue;
           coin.twos = road.twos;
           const cell = id === CLOTH ? STITCH * u : 0.01;
-          const spin = id === CLOTH ? '' : id === PRINT ? 'skewX(-14deg) scaleX(1.2)' : `rotate(${-pass.t * 200}deg)`;
+          const spin = id === CLOTH ? '' : id === PRINT ? 'skewX(-14deg) scaleX(1.2)' : `rotate(${Math.sign(to - from) * pass.t * 200}deg)`;
           coin.style.transform = `translate(${snap(dx, cell)}px, ${snap(y, cell)}px) ${spin}`;
         }
         if (Math.floor(pass.t + 0.08) > last) {
@@ -590,7 +632,7 @@ async function ride() {
     root.classList.add('paid');
     if (road.running) return;
     road.running = true;
-    inside.hidden = false;
+    inside.hidden = $('.signs').hidden = false;
     animate(road, { sign: 0, duration: 900, ease: 'out(3)' });
     createTimer({ duration: 620, onComplete: () => lean(8) });
     puff(1);
@@ -599,7 +641,7 @@ async function ride() {
 
   function send(beat) {
     const over = new AbortController();
-    const coin = fare(free.x + 30 * road.u, beat);
+    const coin = fare(free.x + 30 * road.u, cars[0].x + 40 * road.u, beat);
     for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown', 'scroll']) {
       addEventListener(type, () => (type !== 'scroll' || scrollY > 4) && coin.complete(), { signal: over.signal });
     }
@@ -684,12 +726,14 @@ async function ride() {
   // The free seat gets its paint part by part, and the paint pushes the chalk street away.
   let wet = false;
   const you = $('.you');
-  const board = () => ($('.back b').textContent = (!road.off && you.value) || 'Usa na lang!');
   on(you, 'input', ({ target }) => {
-    board();
-    for (const el of $$('.mine p, .gate p')) sign(el, target.value || 'Ikaw');
-    if (wet === !!target.value) return;
-    wet = !wet;
+    $('.back b').textContent = target.value || 'Usa na lang!';
+    sign($('.page.mine p'), target.value || 'Ikaw');
+    soak(!!target.value);
+  });
+  function soak(paint) {
+    if (wet === paint) return;
+    wet = paint;
     inside.classList.toggle('wet', wet);
     road.hand = null;
     const now = wet;
@@ -702,9 +746,10 @@ async function ride() {
       parts[0].classList.toggle('wet', now);
       if (!now) return;
       letters((el, i, id) => hop(el, 5, id, i * 42));
-      tilt(free.rider, 16, '', 300);
+      wag();
     } });
-  });
+  }
+  const wag = () => waapi.animate('.fin', { rotate: ['0deg', '-26deg', '8deg', '-26deg', '8deg', '0deg'], duration: 1500, ease: 'inOut(2)' });
 
   // The button passes the fare: it scrolls through the jeep to the driver. The visitor can take over at any time.
   on(pay, 'click', () => {

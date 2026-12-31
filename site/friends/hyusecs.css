@@ -12,6 +12,7 @@
 #hyusecs .sun { border-radius: 0; background-color: #0000; background-image: url(parts/cloth-sun.png); }
 #hyusecs .far { --art: url(street/cloth-far.png); }
 #hyusecs .near { --art: url(street/cloth.png); }
+#hyusecs .burst { background-image: url(parts/burst-cloth.png); }
 #hyusecs .road { height: calc(13 * var(--u)); background: #232c26; }
 #hyusecs .lane { bottom: calc(1.75 * var(--u)); background: repeating-linear-gradient(90deg, #ffbd2e 0 calc(12 * var(--u)), #0000 0 calc(24 * var(--u))); }
 #hyusecs .hump { width: calc(14.25 * var(--u)); border: 0; background: url(parts/cloth-hump.png) 0 0 / 100% 100%; }
@@ -53,7 +54,7 @@
 .chart span { display: block; }
 .chart .best { color: #8ce99a; }
 .ring { position: absolute; inset: 0; background: url(friends/hyusecs-hoop.svg) 0 0 / 100% 100%; }
-.needle { position: absolute; left: 0; top: 0; width: calc(11.4 * var(--u)); height: calc(3.8 * var(--u)); background: url(friends/hyusecs-needle.svg) 0 0 / 100% 100%; transform-origin: 0 50%; will-change: transform; }
+.needle { position: absolute; left: 0; top: 0; width: calc(11.4 * var(--u)); height: calc(3.8 * var(--u)); background: url(friends/hyusecs-needle.svg) 0 0 / 100% 100%; transform-origin: 0 50%; will-change: var(--hint); }
 :root:not(.riding) .needle { left: 55%; top: 82%; }
 #hyusecs .view { inset: 0 calc(8 * var(--u)) calc(6.6 * var(--u)) calc(8 * var(--u)); border-radius: 0; box-shadow: none; }
 #hyusecs .walker { left: 33%; top: auto; bottom: 0; width: calc(11 * var(--u)); height: calc(7.6 * var(--u)); background-image: url(parts/cloth-cat.png); }

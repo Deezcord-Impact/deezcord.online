@@ -115,7 +115,7 @@ ${of('card', `<path d="${outline.load[0].d}" fill="${RED}"/><path d="M36 172H242
 pictures.fender = ['0 0 208 112', of('tin', '<path d="M8 104C8 -28 200 -28 200 104L180 100C180 2 28 2 28 100Z" fill="#dbe1e4"/>')];
 pictures.band = ['0 0 620 70', of('tin', `<path d="M0 2H620V66H0Z" fill="${TIN}"/>${of('worn', `<path d="M-20 5H640V63H-20Z" fill="${BLUE}"/><path d="M-20 10H640V15H-20ZM-20 53H640V58H-20Z" fill="${YELLOW}"/>`)}`)];
 pictures.frame = ['0 0 620 270', of('tin', `<path d="M0 0H620V264H0ZM42 30Q30 30 30 42V222Q30 234 42 234H578Q590 234 590 222V42Q590 30 578 30Z" fill="${TIN}" fill-rule="evenodd"/>`) + of('tin', nail(15, 16, 5) + nail(605, 16, 5) + nail(15, 248, 5) + nail(605, 248, 5))];
-pictures.seat = ['0 0 460 170', of('foam', `<path d="M10 180V60Q10 34 36 34H424Q450 34 450 60V180Z" fill="${RED}"/>`) + of('card', '<path d="M176 46 230 8 284 46" fill="none" stroke="#efe0bd" stroke-width="5"/>') + of('card', `<path d="M136 44H326V128H136Z" fill="${KRAFT}"/><text x="231" y="101" font-size="44" text-anchor="middle" fill="${NAVY}">Diri ka!</text>`) + of('tin', nail(150, 56, 5) + nail(312, 56, 5))];
+pictures.seat = ['0 0 460 170', of('foam', `<path d="M10 180V60Q10 34 36 34H424Q450 34 450 60V180Z" fill="${RED}"/>`) + '<path d="M98 58V170M186 58V170M274 58V170M362 58V170" stroke="#a8261f" stroke-width="6" stroke-linecap="round" opacity=".6"/>'];
 // The label itself is plain color from the page. This picture has only the tin that shows through it, the light and the dirt.
 pictures.label = ['0 0 620 256', `<filter id="skin" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".03 .045" numOctaves="4" seed="7" result="w"/><feColorMatrix in="w" values="0 0 0 0 .8  0 0 0 0 .83  0 0 0 0 .85  -16 0 0 0 3.9" result="tin"/><feTurbulence type="fractalNoise" baseFrequency=".009 .014" numOctaves="2" seed="4" result="d"/><feColorMatrix in="d" values="0 0 0 0 .1  0 0 0 0 .04  0 0 0 0 .12  0 .7 0 0 -.3" result="low"/><feColorMatrix in="d" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 .5 0 -.22" result="high"/><feMerge result="all"><feMergeNode in="low"/><feMergeNode in="high"/><feMergeNode in="tin"/></feMerge><feComposite in="all" in2="SourceAlpha" operator="in"/></filter><path d="M0 0H620V256H0Z" filter="url(#skin)"/>${of('tin', '<path d="M0 0H620V12H0ZM0 244H620V256H0Z" fill="#e4e9eb"/>')}`];
 
@@ -209,5 +209,60 @@ ${of('card', '<path d="M298 500H338V680H298Z" fill="#e9d6a8" opacity=".5"/>')}
 ${of('tin', `<path d="M196 520C196 420 236 392 318 392S440 420 440 520C400 536 372 508 318 508S236 536 196 520Z" fill="${RED}"/><path d="M262 512C262 470 374 470 374 512C346 504 290 504 262 512Z" fill="#7a1712"/><path d="M258 516Q318 496 378 516L378 526Q318 506 258 526Z" fill="${CREAM}"/><circle cx="318" cy="394" r="9" fill="${CREAM}"/>`)}
 ${of('peg', `<path d="M470 822L560 816 566 790 596 792 590 842 480 856Z" fill="${WOOD}"/><path d="M516 704C508 764 536 808 580 808S652 764 644 704C642 692 620 692 618 706 618 744 604 764 580 764S542 744 542 706C540 692 518 692 516 704Z" fill="${WOOD}"/>`)}
 ${sleeve('M432 780C446 812 466 834 500 838', 'M380 730H560V890H380Z')}`, 1.4, 40];
-const limb = 'M52 1220V150A56 56 0 1 1 108 150V1220Z';
-pictures.hand = ['0 0 160 1200', `${of('peg', `<path d="${limb}" fill="${WOOD}"/>`)}${of('peg', `<circle cx="122" cy="74" r="22" fill="${WOOD}"/>`)}${of('foam', `<path d="M42 176H118V216H42Z" fill="${RED}"/>`)}`, 2, 40];
+
+pictures['burst-toy'] = ['0 0 300 300', at(150, 150, `${of('card', `<path d="${star(140, 0.4, 12)}" fill="${YELLOW}"/>`)}${of('card', `<path d="${star(104, 0.44, 12)}" fill="${RED}"/>`, ' transform="rotate(15)"')}${of('card', `<path d="${star(66, 0.5, 12)}" fill="${CREAM}"/>`)}`) + cap(150, 150, 24, BLUE, CREAM, YELLOW), 1.5, 40];
+
+// The visitor: a sardine with a hat for each flavor. Its fin also holds the fare inside the jeep.
+const torso = 'M120 72C156 72 181 98 189 140C197 178 203 214 200 254C198 290 190 322 182 352L176 400H76L70 352C56 322 44 290 41 254C38 214 42 178 50 140C59 98 84 72 120 72Z';
+const head = 'M120 69C158 69 184 97 192 140C195 152 197 164 198 176C188 210 160 235 121 236C85 236 54 214 42 180C42 166 45 153 48 140C57 97 82 69 120 69Z';
+const grin = 'M60 174C90 191 134 188 163 163C166 196 143 219 113 219C85 219 64 202 60 174Z';
+const lip = 'M43 172C48 177 54 178 60 174C64 202 85 219 113 219C143 219 166 196 163 163C176 178 172 210 148 230C140 234 131 236 121 236C85 236 54 214 42 180Z';
+const wing = 'M88 146C54 140 20 120 8 97C4 87 10 78 23 80C10 69 4 53 10 45C16 37 28 41 35 48C26 33 26 17 34 11C42 7 52 17 57 30C58 15 66 6 74 8C84 10 85 26 85 44C86 78 95 104 107 129C111 142 100 150 88 146Z';
+const paw = 'M221 304C228 318 225 334 210 334H112C100 334 94 327 103 320C89 321 83 311 92 305C100 301 108 303 114 307C102 296 100 285 110 281C120 279 128 286 133 294C130 281 134 271 144 272C156 275 167 284 182 289C200 292 214 290 221 304Z';
+const rays = (x, y, turns, w) => at(x, y, `<g fill="${RED}">${turns.map(a => `<path d="M0 0L150 ${-w}V${w}Z" transform="rotate(${a})"/>`).join('')}</g>`);
+const plate = (id, d, color, print = '') => of('tin', `<path d="${d}" fill="${TIN}" stroke="${TIN}" stroke-width="6" stroke-linejoin="round"/><clipPath id="${id}"><path d="${d}"/></clipPath>${of('worn', `<g clip-path="url(#${id})"><path d="${d}" fill="${color}"/>${print}</g>`)}`);
+const eye = (x, y, k, look) => at(x, y, `${of('tin', `<path d="${crown(30, 19)}" fill="#dfe5e8"/>`)}<circle r="26" fill="#8f9aa0"/><circle r="24" fill="#fffdf6"/><path d="M-24 0A24 24 0 0 1 17-17A28 28 0 0 0-24 0Z" fill="${NAVY}" opacity=".22"/>${at(look, 1, `${of('card', `<circle r="15" fill="${NAVY}"/>`)}<circle cx="-5" cy="-5.500" r="5.500" fill="#fff"/><circle cx="6" cy="6" r="2.500" fill="#fff"/>`)}`, ` scale(${k})`);
+pictures.fish = ['0 0 240 385', `
+${plate('dorsal', 'M180 108C206 114 226 146 229 184C221 182 216 185 213 192C218 198 221 208 220 217C211 213 203 217 198 226L184 230Z', YELLOW, rays(160, 100, [30, 46, 62], 14))}
+${plate('sleeve', 'M182 232C207 228 227 266 225 312C223 332 197 332 197 314C199 288 194 266 180 254Z', BLUE)}
+${plate('torso', torso, BLUE, `<path d="${[208, 233, 258].map(y => `M212 ${y - 8}Q180 ${y + 24} 138 ${y + 4}`).join('')}M34 236Q46 252 60 246M34 264Q46 280 60 274" class="o" stroke-width="11"/>`)}
+${of('foam', '<path d="M58 206H132C140 246 136 300 120 352V400H82V352C64 300 54 250 58 206Z" fill="#fff6e2"/>')}
+<g transform="rotate(-5 120 110)">${plate('head', head, BLUE, '<path d="M187 158C188 186 176 206 158 222" class="o" stroke-width="8"/>')}
+<clipPath id="grin"><path d="${grin}"/></clipPath><g clip-path="url(#grin)"><path d="${grin}" fill="#3f0b18"/><path d="${grin}" fill="#7a1a2a" transform="translate(3 9)"/>${of('foam', '<path d="M76 218C78 198 100 194 110 203C120 194 142 196 144 218L110 238Z" fill="#ff7bb0"/>')}${of('card', '<path d="M84 174L102 176 101 194Q100 197 96 197L89 196Q85 195 85 191Z" fill="#fffdf6"/>')}</g>
+<path d="M60 174C90 191 134 188 163 163" fill="none" stroke="#dfe5e8" stroke-width="3"/>${of('card', `<path d="${lip}" fill="${CREAM}"/>`)}
+${eye(86, 134, 0.93, 5)}${eye(147, 134, 1.03, -5)}
+${at(147, 134, `${of('tin', `<path d="M-32-13A34.500 34.500 0 0 1 32-13Q0-23-32-13Z" fill="${BLUE}"/>`)}<path d="M-30-13Q0-23 30-13" class="o" stroke-width="3.500"/>`, ' rotate(6)')}
+<g fill="${NAVY}"><ellipse cx="103" cy="173" rx="3.500" ry="2.500"/><ellipse cx="118" cy="173" rx="3.500" ry="2.500"/></g></g>
+${plate('paw', paw, YELLOW, rays(206, 318, [178, 190, 202, 214], 9))}
+${of('tin', nail(52, 205) + nail(207, 316) + nail(58, 186, 4) + nail(175, 173, 4) + nail(128, 250, 3.5))}`, 2, 40];
+pictures.fin = ['0 0 120 160', plate('wing', wing, YELLOW, rays(96, 136, [204, 224, 243, 259], 13.5)) + of('tin', `<path d="M66 106H120V160H66Z" fill="none"/>${nail(96, 136, 6.5)}`), 2, 40];
+
+const [GREEN, LEAF] = ['#3c8d5a', '#5fae5b'];
+const brim = (top, low, fill) => `<path d="M-57 ${top}Q0 ${top + 22} 57 ${top}L56 ${low}Q0 ${low + 22}-56 ${low}Z" fill="${fill}"/>`;
+const both = body => `${body}<g transform="scale(-1 1)">${body}</g>`;
+const shine = (d, w = 4) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" opacity=".6"/>`;
+const hats = [
+  `${of('tin', `<path d="M-6-80C-34-92-70-74-70-44C-70-20-40-8 0-8C42-8 70-18 70-46C70-78 28-92-6-80Z" fill="${RED}"/><path d="M-12-78C-38-64-48-36-40-14M-4-78C-6-50-2-28 0-8M6-78C34-66 48-44 42-14" fill="none" stroke="#8c1f1a" stroke-width="5" stroke-linecap="round" opacity=".55"/>`)}${of('foam', brim(-20, -4, '#b52a22'))}${shine('M-56-46C-54-60-46-70-34-74', 7)}
+${of('tin', `<path d="M-4-84C8-98 18-90 30-92C24-82 38-74 48-60C34-64 24-68 16-70C14-60 10-52 4-44C-2-54-6-62-8-70C-20-68-34-62-44-54C-38-70-28-78-18-80C-26-84-32-90-34-98C-22-96-12-92-4-84Z" fill="${GREEN}"/><path d="M-2-80C-2-90 4-97 14-99" fill="none" stroke="${GREEN}" stroke-width="9" stroke-linecap="round"/>`)}`,
+  `${of('tin', both(`<path d="M-38-16C-58-14-73-34-72-60C-71-78-64-91-52-100C-57-88-57-79-53-71C-50-61-46-55-36-53Z" fill="${RED}"/>`))}${both(shine('M-65-54C-66-65-64-74-60-81'))}${of('tin', both(`<path d="M-30-60C-38-58-44-58-52-63C-49-55-50-50-56-45C-50-42-50-36-54-28C-49-26-46-20-46-10H-30Z" fill="${LEAF}"/>`))}
+${of('tin', `<path d="M-49-8C-53-56-30-80 0-80S53-56 49-8Q0 12-49-8Z" fill="#dfe5e8"/><path d="M-9-80H9L11 0H-11Z" fill="${YELLOW}"/>`)}${of('tin', brim(-22, -6, YELLOW))}${of('tin', nail(-40, -8, 4.5) + nail(0, 0, 4.5) + nail(40, -8, 4.5))}`,
+  `${of('foam', '<path d="M-57-12C-60-60-32-84 0-84S60-60 57-12Q0 8-57-12Z" fill="#8a5532"/>')}<path d="M-20-76C-36-62-44-44-46-26M-8-80C-20-62-26-42-26-20M8-80C20-62 26-42 28-22M20-76C36-62 44-46 46-28" fill="none" stroke="#d8ab6c" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+${of('card', '<path d="M-4-80C-8-91-18-97-30-96M0-80C-2-91-6-96-10-101M2-80C4-91 10-98 18-100M6-80C10-89 20-95 32-92" fill="none" stroke="#b98d57" stroke-width="5" stroke-linecap="round"/>')}<g fill="#2b1710"><ellipse cx="-16" cy="-52" rx="7.500" ry="8.500"/><ellipse cx="16" cy="-52" rx="7.500" ry="8.500"/><ellipse cy="-33" rx="6.500" ry="7.500"/></g>
+${of('card', '<path d="M-59-26Q0-2 59-26L58-12Q51-9 47-8V-3C47 6 33 6 33-3Q33-5 30-4L21-2V5C21 15 5 15 5 5Q5 1 0 1Q-10 1-15 0V3C-15 13-31 13-31 3Q-31-3-35-4Q-48-7-58-12Z" fill="#fffdf6"/>')}`,
+  `${of('tin', '<ellipse cy="-14" rx="70" ry="28" fill="#3c8d3f"/><ellipse cy="-15" rx="64" ry="24" fill="#ffeeb8"/>')}${of('card', `<g transform="translate(0 -15) scale(1 .38)" fill="#f59b23">${Array.from({ length: 12 }, (_, i) => `<path d="M0-12L-13-54Q0-64 13-54Z" transform="rotate(${15 + 30 * i})"/>`).join('')}</g>`)}
+${of('foam', '<path d="M-36-24C-42-62-22-82 0-82S42-62 36-24Q0-10-36-24Z" fill="#55a94e"/>')}${of('card', `<path d="M-38-38Q0-24 38-38L36-23Q0-9-36-23Z" fill="${RED}"/>`)}
+${of('tin', `<path d="M4-80C12-100 38-106 56-92C42-78 20-72 4-80Z" fill="${LEAF}"/><path d="M-2-78C-2-86 0-92 4-96" fill="none" stroke="#6b4324" stroke-width="7" stroke-linecap="round"/>`)}<path d="M10-82C24-88 36-92 50-92" class="o" stroke-width="2.500"/>`,
+  `${of('tin', `<ellipse cy="-8" rx="70" ry="21" fill="#fffdf6"/><ellipse cy="-9" rx="63" ry="16.500" fill="${BLUE}"/><ellipse cy="-9" rx="58" ry="14" fill="#fffdf6"/>`)}<ellipse cy="-8" rx="52" ry="11.500" fill="#3a1d14"/><path d="M-44-5Q-34 0-22 1" fill="none" stroke="#c98a5a" stroke-width="3" stroke-linecap="round"/>
+${of('tin', `<path d="M-29-14V-56C-29-70-14-70-13-82H13C14-70 29-70 29-56V-14Q0 0-29-14Z" fill="#54291a"/><path d="M-15-102H15V-82H-15Z" fill="${RED}"/>`)}${of('card', `<path d="M-29-52Q0-40 29-52V-24Q0-12-29-24Z" fill="${YELLOW}"/>${at(0, -31, `<path d="${star(11)}" fill="${RED}"/>`)}`)}${shine('M-20-60C-20-66-14-68-10-72')}`,
+  `${of('tin', '<path d="M-10-84C-42-86-60-60-60-34C-60-16-66-4-73 4C-60 12-42 4-38-12C-34-42-18-62 2-68ZM10-84C42-86 60-60 60-36C60-20 66-14 72-16C68 0 46 4 40-12C34-42 18-62-2-68Z" fill="#f3b51f"/>')}${of('tin', '<path d="M60-22C61-15 66-12 72-16C70-6 62-2 54-4C58-10 60-16 60-22Z" fill="#fff3cf"/>')}
+${of('tin', '<path d="M-13-86C-34-58-38-20-28 0C-16 14 12 14 26-2C38-24 32-58 13-86Z" fill="#ffd23a"/>')}${of('foam', '<path d="M-13-82C-15-92-9-102 2-104L13-96C8-92 11-88 13-82Q0-74-13-82Z" fill="#a87a2a"/>')}
+<path d="M-5-72C-14-48-14-24-9-2M9-74C16-50 18-26 13-6" fill="none" stroke="#d99a14" stroke-width="4" stroke-linecap="round"/><g fill="#7a4a1c"><ellipse cx="-22" cy="-26" rx="3" ry="6"/><ellipse cx="4" cy="-40" rx="3" ry="4.500"/><ellipse cx="-50" cy="-34" rx="3" ry="6"/><ellipse cx="50" cy="-40" rx="3" ry="5"/></g>`,
+  `${of('tin', `<path d="M42-22C36-52 46-74 66-88C76-66 72-42 56-18Z" fill="${GREEN}"/>`)}<path d="M52-28C54-48 58-62 65-78" class="o" stroke-width="2.500"/>${of('foam', '<path d="M-54-10C-58-42-52-52-40-54C-34-74-20-79 0-79S34-74 40-54C52-52 58-42 54-10Q0 14-54-10Z" fill="#d9760a"/>')}
+${of('tin', [[-65, 1, 23.5, 3, 12], [-40, 2, 23.5, 0, 4], [-15.5, 2, 23.5, 0.3, 0]].flatMap(([y, k, gap, sag, turn]) => Array.from({ length: k * 2 + 1 }, (_, i) => i - k).map(i => `<path d="M-9-9H9V9H-9Z" transform="translate(${n(i * gap)} ${n(y + i * i * sag)}) rotate(${i * turn})" fill="#ffb92b" stroke="#ffb92b" stroke-width="2" stroke-linejoin="round"/>`)).join(''))}
+${of('tin', brim(-13, 0, '#ef6f2a'))}`,
+  `${of('card', '<path d="M-56-8C-74-44-32-54-15-71C-8-78-8-83-10-90L8-92C8-83 9-78 16-71C34-54 74-44 56-8Q0 14-56-8Z" fill="#fbf4ea"/>')}<path d="M-5-82C-30-60-52-42-42-6M-2-82C-14-56-18-28-14 4M3-82C14-56 18-28 14 4M6-82C32-60 52-42 42-6" fill="none" stroke="#b0508c" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+${of('foam', brim(-20, -4, '#c45fa0'))}${cap(0, 0, 15, RED, CREAM, YELLOW)}${of('tin', `<path d="M-3-88C-6-99 4-104 24-101C14-96 10-92 7-84Z" fill="${LEAF}"/>`)}`,
+];
+pictures.hats = ['0 0 1280 130', hats.map((hat, i) => at(160 * i + 81, 106, hat, ' rotate(-5)')).join(''), 1.5, 40];
+pictures.hand = ['0 0 160 1200', `${plate('arm', 'M58 1220V252Q58 178 98 178T138 252V1220Z', BLUE, `<path d="${Array.from({ length: 14 }, (_, i) => `M48 ${300 + i * 66}Q98 ${336 + i * 66} 148 ${300 + i * 66}`).join('')}" class="o" stroke-width="13"/>`)}
+<g transform="translate(0 8) scale(1.3)">${plate('palm', wing, YELLOW, rays(96, 136, [204, 224, 243, 259], 13.5))}${of('tin', nail(96, 136, 6.5))}</g>`, 2, 40];
