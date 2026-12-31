@@ -1,0 +1,29 @@
+name: Deploy the landing page
+
+on:
+  push:
+    branches: [main]
+    paths: [README.md, 'site/**', .github/scripts/build_site.py, .github/workflows/deploy.yml]
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 .github/scripts/build_site.py
+      - uses: actions/upload-pages-artifact@v5
+      - id: deployment
+        uses: actions/deploy-pages@v5

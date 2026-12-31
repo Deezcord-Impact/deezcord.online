@@ -15,6 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 .github/scripts/check_sites.py
+      - run: python3 .github/scripts/test_build_site.py
       - run: bash .github/scripts/add_dns.sh --check
 
   watermark:

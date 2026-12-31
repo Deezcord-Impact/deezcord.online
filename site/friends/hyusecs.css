@@ -1,0 +1,89 @@
+/* Hyuse: a cross-stitch. Each square of the contribution graph is a stitch, and the needle sews Brands Hatch.
+   The pictures have one pixel for each stitch. cloth.png lies on top and makes two threads of each pixel. */
+#hyusecs {
+  --c: min((var(--bay) - 24 * var(--u)) / 32, (14 * var(--u) - 44px) / 7);
+  --mesh: url(parts/cloth.png);
+  --fine: var(--mesh) 0 0 / calc(4.8 * var(--u)) calc(4.8 * var(--u)), #141c17;
+  --hem: repeating-linear-gradient(90deg, #39d353 0 calc(.4 * var(--u)), #0e7a34 0 calc(.55 * var(--u)));
+}
+#hyusecs .world { display: block; }
+#hyusecs :is(.sky, .dusk) { background: #141c17; }
+#hyusecs :is(.sun, .strip, .hump, .circuit, .heat, .cars, .days) { image-rendering: pixelated; }
+#hyusecs .sun { border-radius: 0; background-color: #0000; background-image: url(parts/cloth-sun.png); }
+#hyusecs .far { --art: url(street/cloth-far.png); }
+#hyusecs .near { --art: url(street/cloth.png); }
+#hyusecs .burst { background-image: url(parts/burst-cloth.png); }
+#hyusecs .road { height: calc(13 * var(--u)); background: #232c26; }
+#hyusecs .lane { bottom: calc(1.75 * var(--u)); background: repeating-linear-gradient(90deg, #ffbd2e 0 calc(12 * var(--u)), #0000 0 calc(24 * var(--u))); }
+#hyusecs .hump { width: calc(14.25 * var(--u)); border: 0; background: url(parts/cloth-hump.png) 0 0 / 100% 100%; }
+#hyusecs .shadow { background: #0009; }
+.cloth { position: absolute; inset: var(--over) var(--side) calc(-44 * var(--u)); background: var(--mesh) calc(-1 * var(--side)) calc(-1 * var(--over)) / calc(6 * var(--u)) calc(6 * var(--u)); }
+#hyusecs .edge { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 60'%3E%3Cpath d='M0 0H36V60H0Z' fill='%23141c17'/%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M30-15 6 0 30 15 6 30 30 45 6 60' stroke='%23a89f8a' stroke-width='5'/%3E%3Cpath d='M30-15 6 0M30 15 6 30M30 45 6 60' stroke='%23f6efe0' stroke-width='5'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% calc(6 * var(--u)); }
+.part.hyusecs > * { image-rendering: pixelated; }
+.part.hyusecs .windows { background-image: url(parts/windows-cloth.png); }
+.part.hyusecs .hull { background-image: url(parts/hull-cloth.png); }
+.part.hyusecs > *::after { content: ""; position: absolute; inset: 0; background: url(parts/cloth.png) 0 0 / 5% 5%; mask: 0 0 / 100% 100%; mask-image: url(parts/windows-cloth.png); image-rendering: auto; }
+.part.hyusecs .hull::after { mask-image: url(parts/hull-cloth.png); }
+.who.hyusecs > i { background-image: url(friends/hyusecs-seat.png); }
+.page.hyusecs { image-rendering: pixelated; background-image: url(parts/page-cloth.png); }
+.page.hyusecs::after { content: ""; position: absolute; inset: 0; background: url(parts/cloth.png) 0 0 / 5% 5%; mask: url(parts/page-cloth.png) 0 0 / 100% 100%; image-rendering: auto; }
+.page.hyusecs p { font: calc(.09 * var(--b))/.7 Stitch, monospace; color: #0e7a34; }
+#hyusecs .letter { rotate: none; background-image: url(parts/cloth-name.png); }
+#hyusecs .coin, .coin.hyusecs { border: 0; background: url(parts/cloth-coin.png) 0 0 / 100% 100%; box-shadow: none; font-size: 0; }
+.shout { position: absolute; left: calc(100% - 55.4 * var(--u)); top: calc(-15.2 * var(--u)); width: calc(80 * var(--u)); height: calc(52 * var(--u)); fill: none; stroke: #ffbd2e; stroke-width: .9; stroke-linecap: round; stroke-dasharray: 1.9 1.8; }
+.shout path:nth-child(n + 4) { opacity: 0; }
+.mic { right: calc(9.4 * var(--u)); top: calc(6.6 * var(--u)); width: calc(12 * var(--u)); height: calc(21.6 * var(--u)); background: url(parts/cloth-mic.png) 0 0 / 100% 100%; transform-origin: 50% 100%; }
+.level { position: absolute; left: 25%; bottom: 11.1%; width: 50%; height: calc(4.8 * var(--u)); background: var(--mesh) 0 100% / calc(4.8 * var(--u)) calc(4.8 * var(--u)), repeating-linear-gradient(90deg, #39d353 0 calc(.6 * var(--u)), #0e4429 0 calc(1.2 * var(--u))); }
+
+#hyusecs .body::before { top: calc(28.4 * var(--u)); height: calc(7.2 * var(--u)); border: 0; background: var(--hem) 0 0 / 100% calc(1 * var(--u)) no-repeat, var(--fine); }
+#hyusecs .sign { display: flex; gap: calc(1.8 * var(--u)); left: calc(2.8 * var(--u)); right: calc(1.6 * var(--u)); top: calc(29.7 * var(--u)); max-width: none; color: #39d353; font: calc(5.4 * var(--u))/1.15 Stitch, monospace; text-shadow: none; }
+#hyusecs .sign::after { content: ""; flex: 1; margin-top: calc(.4 * var(--u)); height: calc(4.2 * var(--u)); background: url(friends/hyusecs-band.png) 100% 0 / auto 100% repeat-x; }
+#hyusecs .lamps { display: none; }
+#hyusecs .window { top: calc(35.4 * var(--u)); height: calc(34.8 * var(--u)); background: var(--fine); }
+#hyusecs .window::before { display: none; }
+.circuit, .chart { position: absolute; inset: 8% 5.6%; }
+.circuit { background: url(friends/hyusecs-track.png) 0 0 / 100% 100%; }
+.circuit svg { display: none; }
+.circuit canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.circuit .heat { background: url(friends/hyusecs-lap.png) 0 0 / 100% 100%; }
+.riding .circuit .heat { background: none; }
+.circuit::after { content: ""; position: absolute; inset: 0; background: var(--mesh) 0 0 / calc(100% / 6) calc(100% / 3.75); }
+.chart { font: calc(3.6 * var(--u))/1 Stitch, monospace; }
+.chart b { position: absolute; left: 53.5%; top: 21%; width: 6em; color: #f6efe0; font-weight: 400; }
+.chart p { position: absolute; left: 53.5%; top: 47%; color: #ffbd2e; font-size: .8em; line-height: 1.15; }
+.chart span { display: block; }
+.chart .best { color: #8ce99a; }
+.ring { position: absolute; inset: 0; background: url(friends/hyusecs-hoop.svg) 0 0 / 100% 100%; }
+.needle { position: absolute; left: 0; top: 0; width: calc(11.4 * var(--u)); height: calc(3.8 * var(--u)); background: url(friends/hyusecs-needle.svg) 0 0 / 100% 100%; transform-origin: 0 50%; will-change: var(--hint); }
+:root:not(.riding) .needle { left: 55%; top: 82%; }
+#hyusecs .view { inset: 0 calc(8 * var(--u)) calc(6.6 * var(--u)) calc(8 * var(--u)); border-radius: 0; box-shadow: none; }
+#hyusecs .walker { left: 33%; top: auto; bottom: 0; width: calc(11 * var(--u)); height: calc(7.6 * var(--u)); background-image: url(parts/cloth-cat.png); }
+
+#hyusecs .panel { top: calc(70.2 * var(--u)); height: calc(15.8 * var(--u)); padding: calc(.3 * var(--u)) calc(2.4 * var(--u)) 0 calc(21.6 * var(--u)); border: 0; background: var(--hem) 0 100% / 100% calc(1 * var(--u)) no-repeat, var(--fine); color: #f6efe0; font-family: Mono, monospace; }
+#hyusecs .panel::before { display: none; }
+#hyusecs .panel p { position: absolute; left: calc(2.2 * var(--u)); top: calc(.2 * var(--u)); width: calc(19 * var(--u)); font-size: max(calc(1.6 * var(--u)), 13px); }
+#hyusecs h2 { position: relative; width: calc(32 * var(--c)); height: calc(7 * var(--c)); padding-left: var(--c); font: calc(9 * var(--c))/calc(var(--c)) Stitch, monospace; }
+.squares { position: relative; top: calc(-2 * var(--c)); display: block; white-space: pre; word-spacing: calc(-2 * var(--c)); color: #39d353; }
+.days { position: absolute; inset: 0; width: 100%; height: 100%; }
+#hyusecs h2::after { content: ""; position: absolute; inset: 0; }
+.riding #hyusecs h2::after { background: var(--mesh) 0 0 / calc(8 * var(--c)) calc(8 * var(--c)); }
+.riding .squares { visibility: hidden; }
+#hyusecs .off { display: grid; margin-top: calc(.8 * var(--u)); padding: 0 1.1em; background: linear-gradient(90deg, #0e7a34 0 3px, #0000 0) 5px 5px / calc(100% - 13px) calc(100% - 10px) no-repeat, repeating-linear-gradient(#0000 0 2px, #1c2a2114 0 3px), #f6efe0; color: #12251a; }
+#hyusecs .off:hover, #hyusecs .off:focus-visible { background-color: #ffbd2e; }
+#hyusecs .axle { right: auto; left: calc(2.4 * var(--u)); background: none; border: 0; box-shadow: none; }
+#hyusecs .axle::before { display: none; }
+#hyusecs .wheel { width: calc(17 * var(--u)); height: calc(17 * var(--u)); top: calc(-.4 * var(--u)); margin-left: calc(-8.5 * var(--u)); background: url(friends/hyusecs-button.svg) 0 0 / 100%; }
+
+@media (max-aspect-ratio: 1/1) {
+  .mic { right: calc(var(--bay) / 2 - 6 * var(--u)); scale: 1.6; }
+  .shout { left: calc(50% - 40 * var(--u)); top: calc(-25.5 * var(--u)); scale: 1.6; }
+}
+@media (max-width: 599px) and (max-aspect-ratio: 1/1) {
+  #hyusecs .panel p { left: calc(1.6 * var(--u)); width: calc(20.4 * var(--u)); line-height: 1.15; letter-spacing: -.06em; }
+  #hyusecs .off { margin-top: calc(.4 * var(--u)); }
+  #hyusecs .off span { max-width: 9.6em; font-size: 13px; line-height: 1.1; }
+}
+@media (max-height: 700px) and (min-aspect-ratio: 1/1) {
+  #hyusecs .off span::before { content: none; }
+  #hyusecs .panel p { letter-spacing: -.05em; }
+}
