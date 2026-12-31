@@ -63,7 +63,7 @@
 .riding #aguynamedkent7 .off { transition: scale .16s cubic-bezier(.23, 1, .32, 1); }
 .riding #aguynamedkent7 .off:active { scale: .97; }
 
-#aguynamedkent7 .visor { transform-origin: 90.3% calc(49.2 * var(--u)); }
+#aguynamedkent7 .visor { transform-origin: 50% calc(52 * var(--u)) calc(-16 * var(--u)); }
 #aguynamedkent7 .sign { z-index: 4; left: 24%; top: calc(37.9 * var(--u)); color: #f7f1e1; font: calc(2.9 * var(--u))/calc(4.4 * var(--u)) Wide; letter-spacing: -.04em; text-shadow: none; transform: rotate(1.4deg) skewX(-8deg); }
 #aguynamedkent7 .hud { position: absolute; left: 24%; top: calc(44.6 * var(--u)); width: 46%; color: #fff; font-size: max(calc(1.7 * var(--u)), 13px); line-height: 1.15; }
 #aguynamedkent7 .turn { display: grid; grid-template: auto auto / auto 1fr; align-items: center; column-gap: calc(1 * var(--u)); }
@@ -78,7 +78,7 @@
 #aguynamedkent7 .leg, #aguynamedkent7 .pit, #aguynamedkent7 .post, #aguynamedkent7 .gust { position: absolute; }
 #aguynamedkent7 .leg { left: calc(-42.8 * var(--u)); top: calc(88.2 * var(--u)); width: calc(73.8 * var(--u)); height: calc(4.4 * var(--u)); background: linear-gradient(#f7f1e1 12%, #0d1f18 0 40%, #ffd119 0 60%, #0d1f18 0 88%, #f7f1e1 0); transform-origin: 100%; }
 #aguynamedkent7 .leg.up { top: calc(30 * var(--u)); width: calc(4.4 * var(--u)); height: calc(58.2 * var(--u)); background: linear-gradient(90deg, #f7f1e1 12%, #0d1f18 0 40%, #ffd119 0 60%, #0d1f18 0 88%, #f7f1e1 0); transform-origin: 50% 100%; }
-#aguynamedkent7 .pit { left: calc(28 * var(--u)); top: calc(87.2 * var(--u)); width: calc(6.4 * var(--u)); height: calc(6.4 * var(--u)); border-radius: 50%; background: radial-gradient(#ffd119 34%, #0d1f18 38% 58%, #f7f1e1 62%); }
+#aguynamedkent7 .pit { left: calc(26.8 * var(--u)); top: calc(86 * var(--u)); width: calc(8.8 * var(--u)); height: calc(8.8 * var(--u)); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 88'%3E%3Cpath d='M12 44L76 14Q60 44 76 74Z' fill='%23ffd119' stroke='%23f7f1e1' stroke-width='20' stroke-linejoin='round'/%3E%3Cpath d='M12 44L76 14Q60 44 76 74Z' fill='%23ffd119' stroke='%230d1f18' stroke-width='9' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0 / 100%; }
 #aguynamedkent7 .post { left: calc(-48.2 * var(--u)); top: calc(6 * var(--u)); width: max-content; color: #0d1f18; font: max(calc(1.7 * var(--u)), 13px)/1.2 Mona; }
 #aguynamedkent7 .post svg { display: block; width: calc(11 * var(--u)); margin: calc(.8 * var(--u)) 0 0 calc(2.1 * var(--u)); font-family: Wide; }
 #aguynamedkent7 .post p { padding: calc(.9 * var(--u)); border-radius: calc(1.4 * var(--u)); background: #0d1f18; color: #f7f1e1; white-space: nowrap; }
