@@ -93,7 +93,7 @@ async function ride() {
     Object.assign(road, { u: jeep.offsetHeight / 100, vw: root.clientWidth, vh: innerHeight, long: jeep.offsetWidth });
     road.pan = road.long - road.vw;
     road.wide = Math.max(road.vw, Math.min(road.long, 2.2 * road.vw, 240 * road.u));
-    road.sunX = road.vw > road.vh ? 0.84 : 0.62;
+    [road.sunX, road.sunSize] = road.vw > road.vh ? [0.84, 1] : [0.62, 1.8];
     const { left, width } = jeep.getBoundingClientRect();
     const zoom = width / road.long;
     for (const car of cars) {
@@ -253,7 +253,7 @@ async function ride() {
     for (const w of worlds) {
       if (doze(w, road.aboard || (cover && w !== cover) || w.at + w.b < cam || w.at + w.a > cam + view)) continue;
       const sink = late * vh * 0.58;
-      const size = utils.lerp(1, 1.25 * zoom, road.far);
+      const size = utils.lerp(1, road.sunSize * zoom, road.far);
       const x = utils.lerp(vw * road.sunX, (Math.max(w.at, 0) + (w.id ? w.w : 56 * u) / 2 - cam) * zoom - 11 * u * size, road.far);
       // On a very wide screen the jeep is taller, so the suns go up to make room.
       const y = sink - (road.dark || (w.id && w.up) ? 0 : Math.sin(Math.PI * road.far) * 60 * u) - Math.max(0, zoom - 0.64) * 40 * u * road.far;
