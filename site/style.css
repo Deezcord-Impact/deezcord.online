@@ -25,6 +25,8 @@
   --cream: #fffaf0;
   --cyan: #35d0f5;
 }
+/* The paint of the visitor. main.js changes it when they type a name. */
+:root { --taste: 0; --ground: #b3261d; --burst: #f7c52b; --chars: 4; }
 
 * { box-sizing: border-box; margin: 0; }
 html { background: #57496f; scrollbar-color: var(--yellow) #57496f; }
@@ -210,6 +212,7 @@ label .dry, .wet label .bare { display: none; }
 .inside { --b: calc(1.3664 * min(100cqw, 100svh)); --part: 1; position: absolute; z-index: 5; inset: 0; overflow: clip visible; transform: translateX(100cqw); backface-visibility: hidden; }
 .inside::after { content: ""; position: absolute; z-index: -1; inset: -20% 0; background: linear-gradient(#8f3f30 50%, #7f3626 0); }
 .wet.inside::after { background: linear-gradient(#130f52, #4a2596 50%, #443a72 0); }
+.outside.inside::after { background: linear-gradient(#130f52, #4a2596 calc(50% + .05 * var(--b)), #443a72 0); }
 .aboard .inside::before { display: none; }
 .inside::before { content: ""; position: absolute; z-index: 300; left: calc(-2 * var(--u)); top: -20%; bottom: -20%; width: calc(4 * var(--u)); background: repeating-linear-gradient(#b98d57 0 calc(.7 * var(--u)), #6b4a26 0 calc(1.4 * var(--u))); border-right: calc(.6 * var(--u)) solid #d3aa74; }
 .room { position: absolute; left: 50%; top: 50%; width: var(--b); height: var(--b); translate: -50% -50%; }
@@ -235,7 +238,7 @@ label .dry, .wet label .bare { display: none; }
 .shield > .ahead { background-image: url(parts/ahead-toy.avif); }
 .page.toy, .wet .page.mine { --sky: linear-gradient(#4a2596 0 0); background: url(parts/page-toy.avif) 0 0 / 100% 100%, var(--sky) 0 0 / 100% 26%, var(--sky) 0 0 / 27.2% 100%, var(--sky) 100% 0 / 27.2% 100%; background-repeat: no-repeat; }
 .wet .page.mine { --sky: linear-gradient(var(--ground) 0 0); }
-.page p { position: absolute; inset: 16.5% 24% auto; height: 10.4%; display: grid; place-content: center; text-align: center; font: min(calc(.058 * var(--b)), calc(.86 * var(--b) / var(--chars)))/1 Carter; white-space: nowrap; color: #ffe6d2; will-change: opacity; }
+.page p { position: absolute; inset: 16.5% 24% auto; height: 10.4%; display: grid; place-content: center; text-align: center; font: min(calc(.058 * var(--b)), calc(.86 * var(--b) / var(--chars)))/1 Carter; white-space: nowrap; color: #ffe6d2; }
 .page p::before { content: "Purok"; font-size: calc(.026 * var(--b)); }
 .page.toy p, .wet .page.mine p { color: #7a3350; }
 .cabin .art { background-image: url(parts/cabin.avif); }
@@ -245,7 +248,6 @@ label .dry, .wet label .bare { display: none; }
 .mirror .k { left: 0; right: 0; top: 0; line-height: calc(.077 * var(--b)); text-align: center; font-size: calc(.078 * var(--b)); }
 .given .mirror .typing { opacity: 0; }
 .given .mirror .k { opacity: 1; }
-.cabin a { position: absolute; left: 58%; top: 73%; width: 27.5%; min-height: calc(56px / var(--part)); padding: .5em .6em; display: grid; place-items: center; border: calc(.005 * var(--b)) solid #1c2440; border-radius: calc(.008 * var(--b)); outline: calc(.006 * var(--b)) solid #fffdf6; background: #fffdf6; color: #1c2440; font-size: max(calc(.034 * var(--b)), calc(18px / var(--part))); line-height: 1.05; text-align: center; visibility: visible; }
 .who > * { position: absolute; left: 11.8%; top: 33.1%; width: 24.8%; height: 58%; background: 0 0 / 100% 100% no-repeat; transform-origin: 50% 70%; }
 .who.right > * { left: 63.4%; }
 .who > .rider { top: 35.7%; height: 34%; overflow: visible; }
@@ -253,7 +255,24 @@ label .dry, .wet label .bare { display: none; }
 .who.mine { z-index: 100; }
 .who.mine > i { left: 58%; top: 72%; width: 14%; height: 105%; background-image: url(parts/hand-chalk.svg); }
 .wet .who.mine > i { background-image: url(parts/hand.avif); }
+.outside .who.mine { opacity: 0; }
 .room > .coin { visibility: visible; --u: calc(var(--b) * .0082); z-index: 101; left: 50%; top: 50%; margin: calc(-5 * var(--u)) 0 0 calc(-5 * var(--u)); }
+
+/* The gate of the visitor and the two signs next to it, at the end of the ride */
+.gate { position: absolute; z-index: 200; inset: 0; visibility: hidden; pointer-events: none; will-change: transform; --u: calc(var(--b) * .0082); }
+.behind { z-index: -1 !important; }
+.gate::before, .gate::after { content: ""; position: absolute; left: 13.6%; top: 14.5%; width: 3.4%; height: 78%; background: url(parts/stick.avif) 0 0 / 100% 100%; }
+.gate::after { left: auto; right: 13.6%; }
+.gate p, .signs a { border: solid var(--ink); border-radius: calc(1 * var(--u)); background: url(parts/label.avif) 0 0 / 100% 100%, var(--ground); }
+.gate p { position: absolute; z-index: 1; inset: 14.6% 19% auto; height: 11.4%; display: grid; place-content: center; text-align: center; border-width: calc(.4 * var(--u)); color: #fffaf0; font: min(calc(.066 * var(--b)), calc(.6 * var(--b) / var(--chars)))/1 Carter; white-space: nowrap; text-shadow: .06em .06em var(--ink); }
+.gate p::before { content: "Purok"; font-size: calc(.028 * var(--b)); }
+.beam { position: absolute; left: 11.5%; top: 21.5%; width: 3%; height: 77%; background: url(parts/stick.avif) 0 0 / 100% 100%; rotate: -90deg; transform-origin: 0 0; }
+.gate .lamps { inset: 26.4% 17% auto; }
+.gate .walker { left: calc(50% - 8 * var(--u)); top: 77.2%; scale: .8; transform-origin: 50% 100%; background-position: 100% 0; visibility: inherit; }
+.signs { position: absolute; z-index: 210; inset: auto 0 0; display: flex; justify-content: space-between; gap: 12px; padding: 0 max(12px, (50cqw - .364 * var(--b) - 16.4em) / 2) 6svh; font-size: max(calc(1.55 * var(--u)), 14px); }
+.signs a { position: relative; display: grid; place-content: center; width: 16.4em; min-height: 5.4em; padding: .5em .7em; border-width: .22em; background-color: var(--yellow); line-height: 1.2; text-align: center; text-decoration: none; }
+.signs a::after { content: ""; position: absolute; left: 46%; top: 100%; width: 8%; height: 20svh; background: url(parts/stick.avif) 0 0 / 100% 100%; }
+.signs b { font-size: min(1.5em, 4.4cqw); font-weight: 400; }
 
 /* Nobody sees the street from inside, so its pictures must not take the memory of the graphics card. The text and the links stay for the keyboard and for screen readers. */
 .aboard .track :is(.world, .world *, .strip, .dusk, .road, .letter, .front-art, .roof, .window, .window *, .wheel, .tail) { visibility: hidden !important; }

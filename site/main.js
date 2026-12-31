@@ -7,6 +7,7 @@ const STITCH = 0.75;
 const HOLE = 0.64;
 const PAGE = 0.55;
 const LEAF = 83;
+const GATE = -2;
 const nearer = depth => HOLE ** -depth;
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -41,7 +42,7 @@ async function ride() {
   const free = cars.at(-1);
   const cat = { x: 0, stride: 0, face: 1, walking: false };
   // The inside: one deck for each friend, from the back door to the driver. The friends sit left, right, left.
-  const [track, inside, room, fee] = ['.track', '.inside', '.room', '.room > .coin'].map(s => $(s));
+  const [track, inside, room, fee, gate] = ['.track', '.inside', '.room', '.room > .coin', '.gate'].map(s => $(s));
   const make = (name, ...children) => {
     const el = document.createElement('div');
     el.className = name;
@@ -60,6 +61,9 @@ async function ride() {
     room.append(who);
     return deck(part, i, car, who);
   }), deck($('.part.toy'), riders.length, cars[0]), deck($('.cabin'), riders.length + 1, cars[0], $('.boss'))];
+  // edges = half of the view that is free of this layer, in parts of a deck. The next deck has no lower corners, so it covers a wide view or a tall one.
+  const layers = decks.flatMap(d => [Object.assign(d, { edges: [[0.286, 0.132], [0.149, 0.262]] }), ...(d.who ? [{ el: d.who, depth: d.depth, edges: [d.depth < 0 ? [1, 0.22] : [0.134, 1]] }] : [])]);
+  const past = (...edges) => Math.min(...edges.map(([x, y]) => Math.max(road.vw / x, road.vh / y))) / road.b / 2;
   // The windshield is a book: the same street again, with one page and one gate for each of us.
   const sign = (el, name) => {
     el.textContent = name;
@@ -70,7 +74,7 @@ async function ride() {
     sign(name, car === free ? 'Ikaw' : car.id || 'Deezcord');
     const el = make(`page ${car === free ? 'mine' : car.look ?? 'toy'}`, name);
     $('.shield').append(el);
-    return { el, name };
+    return { el };
   });
   const REACH = { [PRINT]: [0.163, 0.133], [CLOTH]: [0.165, 0.172], [INK]: [0.144, -0.085] };
   const hands = [[0.15, 0.25, -1], ...riders.map((car, i) => {
@@ -78,9 +82,9 @@ async function ride() {
     return [car.side * x, y, i];
   }), [0.018, 0.12, riders.length + 1]];
   let seats = [];
-  const trip = { x: 0, far: 1, turn: 0, deep: -1.5 };
+  const trip = { x: 0, far: 1, turn: 0, deep: -1.5, fare: -1.5 };
   let tour;
-  const road = { u: 9, vw: 0, vh: 0, pan: 0, cam: 0, view: 0, wide: 0, far: 1, drive: 0, speed: 0, twos: 0, long: 0, last: 0, follow: null, chase: null, sign: 1, running: false, braked: false, held: false, gone: false };
+  const road = { u: 9, vw: 0, vh: 0, pan: 0, cam: 0, view: 0, wide: 0, far: 1, drive: 0, speed: 0, twos: 0, long: 0, last: 0, follow: null, chase: null, sign: 1, running: false, braked: false, held: false, gone: false, home: false };
   const seen = ({ x, w }) => x + w > road.cam && x < road.cam + road.view;
   const across = value => utils.clamp(value - road.vw / 2, 0, road.pan);
   // The wide view: the left and the right edge of the picture, with this place in the middle.
@@ -91,6 +95,7 @@ async function ride() {
 
   function measure() {
     Object.assign(road, { u: jeep.offsetHeight / 100, vw: root.clientWidth, vh: innerHeight, long: jeep.offsetWidth });
+    road.b = 1.3664 * Math.min(road.vw, road.vh);
     road.pan = road.long - road.vw;
     road.wide = Math.max(road.vw, Math.min(road.long, 2.2 * road.vw, 240 * road.u));
     [road.sunX, road.sunSize] = road.vw > road.vh ? [0.84, 1] : [0.62, 1.8];
@@ -151,9 +156,13 @@ async function ride() {
     go(road.pan);
     road.tail = at;
     const long = Math.min(0.62 * (riders.length + 2), 5) * vh;
+    const way = [-1.5, riders.length + 0.5];
     tour.add(trip, { turn: [0, 1], duration: 0.8 * vh, ease: 'inOut(2)' }, at)
-      .add(trip, { deep: [-1.5, riders.length + 0.5], duration: long, ease: 'inOut(1.3)' }, at + 0.7 * vh);
-    road.end = at += 0.7 * vh + long;
+      .add(trip, { deep: way, fare: way, duration: long, ease: 'inOut(1.3)' }, at + 0.7 * vh);
+    at += 0.7 * vh + long;
+    // The fare stays with the driver. The visitor gets off where they got on: at the back, now at their own gate.
+    tour.add(trip, { deep: GATE, duration: 1.8 * vh, ease: 'inOut(1.7)' }, at + 0.5 * vh);
+    road.end = at += 2.5 * vh;
     page.style.height = `calc(100svh + ${at}px)`;
   }
 
@@ -215,7 +224,7 @@ async function ride() {
       belt(w, w.hump, loop, { lead: loop - 14, keys: () => move(from, from + loop, w.id === CLOTH ? '' : ' skewX(-24deg)') });
     }
     const [last, all] = [decks.at(-1), book.length];
-    const size = d => (d.depth < 0 ? 2.1 : d === last ? PAGE ** Math.min(all - 1.2, 2.8) : 1);
+    const size = d => (d.depth < 0 ? (Math.max(road.vw, road.vh * 1.1) / road.b) * nearer(1) : d === last ? PAGE ** Math.min(all - 1.2, 2.8) : 1);
     for (const d of decks) belt(d, d.street, 62, { keys: () => Array.from({ length: 9 }, (_, i) => `scale(${size(d) * nearer(i / 8)})`) });
     book.forEach(({ el }, i) => belt(last, el, LEAF * all, { lead: LEAF * (all - 1 - i), keys: () => Array.from({ length: 8 * all + 1 }, (_, k) => `scale(${k && PAGE ** (all - 1.2 - k / 8)})`) }));
     for (const car of cars) if (car.id !== INK) belt(car, car.wheel, 48.38, { keys: () => ['rotate(0deg)', 'rotate(-360deg)'] });
@@ -325,7 +334,9 @@ async function ride() {
     if (car.id === INK) hop($$('.cat', car.el), 3, INK, stagger(45, { start: 70, from: 'random' }));
   }
 
-  const jolt = ({ hull, who, id, part }) => {
+  // A hop paints a deck again at the size that it has on the screen, so a near deck does not hop.
+  const jolt = ({ hull, who, id, part, size }) => {
+    if (size > 1.3) return;
     hop(hull, 1.4 / part, id);
     if (who) hop(who.firstChild, 2.4 / part, id, 70);
   };
@@ -347,7 +358,9 @@ async function ride() {
     road.last = tour.currentTime;
     const boarding = road.last > free.stand;
     if (boarding !== road.boarding) root.classList.toggle('boarding', (road.boarding = boarding));
-    const want = road.braked || road.held || !road.running ? 0 : CRUISE * (road.reached === hands.length - 1 ? 2.5 : 1) + gas * 0.55;
+    // At the end the jeep stops at a place where the frame of the windshield does not cut a name. speed / 2.6 = the way that it still rolls.
+    const parked = road.home && wrap((road.drive + road.speed / 2.6) / LEAF - 0.05, 1) < 0.28;
+    const want = road.braked || road.held || parked || !road.running ? 0 : CRUISE * (road.reached === hands.length - 1 ? 2.5 : 1) + gas * 0.55;
     const before = road.speed;
     road.speed += (want - before) * (1 - Math.exp(-dt * (want > before ? 3 : road.braked ? 12 : 2.6)));
     Object.assign(road, { cam, view, far: (view - vw) / (road.wide - vw || 1) });
@@ -388,11 +401,11 @@ async function ride() {
   }
 
   // The jeep turns like a box. Then the visitor goes through it, from the back door to the driver.
-  const look = { x: 0, y: 0, toX: 0, toY: 0 };
+  const look = { x: 0, y: 0, toX: 0, toY: 0, low: 0 };
   on(stage, 'pointermove', ({ clientX, clientY }) => Object.assign(look, { toX: (0.5 - clientX / road.vw) * 5, toY: (0.5 - clientY / road.vh) * 3 }));
-  const place = (x, y, size) => `translate3d(${(x + look.x * road.u) * size}px, ${(y + look.y * road.u) * size}px, 0) scale(${size})`;
+  const place = (x, y, size) => `translate3d(${(x + look.x * road.u) * size}px, ${(y + look.y * road.u) * size + look.low}px, 0) scale(${size})`;
   function enter(dt) {
-    const { deep } = trip;
+    const { deep, fare } = trip;
     const turn = utils.clamp(trip.turn * 1.002 - 0.001, 0, 1);
     if (turn !== road.turn) {
       // right and left = where the box ends on the screen, in halves of the screen. It grows and moves until it covers all of it.
@@ -407,23 +420,28 @@ async function ride() {
       road.turn = turn;
     }
     for (const k of ['x', 'y']) look[k] += (look[k === 'x' ? 'toX' : 'toY'] - look[k]) * (1 - Math.exp(-dt * 5));
+    // Outside, the camera goes up a little. So the gate does not hide the sign of the jeep.
+    look.low = Math.max(0, -1 - deep) * 0.05 * road.b;
     let fresh = true;
-    for (const d of decks) {
-      const size = nearer(deep - d.depth);
-      // The browser paints the decks before the turn, while they wait at the right of the screen. One new deck for each frame, or the page stops.
-      const shown = road.boarding && size > 0.06 && size < 3.4 && (d.shown || fresh);
+    for (const d of layers) {
+      const [size, gone] = [nearer(deep - d.depth), past(...d.edges)];
+      // The browser paints the decks before the turn, while they wait at the right of the screen. One new layer for each frame, or the page stops.
+      const shown = road.boarding && size > 0.06 && (d.shown || fresh);
       fresh &&= !shown || d.shown;
-      if (shown !== d.shown) for (const el of [d.el, d.who]) if (el) el.style.visibility = shown ? 'visible' : '';
-      d.shown = shown;
-      const part = size < 0.26 ? 4 : size < 0.52 ? 2 : 1;
-      if (part !== d.part) for (const el of [d.el, d.who]) el?.style.setProperty('--part', part);
-      d.part = part;
-      doze(d, !turn || !shown);
-      d.el.style.transform = `${place(0, 0, size)} scale(${part})`;
-      if (d.who) d.who.style.transform = d.el.style.transform;
+      const part = size < 0.26 || size > gone * 1.2 ? 4 : size < 0.52 ? 2 : 1;
+      // The browser keeps the scale of the first paint, and a big scale takes much memory. So a layer waits in its own size under the
+      // others: in its first frame, all the time behind the visitor, and in the frame when it gets its full size back.
+      const behind = !shown || size > gone || (d.behind !== false && !(d.shown && part === d.part));
+      if (shown !== d.shown) d.el.style.visibility = shown ? 'visible' : '';
+      if (part !== d.part) d.el.style.setProperty('--part', part);
+      if (behind !== d.behind) d.el.classList.toggle('behind', behind);
+      Object.assign(d, { shown, part, behind, size });
+      if (d.street) doze(d, !turn || behind);
+      d.el.style.transform = behind ? 'none' : `${place(0, 0, size)} scale(${part})`;
     }
     if (!turn) return;
-    pass(deep);
+    pass(deep, fare);
+    arrive(deep, deep < fare - 0.01);
     // The page that went past the visitor becomes the last page again. Four pages at a time are enough: each one costs much memory.
     book.forEach((page, i) => {
       const all = book.length;
@@ -433,17 +451,14 @@ async function ride() {
       const opacity = utils.clamp((3 - away) * 4, 0, 1);
       if (lap !== page.lap) page.el.style.zIndex = 1e6 - lap * all - i;
       if (opacity !== page.opacity) Object.assign(page.el.style, { opacity, visibility: opacity ? '' : 'hidden' });
-      // The name is gone before the edge of the windshield can cut it.
-      const clear = utils.clamp((away - 0.45) * 5, 0, 1);
-      if (clear !== page.clear) page.name.style.opacity = clear;
-      Object.assign(page, { lap, opacity, clear });
+      Object.assign(page, { lap, opacity });
     });
   }
 
   // The fare of the visitor goes from hand to hand, always just in front of the camera. The driver answers when it is there.
-  function pass(deep) {
-    const [last, b] = [hands.length - 1, room.offsetWidth];
-    const at = utils.clamp(((deep + 0.9) * last) / (last + 0.2), 0, last);
+  function pass(deep, fare) {
+    const [last, { b }] = [hands.length - 1, road];
+    const at = utils.clamp(((fare + 0.9) * last) / (last + 0.2), 0, last);
     const from = Math.min(Math.floor(at), last - 1);
     const t = utils.clamp((at - from) * 1.5 - 0.25, 0, 1);
     const [x, y, z] = hands[from].map((value, i) => utils.lerp(value, hands[from + 1][i], t));
@@ -451,6 +466,7 @@ async function ride() {
     const car = riders[holder - 1];
     if (holder !== road.hand) {
       fee.className = `coin ${car ? car.look : holder || wet ? '' : 'unpainted'}`;
+      inside.classList.toggle('wet', wet || holder > 1);
       road.hand = holder;
     }
     const reached = t === 1 ? from + 1 : from;
@@ -463,6 +479,31 @@ async function ride() {
     fee.twos = road.twos;
     const cell = car?.id === CLOTH ? STITCH * 0.0082 * b : 0.01;
     fee.style.transform = `${place(snap(x * b, cell), snap((y - Math.sin(Math.PI * t) * 0.13) * b, cell), nearer(deep - z))} scaleX(${Math.abs(Math.cos(3 * Math.PI * t))})`;
+  }
+
+  // The end: the camera is out of the back door, the jeep stops at the gate of the visitor, and the friends wave.
+  const signs = $$('.signs a');
+  utils.set(signs, { y: '200%' });
+  const wave = createTimer({ duration: 1900, loop: true, autoplay: false, onLoop: () => decks.forEach(({ who, id }, i) => who && tilt(who.firstChild, i % 2 ? 9 : -9, id, i * 110)) });
+  function arrive(deep, out) {
+    const size = nearer(deep - GATE);
+    const near = road.off && out && size < past([0.33, 0.215]);
+    gate.classList.toggle('behind', !near);
+    gate.style.visibility = out ? 'visible' : '';
+    gate.style.transform = near ? place(0, -look.low / size, size) : 'none';
+    if (out !== road.off) {
+      inside.classList.toggle('outside', (road.off = out));
+      board();
+    }
+    const home = out && deep < -1.35;
+    if (home === road.home) return;
+    road.home = home;
+    say();
+    animate(signs, { y: home ? 0 : '200%', duration: 260, delay: stagger(home ? 120 : 0), ease: home ? spring({ bounce: 0.45, duration: 620 }) : 'in(2)' });
+    wave[home ? 'restart' : 'pause']();
+    if (!home) return;
+    pluck(20, road.vw * 0.9);
+    lean(-15);
   }
 
   // One cat follows the visitor from window to window. Each window draws it again.
@@ -629,20 +670,24 @@ async function ride() {
     animate(rope, { y: [{ to: depth, duration: 90, ease: 'out(2)' }, { to: 0, ease: spring({ bounce: 0.7, duration: 700 }) }], onUpdate: drawRope });
   };
   on(cord, 'pointerenter', ({ clientX }) => pluck(5, clientX));
+  const say = () => (word.textContent = road.home ? 'ride again' : road.braked ? 'go' : 'stop');
   on(cord, 'click', ({ clientX }) => {
     pluck(20, clientX || road.vw * 0.9);
+    if (road.home) return scrollTo({ top: page.offsetTop, behavior: 'smooth' });
     road.braked = !road.braked;
     root.classList.toggle('braked', road.braked);
-    word.textContent = road.braked ? 'go' : 'stop';
+    say();
     lean(road.braked ? -17 : 9);
     if (road.braked) puff(-1);
   });
 
   // The free seat gets its paint part by part, and the paint pushes the chalk street away.
   let wet = false;
-  on($('.you'), 'input', ({ target }) => {
-    $('.back b').textContent = target.value || 'Usa na lang!';
-    sign($('.page.mine p'), target.value || 'Ikaw');
+  const you = $('.you');
+  const board = () => ($('.back b').textContent = (!road.off && you.value) || 'Usa na lang!');
+  on(you, 'input', ({ target }) => {
+    board();
+    for (const el of $$('.mine p, .gate p')) sign(el, target.value || 'Ikaw');
     if (wet === !!target.value) return;
     wet = !wet;
     inside.classList.toggle('wet', wet);
@@ -664,11 +709,11 @@ async function ride() {
   // The button passes the fare: it scrolls through the jeep to the driver. The visitor can take over at any time.
   on(pay, 'click', () => {
     const [over, scroll] = [new AbortController(), { y: scrollY }];
-    const ride = animate(scroll, { y: page.offsetTop + road.end, duration: Math.min(1600 + 1100 * decks.length, 14000), ease: 'inOut(1.3)', onUpdate: () => scrollTo(0, scroll.y) });
+    const ride = animate(scroll, { y: page.offsetTop + road.end, duration: Math.min(1600 + 1100 * decks.length, 14000) + 5000, ease: 'inOut(1.3)', onUpdate: () => scrollTo(0, scroll.y) });
     for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(type, () => ride.cancel(), { signal: over.signal });
     ride.then(() => {
       over.abort();
-      if (document.activeElement === pay) $('a', room).focus({ preventScroll: true });
+      if (document.activeElement === pay) signs[0].focus({ preventScroll: true });
     });
   });
   on(stage, 'focusin', ({ target }) => {
@@ -709,7 +754,7 @@ $('.you').addEventListener('input', ({ target }) => {
   const [flavor, ground, burst] = FLAVORS[taste];
   $('.flavor').textContent = name && flavor;
   for (const [key, value] of Object.entries({ taste, ground, burst, chars: target.value.length })) document.documentElement.style.setProperty(`--${key}`, value);
-  $('.rear .off span').textContent = !name ? 'Add a row to the README' : taken ? `${name} is on board` : `${name}.deezcord.online`;
+  for (const el of $$('.rear .off span, .signs .mine span')) el.textContent = !name ? 'Add a row to the README' : taken ? `${name} is on board` : `${name}\u200b.deezcord.online`;
 });
 // A page load has one mode. The keyboard of a phone can also change the height, so a visitor who types stays.
 const still = matchMedia('(prefers-reduced-motion: reduce), (max-height: 559px)');
