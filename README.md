@@ -65,7 +65,7 @@ All your files are in `site/friends/`. The build adds them to the page only when
 2. Put your styles in `<name>.css`. Start each rule with `#<name>`. The page must look complete with only this file.
 3. If you want your own sky and street, show `#<name> .world`. Give a background to each part: `.sky`, `.sun`, `.road`, `.lane`, `.hump`, `.letter` and `.walker`. Give `.far` and `.near` a picture with `--art: url(...)`. `node art/draw.mjs` draws the pictures of the other friends from one street in `art/street.mjs`, so your street can have the same houses. HTML above a line `<!-- body -->` also goes into your street.
 4. If you want your own motion, put it in `<name>.js`. Return `loops` that play while your window is on the screen, and `act`, a timeline that plays with the scroll when the jeep stops at your window. `reach` (0 to 1) is how far `act` plays when the coin comes to you. The other friends' files show how.
-5. If you want your own part inside the jeep, give a picture to `.part.<name> .hull`, to `.part.<name> .windows` and to `.who.<name> > i`, your passenger. `art/inside.mjs` has the outlines. Until you do this, your part is chalk and your seat is empty.
+5. If you want your own part inside the jeep, give a picture to `.part.<name> .hull`, to `.part.<name> .windows`, to `.who.<name> > i`, your passenger, and to `.page.<name>`, your gate in the street in front of the driver. `art/inside.mjs` and `page` in `art/street.mjs` have the outlines. Until you do this, your part and your gate are chalk and your seat is empty.
 
 To see the page on your computer:
 

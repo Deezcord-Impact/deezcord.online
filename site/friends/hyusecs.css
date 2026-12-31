@@ -24,6 +24,9 @@
 .part.hyusecs > *::after { content: ""; position: absolute; inset: 0; background: url(parts/cloth.png) 0 0 / 5% 5%; mask: 0 0 / 100% 100%; mask-image: url(parts/windows-cloth.png); image-rendering: auto; }
 .part.hyusecs .hull::after { mask-image: url(parts/hull-cloth.png); }
 .who.hyusecs > i { background-image: url(friends/hyusecs-seat.png); }
+.page.hyusecs { image-rendering: pixelated; background-image: url(parts/page-cloth.png); }
+.page.hyusecs::after { content: ""; position: absolute; inset: 0; background: url(parts/cloth.png) 0 0 / 5% 5%; mask: url(parts/page-cloth.png) 0 0 / 100% 100%; image-rendering: auto; }
+.page.hyusecs p { font: calc(.09 * var(--b))/.7 Stitch, monospace; color: #0e7a34; }
 #hyusecs .letter { rotate: none; background-image: url(parts/cloth-name.png); }
 #hyusecs .coin, .coin.hyusecs { border: 0; background: url(parts/cloth-coin.png) 0 0 / 100% 100%; box-shadow: none; font-size: 0; }
 .shout { position: absolute; left: calc(100% - 55.4 * var(--u)); top: calc(-15.2 * var(--u)); width: calc(80 * var(--u)); height: calc(52 * var(--u)); fill: none; stroke: #ffbd2e; stroke-width: .9; stroke-linecap: round; stroke-dasharray: 1.9 1.8; }

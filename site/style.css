@@ -206,10 +206,11 @@ label .dry, .wet label .bare { display: none; }
 
 /* Inside: the jeep turns, and the visitor gets on at the back. Each deck is one part of the jeep. The next part stands in the hole of the part before it.
    --b is the size of one deck. main.js sets how near each deck is. */
-.inside { --b: calc(1.3664 * min(100cqw, 100svh)); position: absolute; z-index: 5; inset: 0; overflow: clip; transform: translateX(100cqw); transform-origin: 0 0; background: linear-gradient(#8f3f30 50%, #7f3626 0); }
-.wet.inside { background: linear-gradient(#130f52, #4a2596 50%, #443a72 0); }
+.inside { --b: calc(1.3664 * min(100cqw, 100svh)); position: absolute; z-index: 5; inset: 0; overflow: clip visible; transform: translateX(100cqw); backface-visibility: hidden; }
+.inside::after { content: ""; position: absolute; z-index: -1; inset: -20% 0; background: linear-gradient(#8f3f30 50%, #7f3626 0); }
+.wet.inside::after { background: linear-gradient(#130f52, #4a2596 50%, #443a72 0); }
 .aboard .inside::before { display: none; }
-.inside::before { content: ""; position: absolute; z-index: 300; left: calc(-2 * var(--u)); top: 0; bottom: 0; width: calc(4 * var(--u)); background: repeating-linear-gradient(#b98d57 0 calc(.7 * var(--u)), #6b4a26 0 calc(1.4 * var(--u))); border-right: calc(.6 * var(--u)) solid #d3aa74; }
+.inside::before { content: ""; position: absolute; z-index: 300; left: calc(-2 * var(--u)); top: -20%; bottom: -20%; width: calc(4 * var(--u)); background: repeating-linear-gradient(#b98d57 0 calc(.7 * var(--u)), #6b4a26 0 calc(1.4 * var(--u))); border-right: calc(.6 * var(--u)) solid #d3aa74; }
 .room { position: absolute; left: 50%; top: 50%; width: var(--b); height: var(--b); translate: -50% -50%; }
 .deck, .deck i, .windows, .hull, .who { position: absolute; inset: 0; background: 0 0 / 100% 100% no-repeat; }
 .deck, .who { visibility: hidden; }
@@ -228,19 +229,26 @@ label .dry, .wet label .bare { display: none; }
 .wet .back .chalk { display: none; }
 .wet .back .toy { display: block; }
 .wet .back b { color: #fffaf0; text-shadow: .06em .06em #1c2440; }
-.shield { position: absolute; left: 10.5%; top: 23.4%; width: 79%; height: 34.4%; overflow: hidden; background: url(parts/moon.avif) 78% 14% / 9% no-repeat, linear-gradient(#1b1260, #4a2596 74%); }
-.shield .ahead { inset: calc(-.234 * var(--b)) auto auto calc(-.105 * var(--b)); width: var(--b); height: var(--b); background-image: url(parts/ahead-toy.avif); }
+.shield { position: absolute; left: 10%; top: 23.93%; width: 80%; height: 38.6%; overflow: hidden; isolation: isolate; background: linear-gradient(#1b1260, #4a2596 74%); }
+.shield > * { position: absolute; inset: calc(-.2393 * var(--b)) auto auto calc(-.1 * var(--b)); width: var(--b); height: var(--b); background: url(parts/page-chalk.svg) 0 0 / 100% 100%; will-change: transform; }
+.shield > .ahead { background-image: url(parts/ahead-toy.avif); }
+.page.toy, .wet .page.mine { --sky: linear-gradient(#4a2596 0 0); background: url(parts/page-toy.avif) 0 0 / 100% 100%, var(--sky) 0 0 / 100% 26%, var(--sky) 0 0 / 27.2% 100%, var(--sky) 100% 0 / 27.2% 100%; background-repeat: no-repeat; }
+.wet .page.mine { --sky: linear-gradient(var(--ground) 0 0); }
+.page p { position: absolute; inset: 16.5% 24% auto; height: 10.4%; display: grid; place-content: center; text-align: center; font: min(calc(.058 * var(--b)), calc(.86 * var(--b) / var(--chars)))/1 Carter; white-space: nowrap; color: #ffe6d2; will-change: opacity; }
+.page p::before { content: "Purok"; font-size: calc(.026 * var(--b)); }
+.page.toy p, .wet .page.mine p { color: #7a3350; }
 .cabin .art { background-image: url(parts/cabin.avif); }
-.mirror { position: absolute; left: 37.7%; top: 25.2%; width: 24.6%; height: 9.6%; display: grid; place-items: center; }
+.mirror { position: absolute; left: 34.6%; top: 11.4%; width: 30.8%; height: 8%; display: grid; place-items: center; }
 .mirror .typing { position: static; gap: calc(.018 * var(--b)); }
 .mirror .typing i { position: static; background: #1d1430; width: calc(.022 * var(--b)); height: calc(.022 * var(--b)); font-size: calc(.022 * var(--b)); }
-.mirror .k { left: 0; right: 0; top: 0; line-height: calc(.088 * var(--b)); text-align: center; font-size: calc(.084 * var(--b)); }
+.mirror .k { left: 0; right: 0; top: 0; line-height: calc(.077 * var(--b)); text-align: center; font-size: calc(.078 * var(--b)); }
 .given .mirror .typing { opacity: 0; }
 .given .mirror .k { opacity: 1; }
 .cabin a { position: absolute; left: 58%; top: 73%; width: 27.5%; min-height: 56px; padding: .5em .6em; display: grid; place-items: center; border: calc(.005 * var(--b)) solid #1c2440; border-radius: calc(.008 * var(--b)); outline: calc(.006 * var(--b)) solid #fffdf6; background: #fffdf6; color: #1c2440; font-size: max(calc(.034 * var(--b)), 18px); line-height: 1.05; text-align: center; visibility: visible; }
-.who > * { position: absolute; left: 9.3%; top: 35.7%; width: 25%; height: 50%; background: 0 0 / 100% 100% no-repeat; transform-origin: 50% 70%; }
-.who.right > * { left: 65.7%; }
-.who > .rider { height: 34%; overflow: visible; }
+.who > * { position: absolute; left: 11.8%; top: 33.1%; width: 24.8%; height: 58%; background: 0 0 / 100% 100% no-repeat; transform-origin: 50% 70%; }
+.who.right > * { left: 63.4%; }
+.who > .rider { top: 35.7%; height: 34%; overflow: visible; }
+.who.boss > i { left: 9.82%; top: 33.04%; width: 50%; height: 58.93%; background-image: url(parts/driver.avif); transform-origin: 37% 100%; }
 .who.mine { z-index: 100; }
 .who.mine > i { left: 58%; top: 72%; width: 14%; height: 105%; background-image: url(parts/hand-chalk.svg); }
 .wet .who.mine > i { background-image: url(parts/hand.avif); }
@@ -265,10 +273,11 @@ label .dry, .wet label .bare { display: none; }
 .opening .jeep { transform: translateY(calc((var(--zoom) - 1) * 10svh)) scale(var(--zoom)) translateX(calc(var(--wide) - var(--long))); }
 .opening .track { overflow: clip; }
 .opening .world { display: none; }
+.opening .note { visibility: hidden; }
 
 /* With motion: the page scroll moves the camera along the jeep */
 .riding .stage { position: sticky; top: 0; overflow: clip; touch-action: pan-y pinch-zoom; }
-.riding .track { overflow: clip; transform-origin: 0 0; }
+.riding .track { overflow: clip visible; backface-visibility: hidden; }
 .riding .sun { left: 0; transform-origin: 0 0; }
 .riding .world .sun { visibility: hidden; }
 .far .world .sun { visibility: visible; }

@@ -306,6 +306,26 @@ export const cat = step => object(() => {
   add('yellow', oval(127, 30 + bob, 5));
 });
 
+// One page of the book in front of the driver: the same street with a gate over the road. The next page stands in the hole.
+const small = (draw, k, x) => object(draw).map(s => ({
+  ...s, line: s.line && s.line * k, h: s.h * k, x: x + s.x * k, y: 820 + (s.y - 820) * k,
+  d: s.d.replace(/([MLHVQC])([^MLHVQCZ]*)/g, (_, c, args) => c + args.match(/-?[\d.]+/g).map((v, i) => (c === 'V' || (c !== 'H' && i % 2) ? 820 + (v - 820) * k : x + v * k)).map(v => Math.round(v * 10) / 10).join(' ')),
+}));
+const [shop, church] = [small(() => store(0), 0.62, 92), small(() => cathedral(0), 0.72, 822)];
+export const page = object(() => {
+  add('sky', `${rect(0, 110, 1120, 1120)}M304 400V822H816V400Z`);
+  palm(168, 268, 20);
+  layer.push(...shop, ...church);
+  add('walk', rect(0, 812, 1120, 420));
+  add('road', poly([318, 822], [802, 822], [1100, 1232], [20, 1232]));
+  add('lane', poly([549, 842], [571, 842], [580, 930], [540, 930]));
+  add('yellow', oval(560, 304, 62));
+  for (const x of [286, 798]) add('pole', rect(x, 410, 36, 412));
+  bunting(320, 420, 480, 6, 12);
+  add('red', `M250 426V328Q560 250 870 328V426Z`);
+  add('white', `M264 414V339Q560 266 856 339V414Z`);
+});
+
 // The name on the roof. w = width of the letter with its shadow, on a sheet that is 178 high.
 const [D, E, Z, C, O, R] = [
   ['M0 0L62 0C100 0 118 30 118 75C118 120 100 150 62 150L0 150L10 132L10 18Z', 'M46 34L56 34C72 34 77 50 77 75C77 100 72 116 56 116L46 116Z', 142],

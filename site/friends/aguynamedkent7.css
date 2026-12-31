@@ -14,6 +14,8 @@
 .part.aguynamedkent7 .windows { background-image: url(parts/windows-livery.svg); }
 .part.aguynamedkent7 .hull { background-image: url(parts/hull-livery.svg); }
 .who.aguynamedkent7 > i { background-image: url(friends/aguynamedkent7-seat.svg); }
+.page.aguynamedkent7 { background-image: url(parts/page-livery.svg); }
+.page.aguynamedkent7 p { font-family: Wide; font-size: calc(.045 * var(--b)); letter-spacing: -.05em; color: #0d1f18; }
 #aguynamedkent7 .walker { left: calc(9 * var(--u)); background-image: url(parts/cat-livery.svg); }
 #aguynamedkent7 .coin, .coin.aguynamedkent7 { border: 0; box-shadow: none; background: #f7f1e1; color: #0d1f18; font-family: Wide; font-size: calc(4 * var(--u)); outline: calc(.9 * var(--u)) solid #0c4a35; }
 

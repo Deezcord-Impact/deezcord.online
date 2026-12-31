@@ -1,6 +1,6 @@
 // The part of the jeep that everybody shares: a toy made of sardine cans, ice-drop sticks, bottle caps and slippers.
 // The filters are the materials. bake.mjs makes pictures of it for the site, draw.mjs makes the chalk drawings.
-import { FAR_WIDTH, WIDTH, shapes, title } from './street.mjs';
+import { FAR_WIDTH, WIDTH, page, shapes, title } from './street.mjs';
 import { SIZE, ahead, back, curve, hull, windows } from './inside.mjs';
 
 const [RED, YELLOW, CREAM, NAVY, BLUE, TIN, GOLD, KRAFT, WOOD] = ['#d8352a', '#f7c52b', '#f8edd2', '#1c2440', '#2d6fb3', '#c6cdd1', '#d9a640', '#c79b62', '#ecca93'];
@@ -141,13 +141,15 @@ export const mat = `<path d="M0 0H192V192H0Z" fill="#7d5f33"/>${Array.from({ len
 export const board = `<path d="M0 0H60V34H0Z" fill="#6b4a26"/><path d="M-15 17Q-7.500 -3 0 17T15 17 30 17 45 17 60 17 75 17" fill="none" stroke="#b98d57" stroke-width="4"/><path d="M0 0H60V5H0ZM0 29H60V34H0Z" fill="#d3aa74"/><path d="M0 34H60V60H0Z" fill="url(#under)"/><linearGradient id="under" x2="0" y2="1"><stop stop-color="#1d1430" stop-opacity=".6"/><stop offset="1" stop-color="#1d1430" stop-opacity="0"/></linearGradient>`;
 
 // The street is a stage of cut paper with cotton threads as wires. It is a little out of focus, like a photo of a small toy.
-const tint = { ink: '#6d2f49', wall: '#fff0d2', wall2: '#f7dfb4', stone: '#efb7a6', stone2: '#fbd9c2', roof: '#d9533f', dark: '#7a3350', glass: '#8fd0d0', cyan: '#4fb5c4', leaf: '#3f9a72', leaf2: '#74bd84', trunk: '#a8583f', nut: '#7a3d30', pole: '#8f4a60', metal: '#bfa9b4', wood: '#b9683f', red: '#e2503a', yellow: '#f9c237', orange: '#f58a34', white: '#fffaf0', skin: '#c97f56', hair: '#4e2236', denim: '#5a6cc0', water: '#4fb1c4', steel: '#c95f4c', hide: '#7a5c6c', walk: '#e59d7c', wire: '#8f4256', cloud: '#fff0d8', hill: '#f7a47c', hill2: '#ec8c6e', block: '#e27a69', pane: '#ffe0a8' };
+const tint = { ink: '#6d2f49', wall: '#fff0d2', wall2: '#f7dfb4', stone: '#efb7a6', stone2: '#fbd9c2', roof: '#d9533f', dark: '#7a3350', glass: '#8fd0d0', cyan: '#4fb5c4', leaf: '#3f9a72', leaf2: '#74bd84', trunk: '#a8583f', nut: '#7a3d30', pole: '#8f4a60', metal: '#bfa9b4', wood: '#b9683f', red: '#e2503a', yellow: '#f9c237', orange: '#f58a34', white: '#fffaf0', skin: '#c97f56', hair: '#4e2236', denim: '#5a6cc0', water: '#4fb1c4', steel: '#c95f4c', hide: '#7a5c6c', walk: '#e59d7c', wire: '#8f4256', cloud: '#fff0d8', hill: '#f7a47c', hill2: '#ec8c6e', block: '#e27a69', pane: '#ffe0a8', sky: '#fff0d2', road: '#57496f', lane: '#ffd21f' };
 const cutout = (id, rough, dx, dy, blur, dark) => `<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="8" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="${rough}" xChannelSelector="R" yChannelSelector="G" result="p"/><feTurbulence type="fractalNoise" baseFrequency=".09 .12" numOctaves="4" seed="2" result="d"/><feDiffuseLighting in="d" surfaceScale="1.5" diffuseConstant="1.1" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="64"/></feDiffuseLighting><feBlend in="p" in2="d" mode="multiply" result="a"/><feComposite in="a" in2="p" operator="in" result="a"/><feOffset in="p" dx="-1.200" dy="-1.200" result="o"/><feComposite in="a" in2="o" operator="out" result="e"/><feColorMatrix in="e" values="1 0 0 0 .3  0 1 0 0 .3  0 0 1 0 .3  0 0 0 .8 0" result="e"/><feMerge result="m"><feMergeNode in="a"/><feMergeNode in="e"/></feMerge><feDropShadow in="m" dx="${dx}" dy="${dy}" stdDeviation="${blur}" flood-color="#5a1c3c" flood-opacity="${dark}"/></filter>`;
 const letters = ({ t, x, y, h, m }) => `<text x="${x}" y="${y + h * 0.5}" font-size="${h * 1.3}" text-anchor="middle" fill="${tint[m]}">${t}</text>`;
 const cut = list => list.map(s => (s.t ? letters(s) : s.line ? `<path d="${s.d}" fill="none" stroke="${tint[s.m]}" stroke-width="${s.line}" stroke-linecap="round" stroke-linejoin="round" filter="url(#thread)"/>` : `<path d="${s.d}" fill="${tint[s.m]}" filter="url(#cut)"/>`)).join('');
 const stage = `${cutout('cut', 5, 3, 5, 3, 0.4)}<filter id="thread" filterUnits="userSpaceOnUse" x="-20" y="-20" width="${WIDTH + 40}" height="920"><feDropShadow dx="2" dy="4" stdDeviation="1.500" flood-color="#5a1c3c" flood-opacity=".35"/></filter>`;
 pictures['street/paper'] = [`0 0 ${WIDTH} 870`, stage + cut(shapes.near), 0.6, 26];
 pictures['street/paper-far'] = [`0 0 ${FAR_WIDTH} 870`, cutout('cut', 6, 4, 6, 6, 0.3) + cut(shapes.far), 0.6, 28];
+// The page gives the sky its color, so here it is only the light on the paper.
+pictures['page-toy'] = [`0 110 ${SIZE} ${SIZE}`, `${stage}<g opacity=".16">${cut(page.slice(0, 1))}</g>${cut(page.slice(1))}`, 1.2, 34];
 pictures.flags = ['0 0 120 38', `${cutout('cut', 2, 1.5, 3, 1.5, 0.45)}<path d="M-5 4H125" stroke="${CREAM}" stroke-width="3"/>${[YELLOW, RED, CREAM].map((c, k) => `<path d="M${k * 40 + 2} 2H${k * 40 + 38}L${k * 40 + 20} 31Z" fill="${c}" filter="url(#cut)"/>`).join('')}`];
 const props = cutout('cut', 5, 4, 7, 5, 0.32);
 pictures.sun = ['0 0 236 240', `${props}<path d="${disc(114, 114, 106)}" fill="#fff0c9" filter="url(#cut)"/><path d="${disc(114, 114, 88)}" fill="#fff8e2" filter="url(#cut)"/>`, 1.5];
@@ -179,21 +181,33 @@ ${stick(136, 858, 848, 28)}${of('tin', nail(170, 872) + nail(560, 872) + nail(95
 ${twins('flap').map((d, i) => of('card', `<path d="${d}" fill="${KRAFT}"/>${at(i ? 869 : 251, 1012, `<path d="${star(28)}" fill="${RED}"/>`)}`)).join('')}
 ${of('tin', `<path d="${look.bumper}" fill="#dfe5e8"/>`)}${of('card', `<path d="M420 908H700V958H420Z" fill="${KRAFT}"/><text x="560" y="945" font-size="36" text-anchor="middle" fill="${NAVY}" textLength="190" lengthAdjust="spacingAndGlyphs">AMPING</text>`)}${of('tin', nail(120, 933) + nail(1000, 933))}`, 1.2, 36];
 
-// The driver sits on the left. The windshield is a hole: the street moves behind it.
-const pane = (x, w) => `M${x + 34} 262H${x + w - 34}Q${x + w} 262 ${x + w} 296V612Q${x + w} 646 ${x + w - 34} 646H${x + 34}Q${x} 646 ${x} 612V296Q${x} 262 ${x + 34} 262Z`;
-const seatback = (x, w, color) => of('foam', `<path d="M${x} 1020V830Q${x} 770 ${x + 60} 770H${x + w - 60}Q${x + w} 770 ${x + w} 830V1020Z" fill="${color}"/>`);
-pictures.cabin = [all, `${of('wood', `<path d="M${curve(1)}L1060 792H820V1022H300V792H60Z${pane(118, 424)}${pane(578, 424)}" fill="${WOOD}" fill-rule="evenodd"/>`)}
-${of('tin', `<path d="${pane(118, 424)}${pane(578, 424)}" fill="none" stroke="#dfe5e8" stroke-width="16"/>`)}${of('tin', nail(560, 290, 6) + nail(560, 454, 6) + nail(560, 618, 6))}
-${of('tin', `<path d="M250 146H870V232H250Z" fill="${TIN}"/>${of('worn', `<path d="M256 152H864V226H256Z" fill="${BLUE}"/><path d="M256 158H864V164H256ZM256 214H864V220H256Z" fill="${YELLOW}"/>`)}<text x="560" y="203" font-size="43" text-anchor="middle" fill="${CREAM}" stroke="${NAVY}" stroke-width="8" paint-order="stroke" textLength="520" lengthAdjust="spacingAndGlyphs">Barya lang po sa umaga</text>`)}
-${of('tin', `<path d="M60 662H1060V792H60Z" fill="${TIN}"/>${of('worn', `<path d="M60 668H1060V786H60Z" fill="${RED}"/><path d="M60 676H1060V684H60ZM60 770H1060V778H60Z" fill="${YELLOW}"/>`)}`)}
-${cap(660, 728, 34, YELLOW, CREAM, RED)}${cap(748, 728, 34, BLUE, CREAM, YELLOW)}${cap(836, 728, 34, RED, CREAM, YELLOW)}
-${stick(44, 640, 1032, 28)}${at(866, 560, of('tin', horse), ' scale(.9)')}
-${of('tin', '<path d="M486 640C486 616 634 616 634 640S486 664 486 640Z" fill="#dfe5e8"/><path d="M504 639C504 624 616 624 616 639S504 654 504 639Z" fill="#aeb7bc"/>')}
-${of('tin', `<circle cx="318" cy="664" r="176" fill="none" stroke="#dfe5e8" stroke-width="22"/>`)}
-${seatback(150, 340, RED)}${seatback(640, 330, BLUE)}
+// The driver sits on the left. The windshield is a hole: the book stands behind it.
+const glass = 'M156 268H964Q1008 268 1008 312V656Q1008 700 964 700H156Q112 700 112 656V312Q112 268 156 268Z';
+const seatback = (x, y, w, color) => of('foam', `<path d="M${x} 1020V${y + 60}Q${x} ${y} ${x + 60} ${y}H${x + w - 60}Q${x + w} ${y} ${x + w} ${y + 60}V1020Z" fill="${color}"/>`);
+// A line has no width for a filter, so the empty box shows it how much room the sleeve needs.
+const sleeve = (d, room) => of('foam', `<path d="${room}" fill="none"/><path d="${d}" fill="none" stroke="${CREAM}" stroke-width="56" stroke-linecap="round"/>`);
+const scroll = 'M88 262C84 214 116 190 150 196S184 240 160 246 132 224 146 216M150 196C176 176 210 178 232 196';
+// The wall is larger than the hole in front of it, so that no gap opens when the parts move sideways.
+pictures.cabin = [all, `${of('tin', `<path d="M${curve(1.06)}L1090 792H850V1052H270V792H30Z${glass}" fill="${TIN}" fill-rule="evenodd"/>${of('worn', `<path d="M${curve(1.045)}L1082 792H842V1048H278V792H38Z${glass}" fill="${BLUE}" fill-rule="evenodd"/>`)}`)}
+<path d="M${curve(1.01)}" fill="none" stroke="${YELLOW}" stroke-width="7"/><path d="M${curve(0.985)}" fill="none" stroke="${CREAM}" stroke-width="3"/>
+${['', ' transform="translate(1120 0) scale(-1 1)"'].map(flip => `<g${flip}><path d="${scroll}" fill="none" stroke="${CREAM}" stroke-width="7" stroke-linecap="round"/><path d="M86 300V690" stroke="${YELLOW}" stroke-width="6" stroke-linecap="round"/>${at(206, 238, `<path d="${star(20)}" fill="${YELLOW}"/>`)}</g>`).join('')}
+${of('tin', `<path d="${glass}" fill="none" stroke="#dfe5e8" stroke-width="18"/>`)}
+${of('tin', `<path d="M30 706H1090V806H30Z" fill="${TIN}"/>${of('worn', `<path d="M30 712H1090V800H30Z" fill="${YELLOW}"/><path d="M30 718H1090V724H30ZM30 788H1090V794H30Z" fill="${RED}"/>`)}`)}
+<text x="852" y="768" font-size="37" text-anchor="middle" fill="${NAVY}" textLength="374" lengthAdjust="spacingAndGlyphs">Basta driver, seenzoner</text>
+${stick(24, 690, 1072, 26)}${at(880, 610, of('tin', horse), ' scale(.9)')}
+${of('tin', `<circle cx="318" cy="700" r="168" fill="none" stroke="${NAVY}" stroke-width="24"/>`)}
+${seatback(640, 790, 330, '#e8452c')}
+${of('tin', '<path d="M396 114H724Q746 114 746 136V210Q746 232 724 232H396Q374 232 374 210V136Q374 114 396 114Z" fill="#dfe5e8"/>')}${of('card', '<path d="M398 128H722Q732 128 732 138V208Q732 218 722 218H398Q388 218 388 208V138Q388 128 398 128Z" fill="#fffdf6"/>')}`, 1.4, 40];
+const bubble = 'M222 462H414Q452 462 452 500V640Q452 654 446 662L474 722 398 678H222Q184 678 184 640V500Q184 462 222 462Z';
+pictures.driver = ['110 370 560 660', `
+${sleeve('M216 790C176 776 158 742 160 706', 'M110 660H260V840H110Z')}${of('peg', `<circle cx="158" cy="664" r="33" fill="${WOOD}"/><path d="M146 640Q168 626 186 646" fill="none" stroke="${WOOD}" stroke-width="16" stroke-linecap="round"/>`)}
+${seatback(150, 770, 340, RED)}
 ${of('card', '<path d="M186 792C190 716 236 690 318 690S446 716 450 792Z" fill="#fff"/><path d="M196 742C240 726 396 726 440 742L444 758C396 744 240 744 192 758Z" fill="#2d6fb3"/>')}
-${of('card', `<path d="M222 462H414Q452 462 452 500V640Q452 678 414 678H372L426 742 340 678H222Q184 678 184 640V500Q184 462 222 462Z" fill="${KRAFT}"/>`)}
-${of('tin', `<path d="M196 520C196 420 236 392 318 392S440 420 440 520C400 536 372 508 318 508S236 536 196 520Z" fill="${RED}"/><path d="M262 512C262 470 374 470 374 512C346 504 290 504 262 512Z" fill="#7a1712"/><path d="M258 516Q318 496 378 516L378 526Q318 506 258 526Z" fill="${CREAM}"/>`)}
-${of('tin', `<path d="M430 266H690Q712 266 712 288V384Q712 406 690 406H430Q408 406 408 384V288Q408 266 430 266Z" fill="#dfe5e8"/>`)}${of('card', '<path d="M432 282H688Q698 282 698 292V380Q698 390 688 390H432Q422 390 422 380V292Q422 282 432 282Z" fill="#fffdf6"/>')}`, 1.4, 40];
+${of('card', `<path d="${bubble}" fill="#8a6236" transform="translate(7 5)"/><path d="${bubble}" fill="${KRAFT}"/>`)}
+<g transform="rotate(-3 318 600)" fill="${BLUE}" opacity=".82"><text x="318" y="596" font-size="48" text-anchor="middle" textLength="216" lengthAdjust="spacingAndGlyphs">SARDINAS</text><path d="M212 660V634H200L222 610 244 634H232V660ZM404 660V634H392L414 610 436 634H424V660Z"/><text x="318" y="648" font-size="25" text-anchor="middle" textLength="116" lengthAdjust="spacingAndGlyphs">THIS WAY UP</text></g>
+${of('card', '<path d="M298 500H338V680H298Z" fill="#e9d6a8" opacity=".5"/>')}
+${of('tin', `<path d="M196 520C196 420 236 392 318 392S440 420 440 520C400 536 372 508 318 508S236 536 196 520Z" fill="${RED}"/><path d="M262 512C262 470 374 470 374 512C346 504 290 504 262 512Z" fill="#7a1712"/><path d="M258 516Q318 496 378 516L378 526Q318 506 258 526Z" fill="${CREAM}"/><circle cx="318" cy="394" r="9" fill="${CREAM}"/>`)}
+${of('peg', `<path d="M470 822L560 816 566 790 596 792 590 842 480 856Z" fill="${WOOD}"/><path d="M516 704C508 764 536 808 580 808S652 764 644 704C642 692 620 692 618 706 618 744 604 764 580 764S542 744 542 706C540 692 518 692 516 704Z" fill="${WOOD}"/>`)}
+${sleeve('M432 780C446 812 466 834 500 838', 'M380 730H560V890H380Z')}`, 1.4, 40];
 const limb = 'M52 1220V150A56 56 0 1 1 108 150V1220Z';
 pictures.hand = ['0 0 160 1200', `${of('peg', `<path d="${limb}" fill="${WOOD}"/>`)}${of('peg', `<circle cx="122" cy="74" r="22" fill="${WOOD}"/>`)}${of('foam', `<path d="M42 176H118V216H42Z" fill="${RED}"/>`)}`, 2, 40];

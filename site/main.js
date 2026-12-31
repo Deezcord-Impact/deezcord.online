@@ -5,6 +5,8 @@ const LIFT = 0.1;
 const [PRINT, CLOTH, INK] = ['aguynamedkent7', 'hyusecs', 'adifrandev'];
 const STITCH = 0.75;
 const HOLE = 0.64;
+const PAGE = 0.55;
+const LEAF = 83;
 const nearer = depth => HOLE ** -depth;
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -57,13 +59,28 @@ async function ride() {
     who.style.zIndex = 99 - i;
     room.append(who);
     return deck(part, i, car, who);
-  }), deck($('.part.toy'), riders.length, cars[0]), deck($('.cabin'), riders.length + 1, cars[0])];
-  const REACH = { [PRINT]: [-0.174, 0.133], [CLOTH]: [0.18, 0.15], [INK]: [-0.144, -0.085] };
-  const hands = [[0.15, 0.25, -1], ...riders.map((car, i) => [...(REACH[car.id] ?? [car.side * 0.15, 0.1]), i]), [0, 0.06, riders.length + 1]];
+  }), deck($('.part.toy'), riders.length, cars[0]), deck($('.cabin'), riders.length + 1, cars[0], $('.boss'))];
+  // The windshield is a book: the same street again, with one page and one gate for each of us.
+  const sign = (el, name) => {
+    el.textContent = name;
+    el.style.setProperty('--chars', name.length);
+  };
+  const book = cars.map((car) => {
+    const name = document.createElement('p');
+    sign(name, car === free ? 'Ikaw' : car.id || 'Deezcord');
+    const el = make(`page ${car === free ? 'mine' : car.look ?? 'toy'}`, name);
+    $('.shield').append(el);
+    return { el, name };
+  });
+  const REACH = { [PRINT]: [0.163, 0.133], [CLOTH]: [0.165, 0.172], [INK]: [0.144, -0.085] };
+  const hands = [[0.15, 0.25, -1], ...riders.map((car, i) => {
+    const [x, y] = REACH[car.id] ?? [0.15, 0.1];
+    return [car.side * x, y, i];
+  }), [0.018, 0.12, riders.length + 1]];
   let seats = [];
   const trip = { x: 0, far: 1, turn: 0, deep: -1.5 };
   let tour;
-  const road = { u: 9, vw: 0, vh: 0, pan: 0, cam: 0, view: 0, wide: 0, far: 1, drive: 0, speed: 0, twos: 0, long: 0, last: 0, follow: null, chase: null, running: false, braked: false, held: false, gone: false };
+  const road = { u: 9, vw: 0, vh: 0, pan: 0, cam: 0, view: 0, wide: 0, far: 1, drive: 0, speed: 0, twos: 0, long: 0, last: 0, follow: null, chase: null, sign: 1, running: false, braked: false, held: false, gone: false };
   const seen = ({ x, w }) => x + w > road.cam && x < road.cam + road.view;
   const across = value => utils.clamp(value - road.vw / 2, 0, road.pan);
   // The wide view: the left and the right edge of the picture, with this place in the middle.
@@ -195,7 +212,10 @@ async function ride() {
       const [loop, from] = [long / u + 30, w.id ? 288 - at : 0];
       belt(w, w.hump, loop, { lead: loop - 14, keys: () => move(from, from + loop, w.id === CLOTH ? '' : ' skewX(-24deg)') });
     }
-    for (const d of decks) belt(d, d.street, 62, { keys: () => Array.from({ length: 9 }, (_, i) => `scale(${(d.depth < 0 ? 2.1 : 1) * nearer(i / 8)})`) });
+    const [last, all] = [decks.at(-1), book.length];
+    const size = d => (d.depth < 0 ? 2.1 : d === last ? PAGE ** Math.min(all - 1.2, 2.8) : 1);
+    for (const d of decks) belt(d, d.street, 62, { keys: () => Array.from({ length: 9 }, (_, i) => `scale(${size(d) * nearer(i / 8)})`) });
+    book.forEach(({ el }, i) => belt(last, el, LEAF * all, { lead: LEAF * (all - 1 - i), keys: () => Array.from({ length: 8 * all + 1 }, (_, k) => `scale(${k && PAGE ** (all - 1.2 - k / 8)})`) }));
     for (const car of cars) if (car.id !== INK) belt(car, car.wheel, 48.38, { keys: () => ['rotate(0deg)', 'rotate(-360deg)'] });
     road.sync = true;
   }
@@ -226,7 +246,8 @@ async function ride() {
       const sink = late * vh * 0.58;
       const size = utils.lerp(1, 1.25 * zoom, road.far);
       const x = utils.lerp(vw * road.sunX, (Math.max(w.at, 0) + (w.id ? w.w : 56 * u) / 2 - cam) * zoom - 11 * u * size, road.far);
-      const y = sink - (road.dark || (w.id && w.up) ? 0 : Math.sin(Math.PI * road.far) * 60 * u);
+      // On a very wide screen the jeep is taller, so the suns go up to make room.
+      const y = sink - (road.dark || (w.id && w.up) ? 0 : Math.sin(Math.PI * road.far) * 60 * u) - Math.max(0, zoom - 0.64) * 40 * u * road.far;
       w.sun.style.transform = w.id
         ? `translate3d(${grid(w, cam - w.at + x / zoom)}px, ${grid(w, (w.top + y - (1 - zoom) * (100 * u - LIFT * vh)) / zoom - w.top)}px, 0) scale(${size / zoom})`
         : `translate3d(${x}px, ${y}px, 0) scale(${size})`;
@@ -315,7 +336,7 @@ async function ride() {
     const zoom = vw / view;
     const gas = Math.min(Math.abs(tour.currentTime - road.last) / u / (dt || 1), 90);
     road.last = tour.currentTime;
-    const want = road.braked || road.held || !road.running ? 0 : CRUISE + gas * 0.55;
+    const want = road.braked || road.held || !road.running ? 0 : CRUISE * (road.reached === hands.length - 1 ? 2.5 : 1) + gas * 0.55;
     const before = road.speed;
     road.speed += (want - before) * (1 - Math.exp(-dt * (want > before ? 3 : road.braked ? 12 : 2.6)));
     Object.assign(road, { cam, view, far: (view - vw) / (road.wide - vw || 1) });
@@ -340,7 +361,7 @@ async function ride() {
     road.lap = lap;
     jeep.style.transform = `translate3d(${-cam * zoom}px, ${(zoom - 1) * LIFT * road.vh}px, 0) scale(${zoom})`;
     pay.style.scale = 1 / zoom;
-    note.style.transform = `translate3d(0, ${-Math.min(1, road.dark ? 1 : (1 - road.far) * 2) * 45 * u}px, 0)`;
+    note.style.transform = `translate3d(0, ${-Math.min(1, road.dark ? 1 : Math.max(road.sign, (1 - road.far) * 2)) * 45 * u}px, 0)`;
     dusk.style.transform = `translate3d(${cam}px, 0, 0)`;
     drawWorlds();
     if (road.out !== road.far > 0.5) root.classList.toggle('far', (road.out = road.far > 0.5));
@@ -355,16 +376,22 @@ async function ride() {
     walk(dt);
   }
 
-  // The jeep turns like a box that is far away. Then the visitor goes through it, from the back door to the driver.
+  // The jeep turns like a box. Then the visitor goes through it, from the back door to the driver.
   const look = { x: 0, y: 0, toX: 0, toY: 0 };
   on(stage, 'pointermove', ({ clientX, clientY }) => Object.assign(look, { toX: (0.5 - clientX / road.vw) * 5, toY: (0.5 - clientY / road.vh) * 3 }));
   const place = (x, y, size) => `translate3d(${(x + look.x * road.u) * size}px, ${(y + look.y * road.u) * size}px, 0) scale(${size})`;
   function enter(dt) {
-    const { turn, deep } = trip;
+    const { deep } = trip;
+    const turn = utils.clamp(trip.turn * 1.002 - 0.001, 0, 1);
     if (turn !== road.turn) {
-      const [cos, sin] = [Math.cos((turn * Math.PI) / 2), Math.sin((turn * Math.PI) / 2)];
-      track.style.transform = turn ? `scaleX(${cos})` : '';
-      inside.style.transform = turn ? `translateX(${road.vw * cos}px) scaleX(${sin})` : '';
+      // right and left = where the box ends on the screen, in halves of the screen. It grows and moves until it covers all of it.
+      const [half, far, cos, sin] = [road.vw / 2, 3.2, Math.cos((turn * Math.PI) / 2), Math.sin((turn * Math.PI) / 2)];
+      const [right, left] = [[cos, sin], [sin, cos]].map(([a, b]) => Math.max(((a - b) * far) / (far + 1 - a - b), ((a + b) * far) / (far + 1 + a - b)));
+      const size = Math.max(1, 2 / (right + left));
+      const x = Math.max(0, 1 - size * right) - Math.max(0, 1 - size * left);
+      const face = angle => `translateX(${x * half}px) scale(${size}) perspective(${far * half}px) translateZ(${-half}px) rotateY(${angle}deg) translateZ(${half}px)`;
+      track.style.transform = turn === 1 ? 'scaleX(0)' : turn ? face(-90 * turn) : '';
+      inside.style.transform = turn === 1 ? 'none' : turn ? face(90 - 90 * turn) : '';
       root.classList.toggle('aboard', (road.aboard = turn === 1));
       road.turn = turn;
     }
@@ -381,7 +408,22 @@ async function ride() {
       d.el.style.transform = place(0, 0, size);
       if (d.who) d.who.style.transform = d.el.style.transform;
     }
-    if (turn) pass(deep);
+    if (!turn) return;
+    pass(deep);
+    // The page that went past the visitor becomes the last page again. Four pages at a time are enough: each one costs much memory.
+    book.forEach((page, i) => {
+      const all = book.length;
+      const turns = road.drive / LEAF + all - 1 - i;
+      const lap = Math.floor(turns / all);
+      const away = all - 1.2 - wrap(turns, all);
+      const opacity = utils.clamp((3 - away) * 4, 0, 1);
+      if (lap !== page.lap) page.el.style.zIndex = 1e6 - lap * all - i;
+      if (opacity !== page.opacity) Object.assign(page.el.style, { opacity, visibility: opacity ? '' : 'hidden' });
+      // The name is gone before the edge of the windshield can cut it.
+      const clear = utils.clamp((away - 0.45) * 5, 0, 1);
+      if (clear !== page.clear) page.name.style.opacity = clear;
+      Object.assign(page, { lap, opacity, clear });
+    });
   }
 
   // The fare of the visitor goes from hand to hand, always just in front of the camera. The driver answers when it is there.
@@ -494,6 +536,7 @@ async function ride() {
     if (road.running) return;
     road.running = true;
     inside.hidden = false;
+    animate(road, { sign: 0, duration: 900, ease: 'out(3)' });
     createTimer({ duration: 620, onComplete: () => lean(8) });
     puff(1);
   }
@@ -585,6 +628,7 @@ async function ride() {
   let wet = false;
   on($('.you'), 'input', ({ target }) => {
     $('.back b').textContent = target.value || 'Usa na lang!';
+    sign($('.page.mine p'), target.value || 'Ikaw');
     if (wet === !!target.value) return;
     wet = !wet;
     inside.classList.toggle('wet', wet);
@@ -650,7 +694,7 @@ $('.you').addEventListener('input', ({ target }) => {
   const taste = [...name].reduce((sum, letter) => sum + letter.charCodeAt(), 0) % FLAVORS.length;
   const [flavor, ground, burst] = FLAVORS[taste];
   $('.flavor').textContent = name && flavor;
-  for (const [key, value] of Object.entries({ taste, ground, burst, chars: target.value.length })) $('.rear').style.setProperty(`--${key}`, value);
+  for (const [key, value] of Object.entries({ taste, ground, burst, chars: target.value.length })) document.documentElement.style.setProperty(`--${key}`, value);
   $('.rear .off span').textContent = !name ? 'Add a row to the README' : taken ? `${name} is on board` : `${name}.deezcord.online`;
 });
 // A page load has one mode. The keyboard of a phone can also change the height, so a visitor who types stays.

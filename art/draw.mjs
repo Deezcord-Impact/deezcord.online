@@ -2,7 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { board, flavors, mat, outline } from './toy.mjs';
-import { FAR_WIDTH, WIDTH, cat, hump, nodes, seven, shapes, sun, title } from './street.mjs';
+import { FAR_WIDTH, WIDTH, cat, hump, nodes, page, seven, shapes, sun, title } from './street.mjs';
 import { SIZE, ahead, back, hull, windows } from './inside.mjs';
 
 const site = new URL('../site/', import.meta.url);
@@ -441,18 +441,29 @@ save('parts/back-chalk.svg', SIZE, SIZE, inked([...back, { m: 'ink', line: 5, d:
 
 // Hyuse on the bench: a microphone that plays a developer, with glasses, a hoodie and a laptop.
 const ring = (x, y, r, inner) => disc(x, y, r) + disc(x, y, inner);
-const squares = (r, c) => ((r * 3 + c * 5) % 7 < 4 ? [LIME, MOSS, PINE][(r + c * 2) % 3] : '#0e4429');
-layered('friends/hyusecs-seat.png', 300, 600, 1.5, [
-  ...[112, 188].flatMap(x => [patch({ d: ring(x, 112, 34, 25), cell: 6, edge: '#1c2a21', thick: 5.2, tone: () => '#1c2a21' }), patch({ d: disc(x - 7, 115, 6), cell: 6, edge: '#0b110d', thick: 7, tone: () => '#0b110d' }), patch({ d: disc(x, 112, 26), cell: 6, edge: MILK, thick: 4, tone: () => MILK })]),
-  patch({ d: box(140, 104, 20, 10, 4), cell: 6, edge: '#1c2a21', thick: 6, tone: () => '#1c2a21' }),
-  patch({ d: box(104, 188, 92, 26, 8), cell: 6, edge: AMBER, thick: 5, tone: () => AMBER }),
-  patch({ d: disc(150, 102, 96), cell: 6, edge: '#eef3f0', thick: 6.4, tone: (r, c) => ((r + c) % 2 ? '#c5ced3' : '#87949b') }),
-  patch({ d: disc(28, 352, 24), cell: 6, edge: '#eef3f0', thick: 6, tone: () => '#c5ced3' }), patch({ d: disc(240, 398, 22), cell: 6, edge: '#eef3f0', thick: 6, tone: () => '#c5ced3' }),
-  patch({ d: box(78, 316, 150, 104, 9), cell: 7.5, edge: '#c5ced3', thick: 6.5, tone: squares }),
-  ...[126, 168].map(x => patch({ d: box(x, 214, 7, 66, 3), cell: 6, edge: AMBER, thick: 4, tone: () => AMBER })),
-  patch({ d: 'M72 232L112 262 62 356 40 380 14 340Z', cell: 6, edge: '#a89f8a', thick: 5, tone: (r, c) => ((r + c) % 6 ? MILK : '#dfd5bf') }),
-  patch({ d: 'M96 212C58 222 46 262 48 330L52 424H248L252 330C254 262 242 222 204 212Z', cell: 6, edge: '#a89f8a', thick: 6, tone: (r, c) => ((r + c) % 6 ? MILK : '#dfd5bf') }),
-  ...[92, 208].flatMap(x => [patch({ d: disc(x, 428, 42), cell: 6, edge: '#2f736d', thick: 5.5, tone: (r, c) => ((r + c) % 3 ? '#3f8f86' : '#2f736d') }), patch({ d: box(x - 40 + (x > 150 ? 6 : 0), 556, 74, 42, 14), cell: 6, edge: MILK, thick: 6, tone: () => BRICK }), patch({ d: box(x - 28, 430, 56, 140, 6), cell: 6, edge: '#2f736d', thick: 5, tone: (r, c) => ((r + c) % 3 ? '#3f8f86' : '#2f736d') })]),
+const plain = (d, tone, edge, thick = 6, cell = 6) => patch({ d, cell, edge, thick, tone: typeof tone === 'string' ? () => tone : tone });
+const [DENIM, FADED, STEEL, IRON] = ['#2f736d', '#3f8f86', '#c5ced3', '#87949b'];
+const jeans = (r, c) => ((r + c) % 3 ? FADED : DENIM);
+const wool = (r, c) => ((r + c) % 6 ? MILK : '#dfd5bf');
+layered('friends/hyusecs-seat.png', 300, 700, 1.5, [
+  plain(disc(38, 412, 21), STEEL, '#eef3f0'),
+  plain('M54 392L132 372 142 404 60 432Z', wool, '#a89f8a', 5),
+  plain('M196 262C232 262 246 296 236 330L206 390C196 404 168 404 160 386L152 372 188 356Z', wool, '#a89f8a', 5),
+  plain(disc(152, 378, 20), STEEL, '#eef3f0'),
+  plain('M44 268L148 246 176 350 72 374Z', (r, c) => ((r * 3 + c * 5) % 7 < 4 ? [LIME, MOSS, PINE][(r + c * 2) % 3] : '#0e4429'), STEEL, 6.5, 7.5),
+  plain('M72 366H214V386H72Z', STEEL, IRON, 5),
+  ...[[136, 124, 31], [204, 124, 31]].flatMap(([x, y, r]) => [plain(ring(x, y, r, r - 9), '#1c2a21', '#1c2a21', 5), plain(disc(x - 10, y + 3, 6), '#0b110d', '#0b110d', 7), plain(disc(x, y, r - 8), MILK, MILK, 4)]),
+  plain(box(164, 118, 14, 9, 4), '#1c2a21', '#1c2a21'),
+  plain('M228 112L266 104 268 114 230 124Z', '#1c2a21', '#1c2a21', 5),
+  plain(box(146, 190, 88, 24, 8), AMBER, AMBER, 5),
+  plain(disc(188, 108, 88), (r, c) => ((r + c) % 2 ? STEEL : IRON), '#eef3f0', 6.4),
+  plain(box(166, 212, 7, 58, 3), AMBER, AMBER, 4),
+  plain('M142 214C196 202 262 222 266 306L270 452H136L132 330C130 280 128 236 142 214Z', wool, '#a89f8a'),
+  plain('M208 216C254 206 290 230 284 268 276 290 246 282 226 258Z', wool, '#a89f8a', 5),
+  plain('M14 646C14 628 40 632 58 624L118 624V694H12Z', BRICK, MILK, 7),
+  plain('M118 640V460C118 452 124 450 132 450H262V372H100C58 372 34 396 34 436V640Z', jeans, DENIM, 5.5),
+  plain('M2 640C2 626 22 624 40 618H92V682H0Z', '#a93f2d', '#cfc4aa', 6),
+  plain('M96 630V440H14V630Z', (r, c) => ((r + c) % 3 ? '#2f736d' : '#255c57'), '#1f4d48', 5),
 ]);
 
 // Adrian on the bench: the drawing of the bay, with three of the cats in the basket.
@@ -468,3 +479,10 @@ save('friends/adifrandev-seat.svg', 380, 600, `<g fill="${INK}"><g transform="tr
 // The hand of the visitor, who holds the fare.
 seed = 911;
 save('parts/hand-chalk.svg', 160, 1200, inked([{ m: 'ink', d: `M52 1220V152${Array.from({ length: 13 }, (_, i) => `L${n(80 - 56 * Math.sin(0.52 + i * 0.437))} ${n(104 + 56 * Math.cos(0.52 + i * 0.437))}`).join('')}L108 152V1220Z` }, { m: 'ink', d: disc(122, 74, 22) }, { m: 'cuff', d: rect(42, 176, 76, 40) }], 4.5, CHALK, 1.4, {}, { cuff: 10 }, 40, PRIMER));
+
+// The book in front of the driver: one page for each hand.
+seed = 6007;
+save('parts/page-livery.svg', SIZE, SIZE, painted(page, { ...livery, sky: Y, road: K, lane: C, red: G, pole: G, yellow: C }, ''), 110);
+save('parts/page-ink.svg', SIZE, SIZE, inked(page, 4, INK, 1.6, { red: '#c32777', yellow: '#ffbd2e', leaf: '#12a263' }, { dark: 12, roof: 13, trunk: 10 }, 60), 110);
+save('parts/page-chalk.svg', SIZE, SIZE, inked(page, 4, CHALK, 1.6, {}, { roof: 14, yellow: 12 }, 60, PRIMER), 110);
+flat('parts/page-cloth.png', counted(page.filter(s => !s.t).map(s => ({ ...s, y: s.y - 110, d: s.d.replace(/([MLVQC])([^MLHVQCZ]*)/g, (_, c, args) => c + args.trim().split(/[ ,]+/).map((v, i) => (c === 'V' || i % 2 ? v - 110 : v)).join(' ')) })), SIZE, SIZE, 7, { ...thread, sky: CLOTH, road: '#232c26', lane: AMBER }));
