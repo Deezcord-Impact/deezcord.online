@@ -9,8 +9,11 @@ export default function kent(bay, road, on, stage) {
 
   const lens = document.createElement('i');
   const below = $('.under', bay).cloneNode(true);
+  const words = [...$('p', below).childNodes].flatMap(line => line.textContent.split(' ')).filter(Boolean);
+  const word = document.createElement('b');
+  $('p', below).remove();
   lens.className = 'lens';
-  lens.append(below);
+  lens.append(below, word);
   paint.after(lens);
   const rub = { x: 0, y: 0, open: 0 };
   const draw = () => {
@@ -18,6 +21,7 @@ export default function kent(bay, road, on, stage) {
     lens.style.opacity = Math.min(1, rub.open * 3);
     lens.style.transform = `translate(${rub.x - r}px, ${rub.y - r}px) scale(${size})`;
     below.style.transform = `translate(${r}px, ${r}px) scale(${1 / size}) translate(${-rub.x}px, ${-rub.y}px)`;
+    word.textContent = words[Math.floor(utils.clamp(rub.x / bay.offsetWidth, 0, 0.99) * words.length)];
   };
   let rubbing = false;
   const hold = (on) => {

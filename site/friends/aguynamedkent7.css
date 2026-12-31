@@ -38,6 +38,7 @@
 #aguynamedkent7 .coat { inset-inline: calc(20 * var(--u)); }
 #aguynamedkent7 .lens { position: absolute; left: 0; top: 0; width: calc(16 * var(--u)); height: calc(16 * var(--u)); border-radius: 50%; overflow: clip; opacity: 0; }
 #aguynamedkent7 .lens .under { inset: 0 auto auto 0; width: var(--bay); height: calc(100 * var(--u)); transform-origin: 0 0; }
+#aguynamedkent7 .lens b { position: absolute; inset: calc(-7 * var(--u)) 0 0; display: grid; place-items: center; color: #ffd119; font: calc(1.9 * var(--u))/1 Wide; letter-spacing: -.02em; }
 #aguynamedkent7 .face { opacity: 0; }
 #aguynamedkent7 .eyes, #aguynamedkent7 .eye, #aguynamedkent7 .gaze, #aguynamedkent7 .pupil { position: absolute; }
 #aguynamedkent7 .eyes { inset: 0; }
