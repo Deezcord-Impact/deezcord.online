@@ -440,30 +440,117 @@ save('parts/ahead-chalk.svg', SIZE, SIZE, inked(ahead, 2.6, '#cd8f7a', 0.8, {}, 
 save('parts/back-chalk.svg', SIZE, SIZE, inked([...back, { m: 'ink', line: 5, d: `M${[232, 888].map(x => `${x} 262V852`).join('M')}` }, { m: 'lamp', d: disc(176, 640, 27) }, { m: 'lamp', d: disc(176, 724, 27) }, { m: 'lamp', d: disc(944, 640, 27) }, { m: 'lamp', d: disc(944, 724, 27) }, { m: 'ink', t: 'AMPING', x: 560, y: 933, h: 32 }], 5, CHALK, 1.6, {}, { lamp: 9, tire: 16, flap: 20 }, 50, PRIMER));
 
 // Hyuse on the bench: a microphone that plays a developer, with glasses, a hoodie and a laptop.
-const ring = (x, y, r, inner) => disc(x, y, r) + disc(x, y, inner);
-const plain = (d, tone, edge, thick = 6, cell = 6) => patch({ d, cell, edge, thick, tone: typeof tone === 'string' ? () => tone : tone });
-const [DENIM, FADED, STEEL, IRON] = ['#2f736d', '#3f8f86', '#c5ced3', '#87949b'];
-const jeans = (r, c) => ((r + c) % 3 ? FADED : DENIM);
-const wool = (r, c) => ((r + c) % 6 ? MILK : '#dfd5bf');
+const plain = (d, tone, edge, thick = 6, cell = 6, ground = CLOTH) => {
+  const at = patch({ d, cell, edge, thick, tone: typeof tone === 'string' ? () => tone : tone });
+  const swap = { [CLOTH]: ground, ...Object.fromEntries([1, 1, 3, 5, 5, 5, 7].map((to, i) => [shade(edge, (i + 1) / 9), shade(edge, to / 9)])) };
+  return (x, y) => {
+    const color = at(x, y);
+    return swap[color] ?? color;
+  };
+};
+const cord = (d, tone, thick = 3) => {
+  const { points } = flatten({ d })[0];
+  const [a, b] = points[0];
+  const long = points.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot(x - points[i][0], y - points[i][1]), 0);
+  const k = (Math.max(1, Math.round(long / 3.1)) * 3.1) / long;
+  const line = points.map(([x, y]) => [a + (x - a) * k, b + (y - b) * k]);
+  const half = 1.55 / Math.hypot(line[1][0] - a, line[1][1] - b);
+  return plain(`M${[line[1].map((v, i) => line[0][i] + (v - line[0][i]) * half), ...line, ...line.toReversed()].join('L')}`, tone, tone, thick);
+};
+const within = (d, ...list) => {
+  const parts = flatten({ d });
+  return list.map(at => (x, y) => (crosses(parts, x, y) ? at(x, y) : ''));
+};
+const bend = (to, ...list) => list.map(at => (x, y) => at(...to(x, y)));
+const [DENIM, FADED, WORN, SHADOW, SHINE, STEEL, ZINC, IRON, LEAD, FELT, INKY] = ['#2f736d', '#3f8f86', '#62b3a8', '#1f4d48', '#e6ecee', '#c5ced3', '#a5b1b7', '#87949b', '#6a777e', '#1c2a21', '#0b110d'];
+const [BODY, TRIM, SEAM, FOLD, PIT] = ['#e09a2a', '#7a4513', '#5e330c', '#8a531d', '#3a2008'];
+const fleece = tone => (r, c) => {
+  const far = Math.hypot(c * 6 - 96, r * 6 - 300) + ((r + c) % 2) * 16;
+  return far < 84 ? '#e8e06a' : far < 116 ? '#f6d24a' : tone;
+};
+const jeans = (r, c) => (Math.hypot(c * 6 - 70, r * 6 - 440) + ((r + c) % 2) * 24 < 62 ? WORN : (r + c) % 4 ? FADED : DENIM);
+const tilt = (x, y) => [196 + (x - 196) * 0.978 - (y - 204) * 0.208, 204 + (x - 196) * 0.208 + (y - 204) * 0.978];
+const mesh = (x, y) => {
+  const odd = ((x + y) % 2) * 5;
+  if (Math.hypot(x + 13, y - 17) + odd < 13) return '#9ad9ac';
+  const far = Math.hypot(x + 5, y + 7) + odd;
+  return far < 7 ? SHINE : far < 14 ? STEEL : far < 20 ? ZINC : far < 26 ? IRON : LEAD;
+};
+const grille = (x, y) => {
+  const [u, v] = [(x - 196) / 93, (y - 106) / 93];
+  const q = Math.hypot(u, v);
+  if (q > 0.9) return '';
+  const [a, b] = [u, v].map(k => ((k * Math.asin(q)) / (q || 1)) * 14.5 + 40);
+  const { on, dark } = stitch(a % 1, b % 1, Math.floor(a) % 8, Math.floor(b) % 8);
+  return on > 0.5 ? shade(mesh(Math.floor(a) - 40, Math.floor(b) - 40), dark > 0.3 ? 0.34 : 0) : CLOTH;
+};
+const code = ['', '.GGG.LLLLLL', '', '...LL.HHHHH', '', '...GGG.LLLL', '', '.....LLL.WWW', '', '...HH.LLLLL', '', '.GG.LL.LLL', ''];
+const screen = (r, c) => ({ L: LIME, G: '#8ce99a', M: MOSS, H: HONEY, W: MILK })[code[r]?.[c]] ?? ((r + c) % 2 ? '#0e4429' : '#0f5a31');
 layered('friends/hyusecs-seat.png', 300, 700, 1.5, [
-  plain(disc(38, 412, 21), STEEL, '#eef3f0'),
-  plain('M54 392L132 372 142 404 60 432Z', wool, '#a89f8a', 5),
-  plain('M196 262C232 262 246 296 236 330L206 390C196 404 168 404 160 386L152 372 188 356Z', wool, '#a89f8a', 5),
-  plain(disc(152, 378, 20), STEEL, '#eef3f0'),
-  plain('M44 268L148 246 176 350 72 374Z', (r, c) => ((r * 3 + c * 5) % 7 < 4 ? [LIME, MOSS, PINE][(r + c * 2) % 3] : '#0e4429'), STEEL, 6.5, 7.5),
-  plain('M72 366H214V386H72Z', STEEL, IRON, 5),
-  ...[[136, 124, 31], [204, 124, 31]].flatMap(([x, y, r]) => [plain(ring(x, y, r, r - 9), '#1c2a21', '#1c2a21', 5), plain(disc(x - 10, y + 3, 6), '#0b110d', '#0b110d', 7), plain(disc(x, y, r - 8), MILK, MILK, 4)]),
-  plain(box(164, 118, 14, 9, 4), '#1c2a21', '#1c2a21'),
-  plain('M228 112L266 104 268 114 230 124Z', '#1c2a21', '#1c2a21', 5),
-  plain(box(146, 190, 88, 24, 8), AMBER, AMBER, 5),
-  plain(disc(188, 108, 88), (r, c) => ((r + c) % 2 ? STEEL : IRON), '#eef3f0', 6.4),
-  plain(box(166, 212, 7, 58, 3), AMBER, AMBER, 4),
-  plain('M142 214C196 202 262 222 266 306L270 452H136L132 330C130 280 128 236 142 214Z', wool, '#a89f8a'),
-  plain('M208 216C254 206 290 230 284 268 276 290 246 282 226 258Z', wool, '#a89f8a', 5),
-  plain('M14 646C14 628 40 632 58 624L118 624V694H12Z', BRICK, MILK, 7),
-  plain('M118 640V460C118 452 124 450 132 450H262V372H100C58 372 34 396 34 436V640Z', jeans, DENIM, 5.5),
-  plain('M2 640C2 626 22 624 40 618H92V682H0Z', '#a93f2d', '#cfc4aa', 6),
-  plain('M96 630V440H14V630Z', (r, c) => ((r + c) % 3 ? '#2f736d' : '#255c57'), '#1f4d48', 5),
+  cord('M87 399C72 394 61 384 55 369', STEEL, 7.5),
+  cord('M99 379C101 386 101 394 100 401', AMBER, 8.5),
+  plain('M96 380C84 379 70 384 58 387C52 389 50 402 56 407C68 415 82 413 96 407Z', STEEL, STEEL, 3.6, 4),
+  cord('M60 405C42 413 20 410 13 394', STEEL, 6.8),
+  cord('M60 398C38 406 14 400 9 379', STEEL, 6.8),
+  cord('M62 391C42 398 23 390 18 370', ZINC, 6.4),
+  cord('M159 242C162 262 163 284 157 306', LIME, 3.2),
+  cord('M172 247C176 268 178 290 173 312', LIME, 3.2),
+  cord('M160 240C178 251 214 250 243 225C254 214 268 211 278 220', FOLD, 1.4),
+  cord('M240 270C250 262 260 250 262 236', FOLD, 2),
+  plain('M148 226C166 242 208 240 238 214C250 202 268 198 281 209C297 224 297 256 282 275C270 289 248 286 232 275C206 264 168 264 150 250C142 242 141 231 148 226Z', fleece(AMBER), TRIM, 4.5, 6, '#c98a24'),
+  cord('M190 350C194 362 202 370 213 374', FOLD, 2.2),
+  cord('M183 360C185 374 191 386 200 393', FOLD, 2.2),
+  cord('M243 368C236 374 228 377 219 376', FOLD, 2.2),
+  plain('M214 250C240 246 256 262 257 286C258 318 250 340 246 362C245 378 248 392 238 404C228 414 208 413 190 414C162 416 134 414 108 408C101 402 100 378 105 370C128 370 152 368 170 361C184 355 187 344 188 332C189 308 190 286 196 268C200 256 206 251 214 250Z', fleece(AMBER), TRIM, 4.5, 6, '#c98a24'),
+  cord('M156 334C148 335 141 339 137 346', SHINE, 4),
+  cord('M160 340C152 341 146 345 142 352', SHINE, 4),
+  cord('M165 346C158 347 152 351 149 357', SHINE, 4),
+  cord('M168 328C172 336 174 342 175 350', AMBER, 5.5),
+  plain('M170 330C166 327 158 328 153 332L162 349 172 350Z', SHINE, ZINC, 3, 4),
+  plain('M200 312C190 312 178 318 170 326L178 352H200Z', BODY, SEAM, 4, 6, '#a0661a'),
+  ...bend((x, y) => [((x - 34) * 98 - (y - 250) * 22) / 104.4, ((x - 34) * 24 + (y - 250) * 88) / 104.4], plain(box(0, 0, 88, 88, 7), screen, IRON, 4.6, 88 / 14)),
+  cord('M76 350L140 332', FELT, 2),
+  cord('M88 354L152 336', FELT, 2),
+  cord('M100 358L166 339', FELT, 2),
+  plain('M58 350L144 324 214 340 126 366Z', IRON, LEAD, 4, 5),
+  ...bend(tilt,
+    ...[[149, 114, 28], [214, 112, 32]].flatMap(([x, y, r]) => [
+      cord(disc(x, y, r), FELT, 5.5),
+      ...within(disc(x, y, r),
+        cord(`M${x - 40} ${y - 25}H${x + 40}`, ZINC, 17),
+        cord(`M${x - 14} ${y + 7}V${y + 9}`, '#8ce99a', 2.4),
+        cord(`M${x - 10} ${y + 5}V${y + 7}`, INKY, 11),
+        cord(`M${x} ${y - 40}V${y + 40}`, MILK, 46)),
+    ]),
+    cord('M176 106C180 101 184 101 188 106', FELT, 4.5),
+    cord('M246 106L277 99', FELT, 4.5),
+    cord('M160 162C168 172 184 171 193 159', FELT, 3),
+    grille,
+    plain(disc(196, 106, 84), IRON, SHINE, 5),
+    cord('M156 184C172 198 220 198 236 184', AMBER, 11),
+    cord('M166 204C180 212 212 212 226 204', FELT, 9)),
+  plain('M160 228C168 200 214 180 250 184C274 187 286 198 283 212C262 214 240 236 210 240Z', PIT, SEAM, 4.5),
+  cord('M176 418C206 438 252 440 286 428', AMBER, 9),
+  cord('M283 366C276 378 268 384 258 386', TRIM, 2.2),
+  cord('M285 392C278 400 270 404 262 404', TRIM, 2.2),
+  plain('M150 240C142 264 148 300 152 330C154 352 152 374 160 396C170 420 200 440 284 436C292 400 294 360 291 330C288 290 276 256 250 236Z', fleece(BODY), SEAM, 4.5, 6, '#a0661a'),
+  cord('M75 605C90 609 110 609 126 606', WORN, 7),
+  cord('M60 633L77 645', MILK, 2.4),
+  cord('M53 642L70 654', MILK, 2.4),
+  cord('M67 624L84 635', MILK, 2.4),
+  plain(disc(107, 644, 7), AMBER, AMBER, 3),
+  cord('M40 687H124', MILK, 8),
+  plain('M32 680C30 664 38 652 52 650C62 658 66 670 66 680Z', MILK, '#cfc4aa', 4),
+  plain('M74 604H122C120 622 121 638 127 654C130 664 130 672 130 680H32C30 664 40 652 54 648C66 640 72 624 74 604Z', BRICK, '#a93f2d', 4.5),
+  cord('M122 474C112 470 104 470 96 476', DENIM, 2.4),
+  cord('M124 484C114 482 106 484 100 492', DENIM, 2.4),
+  cord('M46 492C56 486 66 487 74 493', DENIM, 2.4),
+  cord('M72 588C84 593 96 592 106 586', DENIM, 2.4),
+  cord('M260 442C200 440 150 436 112 440C92 444 86 456 88 480C92 530 98 566 101 596', RUST, 1.6),
+  plain('M180 400L100 403C62 406 36 424 38 452C40 480 50 506 58 534C66 562 72 582 76 604H124C126 572 128 548 128 522C128 500 125 488 123 476C124 464 134 457 150 457H264C282 457 290 446 288 430L276 404Z', jeans, DENIM, 5),
+  cord('M14 676H90', '#cfc4aa', 8),
+  plain('M44 592H94V670H8C6 654 14 642 28 638C38 630 42 614 44 592Z', '#a93f2d', '#7c2d20', 4.5),
+  plain('M190 366L92 367C50 368 24 390 24 424C26 480 38 536 44 590H98L112 460Z', '#255c57', SHADOW, 5),
 ]);
 
 // Adrian on the bench: the drawing of the bay, with three of the cats in the basket.
@@ -474,7 +561,7 @@ const cutting = (name, x, y, w) => {
   return `<svg x="${x}" y="${y}" width="${w}" height="${n((w * high) / wide)}" viewBox="${frame}" overflow="visible">${body}</svg>`;
 };
 const basket = readFileSync(new URL('friends/adifrandev-wicker.svg', site), 'utf8').replace('<svg ', '<svg x="0" y="236" ').replace('width="620" height="340"', 'width="300" height="172"');
-save('friends/adifrandev-seat.svg', 380, 600, `<g fill="${INK}"><g transform="translate(300 0) scale(-1 1)">${cutting('rider', 0, 0, 300).replace('<g class="arm">', '<g transform="rotate(-24 176 440)">')}</g>${basket.trim()}${cutting('cat tux', 6, 148, 84)}${cutting('cat wink', 92, 164, 88)}${cutting('cat tall', 188, 92, 104)}</g>`);
+save('friends/adifrandev-seat.svg', 380, 600, `<g fill="${INK}"><g transform="translate(300 0) scale(-1 1)">${cutting('rider', 0, 0, 300).replace('<g class="arm">', '<g transform="rotate(-24 176 440)">')}</g>${basket.trim()}${cutting('cat tall', 0, 92, 104)}${cutting('cat wink', 104, 164, 88)}${cutting('cat nap', 186, 178, 112)}</g>`);
 
 // The hand of the visitor, who holds the fare.
 seed = 911;
